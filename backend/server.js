@@ -12,16 +12,22 @@ const { generateInterviewQuestions, generateConceptExplanation } = require("./co
 const app = express();
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
-// Allow local dev + any Vercel preview/production domain
+// Allow local dev, configured FRONTEND_URL(s), and Vercel preview/production domains
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((url) => url.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (Postman, curl, mobile apps)
       if (!origin) return callback(null, true);
 
-      const isLocalhost = /^http:\/\/localhost:\d+$/.test(origin);
-      const isVercel    = /\.vercel\.app$/.test(origin);
-      const isFrontend  = process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL;
+      const normalizedOrigin = origin.replace(/\/+$/, "");
+      const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalizedOrigin);
+      const isVercel = /\.vercel\.app$/.test(normalizedOrigin);
+      const isFrontend = allowedOrigins.includes(normalizedOrigin);
 
       if (isLocalhost || isVercel || isFrontend) {
         return callback(null, true);
