@@ -1,7 +1,19 @@
 {
   "name": "interview-prep-ai",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "React + Vite frontend for ASAP AI Interviewer",
+  "author": "Aryan Singh <aryankumar17055@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER.git",
+    "directory": "frontend/interview-prep-ai"
+  },
+  "bugs": {
+    "url": "https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

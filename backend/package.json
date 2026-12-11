@@ -6,11 +6,26 @@
     "start": "node server.js",
     "dev": "nodemon --ignore 'uploads/*' --ignore 'test-cloudinary.js' server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "ai",
+    "interview-prep",
+    "gemini",
+    "express",
+    "mongodb"
+  ],
+  "author": "Aryan Singh <aryankumar17055@gmail.com>",
+  "license": "MIT",
   "type": "commonjs",
-  "description": "",
+  "description": "Backend REST API and Gemini AI integration for ASAP AI Interviewer",
+  "homepage": "https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER.git",
+    "directory": "backend"
+  },
+  "bugs": {
+    "url": "https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER/issues"
+  },
   "dependencies": {
     "@google/genai": "^1.5.1",
     "@google/generative-ai": "^0.24.1",
