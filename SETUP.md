@@ -1,6 +1,6 @@
 # Local Setup & Configuration Guide
 
-This guide explains how to configure, install, and run **AI-Interviewer (ASAP! AI Interviewer)** independently using your own credentials, database, authentication secrets, and external service accounts.
+This guide explains how to configure, install, and run **ASAP AI Interviewer** independently using your own credentials, database, authentication secrets, and external service accounts.
 
 ---
 
