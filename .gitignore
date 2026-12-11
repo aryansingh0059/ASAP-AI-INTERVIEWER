@@ -1,0 +1,50 @@
+# ── Logs ──────────────────────────────────────────────────────────────────────
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ── Dependencies ───────────────────────────────────────────────────────────────
+node_modules/
+jspm_packages/
+
+# ── Build output ───────────────────────────────────────────────────────────────
+dist/
+build/
+.output/
+
+# ── TypeScript ────────────────────────────────────────────────────────────────
+*.tsbuildinfo
+
+# ── Environment files (NEVER commit these) ────────────────────────────────────
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ── Cache ─────────────────────────────────────────────────────────────────────
+.npm
+.eslintcache
+.stylelintcache
+*.tgz
+.yarn-integrity
+
+# ── Uploads (local only — use Cloudinary in production) ───────────────────────
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ── OS files ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Vercel ───────────────────────────────────────────────────────────────────
+.vercel
+
+# ── Vite ─────────────────────────────────────────────────────────────────────
+frontend/interview-prep-ai/.vite/
+
+INTERVIEW_PREP_TRENDIIO.md
+
+INTERVIEW_PREP.md
