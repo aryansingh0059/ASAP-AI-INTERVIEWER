@@ -66,7 +66,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ── Health check ─────────────────────────────────────────────────────────────
 app.get("/", (req, res) => {
-  res.json({ message: "ASAP! Interviewer API is running ✅", env: process.env.NODE_ENV });
+  res.json({ message: "ASAP AI Interviewer API is running ✅", env: process.env.NODE_ENV });
 });
 
 // ── Start server (local only — Vercel handles this automatically) ─────────────

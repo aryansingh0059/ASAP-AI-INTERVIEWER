@@ -41,10 +41,10 @@ const LandingPage = () => {
           <header className='flex justify-between items-center mb-20 animate-fade-in-up'>
             <div className='flex items-center gap-2 group cursor-pointer' onClick={() => navigate('/')}>
               <div className="p-1.5 rounded-lg bg-black group-hover:scale-105 transition-transform duration-200">
-                <img src={LOGO} alt="ASAP! Logo" className='w-5 h-5 invert' />
+                <img src={LOGO} alt="ASAP AI Interviewer Logo" className='w-5 h-5 invert' />
               </div>
               <span className='text-xl text-black font-bold tracking-tight'>
-                ASAP<span className='text-gray-300'>!</span>
+                ASAP <span className='text-gray-500 font-medium'>AI Interviewer</span>
               </span>
             </div>
 
@@ -228,7 +228,7 @@ const LandingPage = () => {
       {/* ─── FOOTER ─── */}
       <div className='bg-white border-t border-gray-100 px-4 py-6'>
         <div className='w-9/10 container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3'>
-          <span className='text-sm text-gray-400'>Made with ❤️ by ASAP! · Happy Coding</span>
+          <span className='text-sm text-gray-400'>ASAP AI Interviewer · Practice Smarter</span>
           <button
             onClick={() => navigate('/contact')}
             className='flex items-center gap-1.5 text-[13px] font-semibold text-gray-400 hover:text-black transition-colors duration-200 group cursor-pointer'

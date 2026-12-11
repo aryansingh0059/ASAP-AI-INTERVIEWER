@@ -12,10 +12,10 @@ const Navbar = () => {
         {/* Logo */}
         <Link to="/dashboard" className='flex items-center gap-2 group'>
           <div className="relative">
-            <img src={LOGO} alt="ASAP! Logo" className='w-7 h-7 transition-transform duration-300 group-hover:scale-110' />
+            <img src={LOGO} alt="ASAP AI Interviewer Logo" className='w-7 h-7 transition-transform duration-300 group-hover:scale-110' />
           </div>
           <h2 className='text-lg md:text-xl font-bold text-black tracking-tight leading-5 group-hover:opacity-80 transition-opacity duration-200'>
-            ASAP<span className='text-gray-400'>!</span>
+            ASAP <span className='text-gray-500 font-medium'>AI Interviewer</span>
           </h2>
         </Link>
 
