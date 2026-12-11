@@ -20,30 +20,39 @@ const SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
+const CONTACT_EMAIL        = import.meta.env.VITE_CONTACT_EMAIL || 'your-email@example.com';
+const CONTACT_GITHUB_URL   = import.meta.env.VITE_CONTACT_GITHUB_URL || 'https://github.com/your-username';
+const CONTACT_GITHUB_USER  =
+  import.meta.env.VITE_CONTACT_GITHUB_USERNAME ||
+  CONTACT_GITHUB_URL.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/+$/, '') ||
+  'your-username';
+const CONTACT_LINKEDIN_URL = import.meta.env.VITE_CONTACT_LINKEDIN_URL || 'https://www.linkedin.com/in/your-profile/';
+const CONTACT_PROJECT_URL  = import.meta.env.VITE_CONTACT_PROJECT_URL || '#';
+
 const CONTACT_LINKS = [
   {
     icon: LuMail,
     label: 'Email',
-    value: '2004sohamghosh@gmail.com',
-    href: 'mailto:2004sohamghosh@gmail.com',
+    value: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
   },
   {
     icon: FaGithub,
     label: 'GitHub',
-    value: 'SohamGhoshCode',
-    href: 'https://github.com/SohamGhoshCode',
+    value: CONTACT_GITHUB_USER,
+    href: CONTACT_GITHUB_URL,
   },
   {
     icon: FaLinkedinIn,
     label: 'LinkedIn',
     value: 'Connect with me',
-    href: 'https://www.linkedin.com/in/sohamghosh15/',
+    href: CONTACT_LINKEDIN_URL,
   },
   {
     icon: LuGlobe,
     label: 'Project',
     value: 'ASAP! AI Interviewer',
-    href: '#',
+    href: CONTACT_PROJECT_URL,
   },
 ];
 
@@ -68,6 +77,11 @@ const ContactUs = () => {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY || SERVICE_ID.startsWith('your_')) {
+      setErrorMsg('EmailJS is not configured yet. Please set VITE_EMAILJS_* variables in frontend/interview-prep-ai/.env.');
       return;
     }
 
@@ -210,6 +224,8 @@ const ContactUs = () => {
                 </div>
               ) : (
                 <form ref={formRef} onSubmit={handleSubmit} className='px-7 py-6 flex flex-col gap-4'>
+                  <input type='hidden' name='to_email' value={CONTACT_EMAIL} />
+                  <input type='hidden' name='reply_to' value={form.email} />
 
                   {/* Name + Email row */}
                   <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
