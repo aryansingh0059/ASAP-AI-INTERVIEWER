@@ -164,5 +164,5 @@ ASAP-AI-INTERVIEWER/
 
 This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for full terms.
 
-- **Original Project & Author:** [Soham Ghosh (`SohamGhoshCode/Ai-Interviewer`)](https://github.com/SohamGhoshCode/Ai-Interviewer)
-- **Independent Maintainer:** [Aryan Singh (`aryansingh0059/ASAP-AI-INTERVIEWER`)](https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER)
+
+- **Developer & Maintainer:** [Aryan Singh (`aryansingh0059/ASAP-AI-INTERVIEWER`)](https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER)
