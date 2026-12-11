@@ -1,0 +1,148 @@
+# Local Setup & Configuration Guide
+
+This guide explains how to configure, install, and run **AI-Interviewer (ASAP! AI Interviewer)** independently using your own credentials, database, authentication secrets, and external service accounts.
+
+---
+
+## 1. Architecture & External Services Overview
+
+| Layer | Technology / Service | Source Location |
+| :--- | :--- | :--- |
+| **Backend API** | Node.js, Express 5 (CommonJS), Vercel-ready | `backend/server.js` |
+| **Database** | MongoDB + Mongoose 8 | `backend/config/db.js` |
+| **Authentication** | Email/Password + `bcryptjs` + JWT (7-day expiry) | `backend/controllers/authController.js`, `backend/middlewares/authMiddleware.js` |
+| **AI Provider** | Google Gemini API (`@google/generative-ai`) with round-robin model rotation | `backend/utils/geminiClient.js` |
+| **Image Storage** | Cloudinary + Multer (memory storage → base64 upload) | `backend/config/cloudinary.js`, `backend/routes/authRoutes.js` |
+| **Frontend UI** | React 19, Vite 6, Tailwind CSS 4, Axios | `frontend/interview-prep-ai/` |
+| **Contact Form** | EmailJS (`@emailjs/browser`) | `frontend/interview-prep-ai/src/pages/ContactUs.jsx` |
+
+> **Note on Original `README.md` Discrepancies:**
+> - The source code uses `MONGO_URI` (not `MONGODB_URI`).
+> - The backend defaults to port `8000` (not `5000`).
+> - The frontend lives in `frontend/interview-prep-ai` and runs with `npm run dev` on Vite port `5173` (not `frontend` / `npm start` on `3000`).
+
+---
+
+## 2. Prerequisites
+
+- **Node.js** v18 or higher (tested with Node v24.10.0 / npm 11.6.1)
+- **MongoDB** account ([MongoDB Atlas](https://www.mongodb.com/atlas) free M0 tier) or a local MongoDB Community Server
+- **Google AI Studio** account for a Gemini API key
+- **Cloudinary** account (for user profile picture uploads during sign-up)
+- **EmailJS** account *(optional — only required if you want the `/contact` page form to send emails)*
+
+---
+
+## 3. Obtaining Credentials & Configuring External Services
+
+The files `backend/.env` and `frontend/interview-prep-ai/.env` have already been generated with a secure random `JWT_SECRET` and local development defaults. Fill in the placeholders for your own external service accounts:
+
+### A. MongoDB (`MONGO_URI`)
+1. Go to [MongoDB Atlas](https://www.mongodb.com/atlas) and sign in or create a free account.
+2. Create a cluster (e.g., an **M0 Free** shared cluster).
+3. Under **Database Access**, create a database user with read/write permissions and save the username and password.
+4. Under **Network Access**, add your current IP address (or `0.0.0.0/0` for development/Vercel serverless access).
+5. Click **Connect → Drivers → Node.js** and copy the connection string:
+   ```text
+   mongodb+srv://<db_username>:<db_password>@<cluster>.mongodb.net/ai-interviewer?retryWrites=true&w=majority
+   ```
+6. Paste this into `backend/.env` as `MONGO_URI`.
+   - *Local MongoDB alternative:* `mongodb://127.0.0.1:27017/ai-interviewer`
+
+### B. Authentication Secret (`JWT_SECRET`)
+- A cryptographically strong 512-bit random `JWT_SECRET` has already been generated for you in `backend/.env`.
+- If you ever need to rotate it, run:
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+  ```
+
+### C. Google Gemini AI (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_LIST`)
+1. Visit [Google AI Studio](https://aistudio.google.com/apikey) and sign in with your Google account.
+2. Click **Create API key** and copy the generated key.
+3. Paste it into `backend/.env` as `GEMINI_API_KEY`.
+4. Model rotation (`backend/utils/geminiClient.js`):
+   - `GEMINI_MODEL_LIST` accepts a comma-separated list of Gemini models (e.g., `gemini-2.5-flash-lite,gemini-2.5-flash`). The backend rotates through this pool on every request and falls back to the next model automatically on rate limits (`429`) or transient errors.
+   - `GEMINI_MODEL` acts as a single-model fallback if `GEMINI_MODEL_LIST` is not set (default: `gemini-2.5-flash-lite`).
+
+### D. Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
+1. Sign up or log in at [Cloudinary](https://cloudinary.com/).
+2. Open your **Programmable Media Dashboard** (or **Settings → Access Keys**).
+3. Copy your **Cloud Name**, **API Key**, and **API Secret**.
+4. Update `backend/.env`:
+   ```env
+   CLOUDINARY_CLOUD_NAME=your_cloud_name
+   CLOUDINARY_API_KEY=your_api_key
+   CLOUDINARY_API_SECRET=your_api_secret
+   ```
+5. *(Optional verification)* After installing backend dependencies, test your Cloudinary credentials with:
+   ```bash
+   cd backend
+   node test-cloudinary.js
+   ```
+
+### E. EmailJS *(Optional — Contact Us Page)*
+1. Create a free account at [EmailJS](https://www.emailjs.com/).
+2. Add an **Email Service** (e.g., Gmail) and note the **Service ID**.
+3. Create an **Email Template** containing variables matching the contact form field names: `name`, `email`, `subject`, `message`. Note the **Template ID**.
+4. Copy your **Public Key** from **Account → General**.
+5. Set `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, and `VITE_EMAILJS_PUBLIC_KEY` in `frontend/interview-prep-ai/.env`.
+6. Optionally customize `VITE_CONTACT_EMAIL`, `VITE_CONTACT_GITHUB_URL`, `VITE_CONTACT_GITHUB_USERNAME`, `VITE_CONTACT_LINKEDIN_URL`, and `VITE_CONTACT_PROJECT_URL` in `frontend/interview-prep-ai/.env` to display your own contact links.
+
+---
+
+## 4. Installing Dependencies
+
+Install dependencies separately for both the backend and frontend packages:
+
+```bash
+# 1. Install backend dependencies
+cd backend
+npm install
+
+# 2. Install frontend dependencies
+cd ../frontend/interview-prep-ai
+npm install
+```
+
+> **Note:** `backend/package.json` includes `@google/genai` alongside `@google/generative-ai`; the active codebase only imports `@google/generative-ai`. No packages are missing from either `package.json`.
+
+---
+
+## 5. Running the Application Locally
+
+Ensure `NODE_ENV=development` is set in `backend/.env`. (`backend/server.js` intentionally skips `app.listen()` when `NODE_ENV=production` so Vercel serverless can export `app` directly.)
+
+### Terminal 1 — Start Backend (`http://localhost:8000`)
+```bash
+cd backend
+npm run dev
+```
+You should see:
+- `[Gemini] Model pool loaded (...)`
+- `Cloudinary Initialized for Cloud: ...`
+- `Server running on port 8000`
+
+Visit `http://localhost:8000/` to verify the JSON health check response.
+
+### Terminal 2 — Start Frontend (`http://localhost:5173`)
+```bash
+cd frontend/interview-prep-ai
+npm run dev
+```
+Open the URL printed by Vite (typically `http://localhost:5173`) in your browser.
+
+---
+
+## 6. Local Communication & CORS Summary
+
+- **Frontend → Backend:** `frontend/interview-prep-ai/src/utils/apiPaths.js` reads `import.meta.env.VITE_API_URL` (set to `http://localhost:8000` in `frontend/interview-prep-ai/.env`).
+- **Backend CORS:** `backend/server.js` allows `http://localhost:<port>`, `http://127.0.0.1:<port>`, `*.vercel.app`, and any comma-separated origins listed in `FRONTEND_URL` (set to `http://localhost:5173` locally).
+
+---
+
+## 7. Security & Production Deployment Notes
+
+- Never commit `.env` files — `.gitignore` rules in the root, `backend/`, and `frontend/interview-prep-ai/` exclude `.env` and `.env.*` while keeping `.env.example` tracked.
+- For **Vercel** deployments:
+  - Set `NODE_ENV=production` and `FRONTEND_URL=https://your-frontend-domain.com` in your backend project environment variables.
+  - Set `VITE_API_URL=https://your-backend-domain.com` (and EmailJS/contact variables if used) in your frontend project environment variables.
