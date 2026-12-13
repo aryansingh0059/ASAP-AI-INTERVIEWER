@@ -1,92 +1,125 @@
 /**
  * aiController.js
  * ─────────────────────────────────────────────────────────────────────────────
- * All Gemini API calls go through the smart rotation client (geminiClient.js).
- * No direct SDK calls here — quota rotation is handled transparently.
+ * Validates API inputs with Zod and delegates AI generation to `aiService.js`
+ * (LangChain.js multi-provider router with Gemini + Groq fallback).
+ * Preserves existing Mode 1 REST response shapes and status contracts.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-const { callGemini } = require("../utils/geminiClient");
-const { conceptExplainPrompt, questionAnswerPrompt } = require("../utils/prompts");
+const { getAIService } = require("../services/ai/aiService");
+const { ErrorCategory } = require("../services/ai/errorClassifier");
+const {
+  generateQuestionsInputSchema,
+  generateExplanationInputSchema,
+} = require("../validators/aiSchemas");
 
-/** Strip markdown code fences Gemini sometimes wraps around JSON */
-const cleanJSON = (raw) =>
-  raw
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
+const mapAIErrorResponse = (error, defaultMessage) => {
+  const category = error?.category;
 
-// ── Generate interview questions ───────────────────────────────────────────────
-// @route   POST /api/ai/generate-questions
-// @access  Private
-const generateInterviewQuestions = async (req, res) => {
-  try {
-    const { role, experience, topicsToFocus, numberOfQuestions } = req.body;
-
-    if (!role || !experience || !topicsToFocus || !numberOfQuestions) {
-      return res.status(400).json({ message: "Missing required fields" });
-    }
-
-    const prompt = questionAnswerPrompt(role, experience, topicsToFocus, numberOfQuestions);
-
-    // callGemini handles model rotation + retries internally
-    const rawText = await callGemini(prompt);
-
-    const data = JSON.parse(cleanJSON(rawText));
-    res.status(200).json(data);
-  } catch (error) {
-    console.error("[aiController] generateInterviewQuestions error:", error.message);
-
-    const isQuota =
-      error.message?.includes("quota") ||
-      error.message?.includes("429") ||
-      error.message?.includes("rate limit") ||
-      error.status === 429;
-
-    res.status(isQuota ? 429 : 500).json({
-      message: isQuota
-        ? "All AI models are currently busy. Please wait a moment and try again."
-        : "Failed to generate questions. Please check your API key and try again.",
-      error: error.message,
-    });
+  if (category === ErrorCategory.RATE_LIMIT || error?.status === 429) {
+    return {
+      status: 429,
+      body: {
+        message: "All AI models are currently busy. Please wait a moment and try again.",
+      },
+    };
   }
+
+  if (category === ErrorCategory.TIMEOUT) {
+    return {
+      status: 504,
+      body: {
+        message: "AI request timed out. Please try again.",
+      },
+    };
+  }
+
+  return {
+    status: 500,
+    body: {
+      message: defaultMessage,
+    },
+  };
 };
 
-// ── Generate concept explanation ──────────────────────────────────────────────
-// @route   POST /api/ai/generate-explanation
-// @access  Private
-const generateConceptExplanation = async (req, res) => {
-  try {
-    const { question } = req.body;
+const createAIController = ({ aiService = null } = {}) => {
+  const service = () => aiService || getAIService();
 
-    if (!question) {
-      return res.status(400).json({ message: "Missing required fields" });
+  // ── Generate interview questions ─────────────────────────────────────────────
+  // @route   POST /api/ai/generate-questions
+  // @access  Private
+  const generateInterviewQuestions = async (req, res) => {
+    try {
+      const parsed = generateQuestionsInputSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        return res.status(400).json({
+          message: parsed.error.issues[0]?.message || "Missing required fields",
+        });
+      }
+
+      const data = await service().generateInterviewQuestions(parsed.data);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          component: "ai-controller",
+          operation: "generateInterviewQuestions",
+          errorCategory: error?.category || "UNKNOWN",
+          statusCode: error?.statusCode || 500,
+        })
+      );
+
+      const mapped = mapAIErrorResponse(
+        error,
+        "Failed to generate questions. Please check your AI configuration and try again."
+      );
+      return res.status(mapped.status).json(mapped.body);
     }
+  };
 
-    const prompt = conceptExplainPrompt(question);
+  // ── Generate concept explanation ────────────────────────────────────────────
+  // @route   POST /api/ai/generate-explanation
+  // @access  Private
+  const generateConceptExplanation = async (req, res) => {
+    try {
+      const parsed = generateExplanationInputSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        return res.status(400).json({
+          message: parsed.error.issues[0]?.message || "Missing required fields",
+        });
+      }
 
-    // callGemini handles model rotation + retries internally
-    const rawText = await callGemini(prompt);
+      const data = await service().generateConceptExplanation(parsed.data);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          component: "ai-controller",
+          operation: "generateConceptExplanation",
+          errorCategory: error?.category || "UNKNOWN",
+          statusCode: error?.statusCode || 500,
+        })
+      );
 
-    const data = JSON.parse(cleanJSON(rawText));
-    res.status(200).json(data);
-  } catch (error) {
-    console.error("[aiController] generateConceptExplanation error:", error.message);
+      const mapped = mapAIErrorResponse(
+        error,
+        "Failed to generate explanation. Please check your AI configuration and try again."
+      );
+      return res.status(mapped.status).json(mapped.body);
+    }
+  };
 
-    const isQuota =
-      error.message?.includes("quota") ||
-      error.message?.includes("429") ||
-      error.message?.includes("rate limit") ||
-      error.status === 429;
-
-    res.status(isQuota ? 429 : 500).json({
-      message: isQuota
-        ? "All AI models are currently busy. Please wait a moment and try again."
-        : "Failed to generate explanation. Please check your API key and try again.",
-      error: error.message,
-    });
-  }
+  return {
+    generateInterviewQuestions,
+    generateConceptExplanation,
+  };
 };
 
-module.exports = { generateInterviewQuestions, generateConceptExplanation };
+const defaultController = createAIController();
+
+module.exports = {
+  createAIController,
+  generateInterviewQuestions: defaultController.generateInterviewQuestions,
+  generateConceptExplanation: defaultController.generateConceptExplanation,
+};

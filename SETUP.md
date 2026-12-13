@@ -11,7 +11,7 @@ This guide explains how to configure, install, and run **ASAP AI Interviewer** i
 | **Backend API** | Node.js, Express 5 (CommonJS), Vercel-ready | `backend/server.js` |
 | **Database** | MongoDB + Mongoose 8 | `backend/config/db.js` |
 | **Authentication** | Email/Password + `bcryptjs` + JWT (7-day expiry) | `backend/controllers/authController.js`, `backend/middlewares/authMiddleware.js` |
-| **AI Provider** | Google Gemini API (`@google/generative-ai`) with round-robin model rotation | `backend/utils/geminiClient.js` |
+| **AI Providers** | LangChain.js (`@langchain/google-genai`, `@langchain/groq`) with model rotation & fallback | `backend/services/ai/aiService.js`, `backend/services/ai/providerRouter.js` |
 | **Image Storage** | Cloudinary + Multer (memory storage → base64 upload) | `backend/config/cloudinary.js`, `backend/routes/authRoutes.js` |
 | **Frontend UI** | React 19, Vite 6, Tailwind CSS 4, Axios | `frontend/interview-prep-ai/` |
 | **Contact Form** | EmailJS (`@emailjs/browser`) | `frontend/interview-prep-ai/src/pages/ContactUs.jsx` |
@@ -56,13 +56,18 @@ The files `backend/.env` and `frontend/interview-prep-ai/.env` have already been
   node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
   ```
 
-### C. Google Gemini AI (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_LIST`)
-1. Visit [Google AI Studio](https://aistudio.google.com/apikey) and sign in with your Google account.
-2. Click **Create API key** and copy the generated key.
-3. Paste it into `backend/.env` as `GEMINI_API_KEY`.
-4. Model rotation (`backend/utils/geminiClient.js`):
-   - `GEMINI_MODEL_LIST` accepts a comma-separated list of Gemini models (e.g., `gemini-2.5-flash-lite,gemini-2.5-flash`). The backend rotates through this pool on every request and falls back to the next model automatically on rate limits (`429`) or transient errors.
+### C. AI Providers — Google Gemini & Groq (`GEMINI_*`, `GROQ_*`, `AI_*`)
+1. **Google Gemini:** Visit [Google AI Studio](https://aistudio.google.com/apikey), click **Create API key**, and paste it into `backend/.env` as `GEMINI_API_KEY`.
+   - `GEMINI_MODEL_LIST` accepts a comma-separated list of Gemini models (e.g., `gemini-2.5-flash-lite,gemini-2.5-flash`) for round-robin rotation.
    - `GEMINI_MODEL` acts as a single-model fallback if `GEMINI_MODEL_LIST` is not set (default: `gemini-2.5-flash-lite`).
+2. **Groq *(Fallback or Primary Provider)*:** Create a free API key at [Groq Console](https://console.groq.com/keys) and add `GROQ_API_KEY` to `backend/.env` (optional if using Gemini only, recommended for automatic fallback).
+   - `GROQ_MODEL_LIST` / `GROQ_MODEL` configure Groq models (default: `llama-3.3-70b-versatile`).
+3. **Provider Routing & Resilience (`backend/.env`):**
+   - `AI_PRIMARY_PROVIDER` (`gemini` or `groq`, default: `gemini`)
+   - `AI_FALLBACK_PROVIDER` (`groq`, `gemini`, or `none`, default: `groq`)
+   - `AI_REQUEST_TIMEOUT_MS` (overall deadline in ms, default: `25000`)
+   - `AI_ATTEMPT_TIMEOUT_MS` (per-attempt timeout in ms, default: `10000`)
+   - `AI_MAX_RETRIES` (bounded retries per provider, default: `2`)
 
 ### D. Cloudinary (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
 1. Sign up or log in at [Cloudinary](https://cloudinary.com/).
