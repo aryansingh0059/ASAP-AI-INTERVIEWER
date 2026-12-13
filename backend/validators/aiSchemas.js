@@ -19,6 +19,10 @@ const generateQuestionsInputSchema = z.object({
     .int("Number of questions must be an integer")
     .min(1, "At least 1 question is required")
     .max(30, "Maximum 30 questions per request"),
+  difficulty: z.string().trim().max(50).optional(),
+  language: z.string().trim().max(30).optional(),
+  fresh: z.boolean().optional(),
+  bypassCache: z.boolean().optional(),
 });
 
 const generateExplanationInputSchema = z.object({
@@ -27,6 +31,9 @@ const generateExplanationInputSchema = z.object({
     .trim()
     .min(1, "Question is required")
     .max(2000, "Question is too long"),
+  language: z.string().trim().max(30).optional(),
+  fresh: z.boolean().optional(),
+  bypassCache: z.boolean().optional(),
 });
 
 // ── Mode 1: Structured LLM Output Schemas ─────────────────────────────────────

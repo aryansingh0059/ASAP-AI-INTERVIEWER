@@ -3,10 +3,12 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const connectDB = require("./config/db");
+const { checkRedisHealth, closeRedisConnections } = require("./config/redis");
 const authRoutes = require("./routes/authRoutes");
 const sessionRoutes = require("./routes/sessionRoutes");
 const questionRoutes = require("./routes/questionRoutes");
 const { protect } = require("./middlewares/authMiddleware");
+const { aiQuestionsRateLimiter, aiExplanationRateLimiter } = require("./middlewares/rateLimiter");
 const { generateInterviewQuestions, generateConceptExplanation } = require("./controllers/aiController");
 
 const app = express();
@@ -58,21 +60,35 @@ app.use("/api/auth", authRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/questions", questionRoutes);
 
-app.post("/api/ai/generate-questions", protect, generateInterviewQuestions);
-app.post("/api/ai/generate-explanation", protect, generateConceptExplanation);
+app.post("/api/ai/generate-questions", protect, aiQuestionsRateLimiter, generateInterviewQuestions);
+app.post("/api/ai/generate-explanation", protect, aiExplanationRateLimiter, generateConceptExplanation);
 
 // Serve uploads folder (local only — on Vercel use Cloudinary URLs directly)
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ── Health check ─────────────────────────────────────────────────────────────
-app.get("/", (req, res) => {
-  res.json({ message: "ASAP AI Interviewer API is running ✅", env: process.env.NODE_ENV });
+app.get("/", async (req, res) => {
+  const redis = await checkRedisHealth();
+  res.json({
+    message: "ASAP AI Interviewer API is running ✅",
+    env: process.env.NODE_ENV,
+    redis,
+  });
 });
 
 // ── Start server (local only — Vercel handles this automatically) ─────────────
 if (process.env.NODE_ENV !== "production") {
   const PORT = process.env.PORT || 8000;
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+  const gracefulShutdown = async (signal) => {
+    console.log(`Received ${signal}. Closing server and Redis connections...`);
+    await closeRedisConnections();
+    server.close(() => process.exit(0));
+  };
+
+  process.once("SIGINT", () => gracefulShutdown("SIGINT"));
+  process.once("SIGTERM", () => gracefulShutdown("SIGTERM"));
 }
 
 module.exports = app;

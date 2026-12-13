@@ -85,7 +85,16 @@ The files `backend/.env` and `frontend/interview-prep-ai/.env` have already been
    node test-cloudinary.js
    ```
 
-### E. EmailJS *(Optional — Contact Us Page)*
+### E. Redis *(Optional — Caching & Distributed Rate Limiting)*
+1. **Local Development (Docker Compose):**
+   ```bash
+   docker compose up -d
+   ```
+   This starts `redis:7-alpine` bound to `127.0.0.1:6379` with persistent AOF storage (`redis_data` volume).
+2. **Remote Free Hosted Redis (TLS):** Set `REDIS_URL=rediss://default:<password>@<host>:<port>` (TLS is auto-enabled for `rediss://`, or set `REDIS_TLS=true`).
+3. **Graceful Degradation:** If Redis is stopped or `REDIS_ENABLED=false`, AI generation continues working (cache-aside fails open), while rate limiting defaults to `memory-fallback` (`RATE_LIMIT_AUTH_FAILURE_POLICY=memory-fallback` or `fail-closed`; `RATE_LIMIT_AI_FAILURE_POLICY=memory-fallback` or `fail-open`).
+
+### F. EmailJS *(Optional — Contact Us Page)*
 1. Create a free account at [EmailJS](https://www.emailjs.com/).
 2. Add an **Email Service** (e.g., Gmail) and note the **Service ID**.
 3. Create an **Email Template** containing variables matching the contact form field names: `name`, `email`, `subject`, `message`. Note the **Template ID**.
@@ -116,6 +125,11 @@ npm install
 ## 5. Running the Application Locally
 
 Ensure `NODE_ENV=development` is set in `backend/.env`. (`backend/server.js` intentionally skips `app.listen()` when `NODE_ENV=production` so Vercel serverless can export `app` directly.)
+
+### Terminal 0 — Start Local Redis *(Optional)*
+```bash
+docker compose up -d
+```
 
 ### Terminal 1 — Start Backend (`http://localhost:8000`)
 ```bash

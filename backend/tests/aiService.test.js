@@ -5,9 +5,11 @@ const { createGeminiProvider } = require("../services/ai/providers/geminiProvide
 const { createGroqProvider } = require("../services/ai/providers/groqProvider");
 const { createProviderRouter, computeBackoffMs } = require("../services/ai/providerRouter");
 const { createAIService } = require("../services/ai/aiService");
+const { createAICacheService } = require("../services/cache/aiCacheService");
 const { ErrorCategory } = require("../services/ai/errorClassifier");
 
 const noopSleep = async () => {};
+const disabledCache = createAICacheService({ enabled: false });
 
 test("Gemini provider succeeds, forces maxRetries=0, and rotates models round-robin", async () => {
   const invokedConfigs = [];
@@ -33,7 +35,7 @@ test("Gemini provider succeeds, forces maxRetries=0, and rotates models round-ro
     sleepFn: noopSleep,
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   const first = await aiService.generateInterviewQuestions({
     role: "Backend Engineer",
@@ -81,7 +83,7 @@ test("Groq provider succeeds with LangChain ChatGroq interface and maxRetries=0"
     sleepFn: noopSleep,
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   const explanation = await aiService.generateConceptExplanation({
     question: "Explain closures in JavaScript.",
@@ -130,7 +132,7 @@ test("Rate-limit (429) rotates Gemini model with bounded exponential backoff + j
     sleepFn: async (ms) => sleepDelays.push(ms),
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   const questions = await aiService.generateInterviewQuestions({
     role: "Frontend Developer",
@@ -184,7 +186,7 @@ test("Primary provider transient failures fall back to secondary provider and em
     sleepFn: noopSleep,
     logger: (level, payload) => logs.push({ level, ...payload }),
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   const secretQuestion = "CONFIDENTIAL_RESUME_TOKEN_XYZ Explain database indexes";
   const result = await aiService.generateConceptExplanation({ question: secretQuestion });
@@ -238,7 +240,7 @@ test("Permanent auth/config error (401) is NOT retried on same provider and imme
     sleepFn: noopSleep,
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   const result = await aiService.generateInterviewQuestions({
     role: "Fullstack",
@@ -290,7 +292,7 @@ test("All providers failing exhausts bounded retries and rejects cleanly", async
     sleepFn: noopSleep,
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   await assert.rejects(
     () =>
@@ -334,7 +336,7 @@ test("Invalid structured output (malformed JSON and Zod schema mismatch) is reje
     sleepFn: noopSleep,
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   await assert.rejects(
     () =>
@@ -376,7 +378,7 @@ test("Timeout handling aborts stalled provider attempts and honors request deadl
     sleepFn: (ms) => new Promise((r) => setTimeout(r, ms)),
     logger: () => {},
   });
-  const aiService = createAIService({ router });
+  const aiService = createAIService({ router, aiCacheService: disabledCache });
 
   await assert.rejects(
     () =>

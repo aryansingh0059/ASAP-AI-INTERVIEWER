@@ -2,6 +2,7 @@ const { createGeminiProvider } = require("./providers/geminiProvider");
 const { createGroqProvider } = require("./providers/groqProvider");
 const { createProviderRouter } = require("./providerRouter");
 const { validateStructuredResponse } = require("./responseValidator");
+const { createAICacheService } = require("../cache/aiCacheService");
 const {
   interviewQuestionsOutputSchema,
   conceptExplanationOutputSchema,
@@ -16,9 +17,9 @@ const DEFAULT_JSON_SYSTEM_PROMPT =
 
 /**
  * Create a provider-independent AI service instance.
- * Accepts an injectable `router` for deterministic unit testing.
+ * Accepts injectable `router` and `aiCacheService` for deterministic unit testing.
  */
-const createAIService = ({ router = null } = {}) => {
+const createAIService = ({ router = null, aiCacheService = null } = {}) => {
   const getRouter = () => {
     if (router) return router;
     const providers = {
@@ -26,6 +27,14 @@ const createAIService = ({ router = null } = {}) => {
       groq: createGroqProvider(),
     };
     return createProviderRouter({ providers });
+  };
+
+  let defaultCacheService = aiCacheService;
+  const getCacheService = () => {
+    if (!defaultCacheService) {
+      defaultCacheService = createAICacheService();
+    }
+    return defaultCacheService;
   };
 
   const generateText = async ({
@@ -65,6 +74,10 @@ const createAIService = ({ router = null } = {}) => {
     experience,
     topicsToFocus,
     numberOfQuestions,
+    difficulty = "",
+    language = "en",
+    fresh = false,
+    bypassCache = false,
   }) => {
     const userPrompt = questionAnswerPrompt(
       role,
@@ -72,22 +85,61 @@ const createAIService = ({ router = null } = {}) => {
       topicsToFocus,
       numberOfQuestions
     );
-    const result = await generateStructuredOutput({
-      operation: "generate_interview_questions",
-      userPrompt,
+
+    const { data } = await getCacheService().getOrGenerate({
+      operation: "interview_questions",
+      keyParams: {
+        role,
+        topicsToFocus,
+        experience,
+        difficulty,
+        numberOfQuestions,
+        language,
+      },
       schema: interviewQuestionsOutputSchema,
+      bypassCache: Boolean(fresh || bypassCache),
+      cacheable: true,
+      generatorFn: async () => {
+        const result = await generateStructuredOutput({
+          operation: "generate_interview_questions",
+          userPrompt,
+          schema: interviewQuestionsOutputSchema,
+        });
+        return result.data;
+      },
     });
-    return result.data;
+
+    return data;
   };
 
-  const generateConceptExplanation = async ({ question }) => {
+  const generateConceptExplanation = async ({
+    question,
+    language = "en",
+    fresh = false,
+    bypassCache = false,
+  }) => {
     const userPrompt = conceptExplainPrompt(question);
-    const result = await generateStructuredOutput({
-      operation: "generate_concept_explanation",
-      userPrompt,
+
+    const { data } = await getCacheService().getOrGenerate({
+      operation: "concept_explanation",
+      keyParams: {
+        question,
+        language,
+      },
       schema: conceptExplanationOutputSchema,
+      bypassCache: Boolean(fresh || bypassCache),
+      cacheable: true,
+      generatorFn: async () => {
+        const result = await generateStructuredOutput({
+          operation: "generate_concept_explanation",
+          userPrompt,
+          schema: conceptExplanationOutputSchema,
+        });
+        return result.data;
+      },
     });
-    return result.data;
+
+    return data;
   };
 
   return {

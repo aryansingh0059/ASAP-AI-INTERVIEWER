@@ -11,6 +11,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+const PROMPT_VERSION = "v1";
+
 const questionAnswerPrompt = (role, experience, topicsToFocus, numberOfQuestions) => `
 You are an AI trained to generate technical interview questions and answers.
 
@@ -125,6 +127,7 @@ ${formattedTranscript}
 };
 
 module.exports = {
+  PROMPT_VERSION,
   questionAnswerPrompt,
   conceptExplainPrompt,
   resumeAnalysisPrompt,

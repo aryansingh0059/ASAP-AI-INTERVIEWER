@@ -3,15 +3,16 @@ const { registerUser, loginUser, getUserProfile } = require("../controllers/auth
 const { protect } = require("../middlewares/authMiddleware");
 const upload = require("../middlewares/uploadMiddleware");
 const { cloudinary } = require("../config/cloudinary");
+const { authRateLimiter } = require("../middlewares/rateLimiter");
 
 const router = express.Router();
 
 // Auth Routes
-router.post("/register", registerUser);     // Register User
-router.post("/login", loginUser);     // Login User
+router.post("/register", authRateLimiter, registerUser);     // Register User
+router.post("/login", authRateLimiter, loginUser);     // Login User
 router.get("/profile", protect, getUserProfile);     // Get User Profile
 
-router.post("/upload-image", upload.single("image"), async (req, res) => {
+router.post("/upload-image", authRateLimiter, upload.single("image"), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: "No file uploaded" });
