@@ -39,4 +39,11 @@ export const API_PATHS = {
         UPDATE: (id) => `/api/resumes/${id}`, // Correct extracted resume details
         DELETE: (id) => `/api/resumes/${id}`, // Delete resume
     },
+
+    RESUME_SESSION: {
+        CREATE: "/api/resume-sessions", // Create & generate Mode 2 resume interview session
+        GET_STATUS: (id) => `/api/resume-sessions/${id}/status`, // Poll session generation progress
+        RETRY: (id) => `/api/resume-sessions/${id}/retry`, // Retry failed generation
+        REGENERATE: (id) => `/api/resume-sessions/${id}/regenerate`, // Append or replace unpinned questions
+    },
 };

@@ -19,13 +19,17 @@ const prepareResumeContext = async ({
   const clean = String(sanitizedText || "").trim();
 
   if (typeof retriever === "function" && clean.length > maxDirectChars) {
-    const retrievedChunks = await retriever({ text: clean, query });
-    if (Array.isArray(retrievedChunks) && retrievedChunks.length > 0) {
-      return {
-        mode: "retrieval",
-        contextText: retrievedChunks.join("\n\n").slice(0, maxDirectChars),
-        chunkCount: retrievedChunks.length,
-      };
+    try {
+      const retrievedChunks = await retriever({ text: clean, query });
+      if (Array.isArray(retrievedChunks) && retrievedChunks.length > 0) {
+        return {
+          mode: "retrieval",
+          contextText: retrievedChunks.join("\n\n").slice(0, maxDirectChars),
+          chunkCount: retrievedChunks.length,
+        };
+      }
+    } catch {
+      // Graceful fallback to direct sanitized context if retrieval fails
     }
   }
 

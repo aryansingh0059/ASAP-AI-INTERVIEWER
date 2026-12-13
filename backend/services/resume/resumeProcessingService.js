@@ -6,8 +6,11 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+const mongoose = require("mongoose");
 const { UnrecoverableError } = require("bullmq");
 const Resume = require("../../models/Resume");
+const Session = require("../../models/Session");
+const { getResumeVectorService } = require("./resumeVectorService");
 const { ResumeProcessingError } = require("./resumeErrors");
 const { validatePdfUpload } = require("./pdfValidator");
 const { extractTextFromPdfBuffer } = require("./pdfExtractor");
@@ -105,6 +108,8 @@ const createBoundedWorkerAIService = ({ maxRetriesPerProvider, requestTimeoutMs 
 
 const createResumeProcessingService = ({
   ResumeModel = Resume,
+  SessionModel = Session,
+  vectorService = getResumeVectorService(),
   validateUploadFn = validatePdfUpload,
   extractPdfFn = extractTextFromPdfBuffer,
   sanitizeTextFn = sanitizeResumeText,
@@ -428,6 +433,14 @@ const createResumeProcessingService = ({
       doc.pendingPdfBuffer = undefined; // Remove staged binary bytes once completed
       await doc.save();
 
+      if (vectorService?.indexResumeChunks) {
+        await vectorService.indexResumeChunks({
+          userId: doc.user,
+          resumeId: doc._id,
+          sanitizedText: doc.extractedText,
+        });
+      }
+
       try {
         await reportProgress({ stage: "completed", progress: 100 });
       } catch {
@@ -544,6 +557,14 @@ const createResumeProcessingService = ({
         analysisVersion: CURRENT_ANALYSIS_VERSION,
         retentionExpiresAt: computeRetentionDate(env, nowFn),
       });
+
+      if (vectorService?.indexResumeChunks) {
+        await vectorService.indexResumeChunks({
+          userId,
+          resumeId: created._id,
+          sanitizedText,
+        });
+      }
 
       return toSafeResumeDTO(created);
     } catch (err) {
@@ -760,6 +781,28 @@ const createResumeProcessingService = ({
         storageProvider: doc.fileMetadata.storageProvider,
         privateAssetId: doc.fileMetadata.privateAssetId,
       });
+    }
+
+    if (vectorService?.deleteResumeEmbeddings) {
+      await vectorService.deleteResumeEmbeddings({
+        userId,
+        resumeId: doc._id,
+      });
+    }
+
+    if (
+      SessionModel?.updateMany &&
+      (SessionModel !== Session || mongoose.connection.readyState === 1)
+    ) {
+      await SessionModel.updateMany(
+        { user: userId, resume: doc._id },
+        {
+          $set: {
+            resume: null,
+            "resumeSnapshot.resumeDeleted": true,
+          },
+        }
+      );
     }
 
     await doc.deleteOne();

@@ -48,10 +48,43 @@ const getResumeExecutionBudget = (env = process.env) => ({
   staleJobGraceMs: parsePositiveInt(env.RESUME_STALE_JOB_GRACE_MS, 60000, 5000),
 });
 
+const isQuestionQueueEnabled = (env = process.env) =>
+  String(env.QUEUE_QUESTIONS_ENABLED || "false").toLowerCase() === "true";
+
+const getQuestionQueueName = (env = process.env) =>
+  (env.QUEUE_QUESTIONS_NAME || "question-generation").trim() || "question-generation";
+
+const getQuestionQueueJobOptions = (env = process.env) => ({
+  attempts: parsePositiveInt(env.QUEUE_QUESTIONS_ATTEMPTS, 2, 1),
+  backoff: {
+    type: "exponential",
+    delay: parsePositiveInt(env.QUEUE_QUESTIONS_BACKOFF_MS, 2000, 100),
+  },
+  removeOnComplete: {
+    age: parsePositiveInt(env.QUEUE_COMPLETED_RETENTION_SEC, 86400, 60),
+    count: parsePositiveInt(env.QUEUE_COMPLETED_MAX_COUNT, 200, 10),
+  },
+  removeOnFail: {
+    age: parsePositiveInt(env.QUEUE_FAILED_RETENTION_SEC, 604800, 60),
+    count: parsePositiveInt(env.QUEUE_FAILED_MAX_COUNT, 500, 10),
+  },
+});
+
+const getQuestionWorkerOptions = (env = process.env) => ({
+  concurrency: parsePositiveInt(env.QUEUE_QUESTIONS_CONCURRENCY, 2, 1),
+  lockDuration: parsePositiveInt(env.QUEUE_RESUME_LOCK_DURATION_MS, 60000, 10000),
+  stalledInterval: parsePositiveInt(env.QUEUE_RESUME_STALLED_INTERVAL_MS, 30000, 5000),
+  maxStalledCount: parsePositiveInt(env.QUEUE_RESUME_MAX_STALLED_COUNT, 2, 1),
+});
+
 module.exports = {
   parsePositiveInt,
   getResumeQueueName,
   getResumeQueueJobOptions,
   getResumeWorkerOptions,
   getResumeExecutionBudget,
+  isQuestionQueueEnabled,
+  getQuestionQueueName,
+  getQuestionQueueJobOptions,
+  getQuestionWorkerOptions,
 };

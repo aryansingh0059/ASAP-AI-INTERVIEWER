@@ -1,9 +1,12 @@
 import React from 'react'
-import { LuTrash2, LuCalendar, LuBookOpen, LuBrainCircuit } from 'react-icons/lu';
+import { LuTrash2, LuCalendar, LuBookOpen, LuBrainCircuit, LuFileText } from 'react-icons/lu';
 import { getInitials } from '../../utils/helper';
 
 const SummaryCard = ({
     colors,
+    mode = "domain",
+    interviewConfig = null,
+    generationStatus = "completed",
     role,
     topicsToFocus,
     experience,
@@ -63,6 +66,22 @@ const SummaryCard = ({
             <div className='px-4 py-4'>
                 {/* Tags row */}
                 <div className='flex flex-wrap items-center gap-2 mb-3'>
+                    {mode === "resume" && (
+                        <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white bg-black px-2.5 py-1 rounded-full'>
+                            <LuFileText className="text-[10px]" />
+                            Resume Prep
+                        </span>
+                    )}
+                    {mode === "resume" && interviewConfig?.difficulty && (
+                        <span className='inline-flex items-center text-[10px] font-semibold text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200'>
+                            {interviewConfig.difficulty}
+                        </span>
+                    )}
+                    {mode === "resume" && generationStatus && generationStatus !== "completed" && (
+                        <span className='inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200'>
+                            {generationStatus}
+                        </span>
+                    )}
                     <span className='inline-flex items-center gap-1 text-[10px] font-semibold text-gray-700 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-200'>
                         <LuBrainCircuit className="text-[10px]" />
                         {experience} {experience == 1 ? "Yr" : "Yrs"} Exp

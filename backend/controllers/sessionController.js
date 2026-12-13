@@ -44,7 +44,12 @@ exports.createSession = async (req, res) => {
 // @access  Private
 exports.getMySessions = async (req, res) => {
     try {
-        const sessions = await Session.find( { user: req.user.id })
+        const filter = { user: req.user.id };
+        if (req.query?.mode === "domain" || req.query?.mode === "resume") {
+            filter.mode = req.query.mode;
+        }
+        const sessions = await Session.find(filter)
+            .select("-interviewConfig.jobDescription")
             .sort({ createdAt: -1 })
             .populate("questions");
         res.status(200).json(sessions);
@@ -61,6 +66,7 @@ exports.getMySessions = async (req, res) => {
 exports.getSessionById = async (req, res) => {
     try {
         const session = await Session.findById(req.params.id)
+            .select("-interviewConfig.jobDescription")
             .populate({
                 path: "questions",
                 options: { sort: { isPinned: -1, createdAt: 1 }},
@@ -69,6 +75,10 @@ exports.getSessionById = async (req, res) => {
         
         if(!session){
             return res.status(404).json({ success: false, message: "Session not found"});
+        }
+
+        if(!session.user || session.user.toString() !== req.user.id){
+            return res.status(403).json({ success: false, message: "Not authorized to view this session" });
         }
         
         res.status(200).json({ success: true, session });

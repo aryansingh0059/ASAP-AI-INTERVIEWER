@@ -1,7 +1,7 @@
 const { ChatGoogleGenerativeAI } = require("@langchain/google-genai");
 const { parseModelList, createRotationalChatProvider } = require("./baseProvider");
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const parseGeminiModels = (env = process.env) =>
   parseModelList(env.GEMINI_MODEL_LIST || env.GEMINI_MODEL, DEFAULT_GEMINI_MODEL);

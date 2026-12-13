@@ -152,6 +152,125 @@ const interviewEvaluationOutputSchema = z.object({
   summary: z.string().trim().min(1),
 });
 
+// ── Mode 2: Resume-Based Interview Prep Schemas ───────────────────────────────
+
+const RESUME_DIFFICULTIES = ["Beginner", "Intermediate", "Advanced"];
+const RESUME_INTERVIEW_TYPES = [
+  "Technical",
+  "HR",
+  "Behavioral",
+  "Project-Based",
+  "Mixed",
+];
+const RESUME_DURATIONS = [10, 20, 30, 45, 60];
+const RESUME_QUESTION_COUNTS = [5, 10, 15, 20, 25];
+
+const resumeInterviewConfigSchema = z.object({
+  resumeId: z
+    .string()
+    .trim()
+    .regex(/^[a-fA-F0-9]{24}$/, "A valid analyzed resume must be selected"),
+  targetRole: z
+    .string()
+    .trim()
+    .min(1, "Target job role is required")
+    .max(150, "Target job role is too long"),
+  experienceLevel: z
+    .union([z.string(), z.number()])
+    .transform((val) => String(val).trim())
+    .refine((val) => val.length > 0, "Experience level is required")
+    .refine((val) => val.length <= 50, "Experience level is too long"),
+  difficulty: z.enum(RESUME_DIFFICULTIES, {
+    message: "Difficulty must be Beginner, Intermediate, or Advanced",
+  }),
+  interviewType: z.enum(RESUME_INTERVIEW_TYPES, {
+    message: "Interview type must be Technical, HR, Behavioral, Project-Based, or Mixed",
+  }),
+  preferredDurationMinutes: z.coerce
+    .number()
+    .int("Preferred duration must be a whole number")
+    .refine(
+      (val) => RESUME_DURATIONS.includes(val),
+      "Preferred duration must be 10, 20, 30, 45, or 60 minutes"
+    ),
+  questionCount: z.coerce
+    .number()
+    .int("Question count must be a whole number")
+    .refine(
+      (val) => RESUME_QUESTION_COUNTS.includes(val),
+      "Question count must be 5, 10, 15, 20, or 25"
+    ),
+  focusAreas: z
+    .string()
+    .trim()
+    .max(500, "Focus areas cannot exceed 500 characters")
+    .optional()
+    .default(""),
+  language: z
+    .string()
+    .trim()
+    .min(1, "Language cannot be empty")
+    .max(30, "Language cannot exceed 30 characters")
+    .optional()
+    .default("English"),
+  jobDescription: z
+    .string()
+    .trim()
+    .max(6000, "Job description cannot exceed 6000 characters")
+    .optional()
+    .default(""),
+  idempotencyKey: z
+    .string()
+    .trim()
+    .max(128, "Idempotency key is too long")
+    .optional(),
+});
+
+const resumeRegenerateInputSchema = z.object({
+  mode: z.enum(["append", "replace"]).optional().default("append"),
+  questionCount: z.coerce
+    .number()
+    .int("Question count must be a whole number")
+    .refine(
+      (val) => [5, 10, 15, 20, 25].includes(val),
+      "Question count must be 5, 10, 15, 20, or 25"
+    )
+    .optional(),
+  focusAreas: z.string().trim().max(500).optional(),
+});
+
+const normalizeQuestionDifficulty = (val) => {
+  const lower = String(val || "").trim().toLowerCase();
+  if (lower === "beginner" || lower === "easy") return "Beginner";
+  if (lower === "advanced" || lower === "hard") return "Advanced";
+  return "Intermediate";
+};
+
+const resumeQuestionItemSchema = z.object({
+  question: z.string().trim().min(1, "Question text must be non-empty"),
+  category: z.string().trim().min(1).optional().default("Technical"),
+  difficulty: z
+    .string()
+    .trim()
+    .optional()
+    .default("Intermediate")
+    .transform(normalizeQuestionDifficulty),
+  resumeSection: z.string().trim().optional().default("General Role / JD"),
+  evidence: z.string().trim().optional().default(""),
+  isResumeGrounded: z.boolean().optional().default(false),
+  answer: z.string().trim().min(1, "Suggested answer must be non-empty"),
+  explanation: z.string().trim().min(1, "Concept explanation must be non-empty"),
+  followUpQuestions: z
+    .array(z.string().trim().min(1))
+    .optional()
+    .default([])
+    .transform((items) => items.slice(0, 5)),
+});
+
+const resumeInterviewQuestionsOutputSchema = z
+  .array(resumeQuestionItemSchema)
+  .min(1, "AI must return at least one personalized question");
+
 module.exports = {
   generateQuestionsInputSchema,
   generateExplanationInputSchema,
@@ -161,4 +280,12 @@ module.exports = {
   resumeAnalysisOutputSchema,
   updateResumeAnalysisInputSchema,
   interviewEvaluationOutputSchema,
+  RESUME_DIFFICULTIES,
+  RESUME_INTERVIEW_TYPES,
+  RESUME_DURATIONS,
+  RESUME_QUESTION_COUNTS,
+  resumeInterviewConfigSchema,
+  resumeRegenerateInputSchema,
+  resumeQuestionItemSchema,
+  resumeInterviewQuestionsOutputSchema,
 };

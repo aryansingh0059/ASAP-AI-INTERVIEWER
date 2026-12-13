@@ -184,10 +184,10 @@ const buildBaseRedisOptions = (
 
 let sharedAppClient = null;
 const trackedClients = new Set();
-let lastErrorLogAt = 0;
 
 const attachSafeListeners = (client, label, env = process.env, { useQueueEnv = false } = {}) => {
   const target = sanitizeRedisTarget(env, { useQueueEnv });
+  let lastErrorLogAt = 0;
 
   client.on("ready", () => {
     console.log(

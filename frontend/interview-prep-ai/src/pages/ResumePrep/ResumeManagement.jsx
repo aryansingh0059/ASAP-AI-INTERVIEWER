@@ -713,7 +713,18 @@ const ResumeManagement = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedResume.processingStatus === "completed" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/resume-prep/new?resumeId=${selectedResume._id}`)
+                          }
+                          className="flex items-center gap-1.5 text-xs font-semibold bg-black hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                        >
+                          <LuSparkles className="text-xs" /> Start Interview Prep
+                        </button>
+                      )}
                       {selectedResume.processingStatus === "completed" &&
                         (!isEditing ? (
                           <button

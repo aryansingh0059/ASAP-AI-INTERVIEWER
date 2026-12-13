@@ -158,6 +158,15 @@ npm run worker:resume:dev   # or `npm run worker:resume` in production
 ```
 > **Important:** Persistent BullMQ workers run only in this standalone process and are never started inside Express/Vercel HTTP functions.
 
+### Optional Terminal 2B — Start Question Generation Worker *(Only if `QUEUE_QUESTIONS_ENABLED=true`)*
+```bash
+cd backend
+npm run worker:questions:dev   # or `npm run worker:questions`
+```
+When `QUEUE_QUESTIONS_ENABLED=false` (the default), Mode 2 resume-based question generation executes synchronously within the Express API without needing a separate worker.
+
+For optional large-resume MongoDB Atlas Vector Search configuration, see [docs/ATLAS_VECTOR_SEARCH.md](docs/ATLAS_VECTOR_SEARCH.md).
+
 ### Terminal 3 — Start Frontend (`http://localhost:5173`)
 ```bash
 cd frontend/interview-prep-ai

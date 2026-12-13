@@ -7,6 +7,7 @@ import Dashboard from "./pages/Home/Dashboard";
 import InterviewPrep from "./pages/InterviewPrep/InterviewPrep";
 import ContactUs from "./pages/ContactUs";
 import ResumeManagement from "./pages/ResumePrep/ResumeManagement";
+import ResumeInterviewConfig from "./pages/ResumePrep/ResumeInterviewConfig";
 import UserProvider from './context/userContext';
 
 const App = () => {
@@ -21,6 +22,7 @@ const App = () => {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/interview-prep/:sessionId" element={<InterviewPrep />} />
           <Route path="/resumes" element={<ResumeManagement />} />
+          <Route path="/resume-prep/new" element={<ResumeInterviewConfig />} />
           <Route path="/contact" element={<ContactUs />} />
 
         </Routes>

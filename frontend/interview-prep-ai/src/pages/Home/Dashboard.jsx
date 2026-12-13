@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { LuPlus, LuBrainCircuit, LuLayoutList, LuBookOpen, LuPin, LuBriefcase, LuFileText } from "react-icons/lu";
+import { LuPlus, LuBrainCircuit, LuLayoutList, LuBookOpen, LuPin, LuBriefcase, LuFileText, LuMic, LuSparkles } from "react-icons/lu";
 import { CARD_BG } from "../../utils/data";
 import toast from "react-hot-toast";
 import DashboardLayout from '../../components/layouts/DashboardLayout';
@@ -19,6 +19,7 @@ const Dashboard = () => {
 
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [sessions, setSessions] = useState([]);
+  const [modeFilter, setModeFilter] = useState("all");
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [stats, setStats] = useState({
     totalSessions: 0,
@@ -202,8 +203,105 @@ const Dashboard = () => {
         {/* ─── Sessions Section ─── */}
         <section className="w-9/10 container mx-auto px-4 pt-10 pb-28">
 
+          {/* ─── Interview Modes Hub (Mode 1, Mode 2, Reserved Mode 3) ─── */}
+          <div className="mb-10 animate-fade-in-up">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-bold text-black tracking-tight">Interview Preparation Modes</h2>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Choose domain-focused Q&amp;A, personalized resume-grounded prep, or upcoming voice mock interviews.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Mode 1: Existing Domain-Based Prep */}
+              <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="w-9 h-9 rounded-xl bg-gray-100 text-black flex items-center justify-center">
+                      <LuBrainCircuit className="text-lg" />
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 px-2.5 py-0.5 rounded-full">
+                      Mode 1 · Classic
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-black">Domain &amp; Stack Prep</h3>
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    Generate tailored role, experience, and technology-stack Q&amp;A sessions with deep concept explanations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenCreateModal(true)}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-black text-white py-2.5 px-4 rounded-xl hover:bg-gray-800 transition-colors cursor-pointer"
+                >
+                  <LuPlus className="text-sm" /> Start Domain Prep
+                </button>
+              </div>
+
+              {/* Mode 2: New Resume-Based Prep */}
+              <div className="bg-white border border-black/20 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
+                      <LuFileText className="text-lg" />
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-white bg-black px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                      <LuSparkles className="text-[10px]" /> Mode 2 · Personalized
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-black">Resume-Based Prep</h3>
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    Upload a PDF resume, choose difficulty &amp; interview type, and practice questions grounded in your projects.
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/resume-prep/new")}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-black text-white py-2.5 px-3 rounded-xl hover:bg-gray-800 transition-colors cursor-pointer"
+                  >
+                    <LuSparkles className="text-xs" /> Configure Prep
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/resumes")}
+                    className="text-xs font-semibold bg-gray-100 text-black py-2.5 px-3 rounded-xl border border-gray-200 hover:bg-gray-200 transition-colors cursor-pointer"
+                  >
+                    Resumes
+                  </button>
+                </div>
+              </div>
+
+              {/* Mode 3: Reserved Future Interactive AI Voice Interview */}
+              <div
+                aria-disabled="true"
+                className="bg-gray-50 border border-dashed border-gray-200 rounded-2xl p-5 flex flex-col justify-between opacity-85"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="w-9 h-9 rounded-xl bg-gray-200 text-gray-500 flex items-center justify-center">
+                      <LuMic className="text-lg" />
+                    </span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 bg-white border border-gray-200 px-2.5 py-0.5 rounded-full">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold text-gray-700">Interactive AI Voice Interview</h3>
+                  <p className="text-xs text-gray-400 mt-1 leading-relaxed">
+                    Real-time conversational voice mock interviews with adaptive follow-up questions and scored evaluations.
+                  </p>
+                </div>
+                <div className="mt-4 w-full text-center text-xs font-semibold text-gray-400 bg-white border border-gray-200 py-2.5 px-4 rounded-xl cursor-not-allowed">
+                  Reserved for Phase 6+
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Section header */}
-          <div className="flex items-center justify-between mb-8 animate-fade-in-up-delay-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 animate-fade-in-up-delay-1">
             <div>
               <h2 className="text-2xl font-bold text-black tracking-tight">Your Sessions</h2>
               <p className="text-gray-400 text-sm mt-1">
@@ -212,10 +310,31 @@ const Dashboard = () => {
                   : `${sessions.length} session${sessions.length > 1 ? 's' : ''} ready to practice`}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Mode filter tabs */}
+              <div className="inline-flex items-center bg-gray-100 p-1 rounded-full border border-gray-200">
+                {[
+                  { key: "all", label: "All" },
+                  { key: "domain", label: "Domain" },
+                  { key: "resume", label: "Resume" },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setModeFilter(tab.key)}
+                    className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer ${
+                      modeFilter === tab.key
+                        ? "bg-black text-white"
+                        : "text-gray-600 hover:text-black"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
               <button
                 className="flex items-center gap-2 bg-gray-100 text-black text-sm font-semibold px-4 py-2.5 rounded-full border border-gray-200 hover:bg-gray-200 transition-all duration-200 cursor-pointer"
-                onClick={() => navigate("/resumes")}
+                onClick={() => navigate("/resume-prep/new")}
               >
                 <LuFileText className="text-base" />
                 <span>Resume Prep</span>
@@ -251,33 +370,56 @@ const Dashboard = () => {
           )}
 
           {/* Session cards grid */}
-          {sessions.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-              {sessions.map((data, index) => (
-                <div
-                  key={data?._id}
-                  className="animate-fade-in-up"
-                  style={{ animationDelay: `${index * 0.07 + 0.15}s`, opacity: 0 }}
-                >
-                  <SummaryCard
-                    colors={CARD_BG[index % CARD_BG.length]}
-                    role={data?.role || ""}
-                    topicsToFocus={data?.topicsToFocus || ""}
-                    experience={data?.experience || "-"}
-                    questions={data?.questions?.length || "-"}
-                    description={data?.description || ""}
-                    lastUpdated={
-                      data?.updatedAt
-                        ? moment(data.updatedAt).format("Do MMM YYYY")
-                        : ""
-                    }
-                    onSelect={() => navigate(`/interview-prep/${data?._id}`)}
-                    onDelete={() => setOpenDeleteAlert({ open: true, data })}
-                  />
+          {sessions.length > 0 && (() => {
+            const visibleSessions =
+              modeFilter === "all"
+                ? sessions
+                : sessions.filter((s) => (s?.mode || "domain") === modeFilter);
+
+            if (visibleSessions.length === 0) {
+              return (
+                <div className="text-center py-14 bg-gray-50 border border-gray-100 rounded-2xl">
+                  <p className="text-sm font-semibold text-gray-700">
+                    No {modeFilter === "resume" ? "Resume Prep" : "Domain Prep"} sessions yet
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Switch tabs above or start a new session.
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+                {visibleSessions.map((data, index) => (
+                  <div
+                    key={data?._id}
+                    className="animate-fade-in-up"
+                    style={{ animationDelay: `${index * 0.07 + 0.15}s`, opacity: 0 }}
+                  >
+                    <SummaryCard
+                      colors={CARD_BG[index % CARD_BG.length]}
+                      mode={data?.mode || "domain"}
+                      interviewConfig={data?.interviewConfig}
+                      generationStatus={data?.generationStatus}
+                      role={data?.role || ""}
+                      topicsToFocus={data?.topicsToFocus || ""}
+                      experience={data?.experience || "-"}
+                      questions={data?.questions?.length || "-"}
+                      description={data?.description || ""}
+                      lastUpdated={
+                        data?.updatedAt
+                          ? moment(data.updatedAt).format("Do MMM YYYY")
+                          : ""
+                      }
+                      onSelect={() => navigate(`/interview-prep/${data?._id}`)}
+                      onDelete={() => setOpenDeleteAlert({ open: true, data })}
+                    />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </section>
 
         {/* ─── FAB ─── */}

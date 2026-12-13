@@ -17,6 +17,10 @@ exports.addQuestionsToSession = async (req, res) => {
             return res.status(404).json({ message: "Session not found" });
         }
 
+        if(!session.user || session.user.toString() !== req.user.id){
+            return res.status(403).json({ message: "Not authorized to modify this session" });
+        }
+
         // Create new questions
         const createdQuestions = await Question.insertMany(
             questions.map((q) => ({
@@ -49,6 +53,11 @@ exports.togglePinQuestion = async (req, res) => {
             return res.status(404).json({ success: false, message: "Question not found" });
         }
 
+        const ownerSession = await Session.findById(question.session).select("user");
+        if(!ownerSession || ownerSession.user?.toString() !== req.user.id){
+            return res.status(403).json({ success: false, message: "Not authorized to modify this question" });
+        }
+
         question.isPinned = !question.isPinned;
         await question.save();
 
@@ -69,6 +78,11 @@ exports.updateQuestionNote = async (req, res) => {
 
         if(!question){
             return res.status(404).json({ success: false, message: "Question not found" });
+        }
+
+        const ownerSession = await Session.findById(question.session).select("user");
+        if(!ownerSession || ownerSession.user?.toString() !== req.user.id){
+            return res.status(403).json({ success: false, message: "Not authorized to modify this question" });
         }
 
         question.note = note || "";

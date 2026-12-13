@@ -38,6 +38,25 @@ const getOrCreateResumeQueue = ({ env = process.env, QueueCtor = Queue } = {}) =
     defaultJobOptions: getResumeQueueJobOptions(env),
   });
 
+  let lastQueueErrorLogAt = 0;
+  if (typeof sharedQueue.on === "function") {
+    sharedQueue.on("error", (err) => {
+      const now = Date.now();
+      if (now - lastQueueErrorLogAt < 30000) return;
+      lastQueueErrorLogAt = now;
+      console.warn(
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          level: "warn",
+          component: "resume-queue",
+          event: "queue_error",
+          code: err?.code || null,
+          message: err?.message || "Resume queue Redis error",
+        })
+      );
+    });
+  }
+
   return sharedQueue;
 };
 

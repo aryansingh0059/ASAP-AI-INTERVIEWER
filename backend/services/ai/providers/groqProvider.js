@@ -1,7 +1,7 @@
 const { ChatGroq } = require("@langchain/groq");
 const { parseModelList, createRotationalChatProvider } = require("./baseProvider");
 
-const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 
 const parseGroqModels = (env = process.env) =>
   parseModelList(env.GROQ_MODEL_LIST || env.GROQ_MODEL, DEFAULT_GROQ_MODEL);

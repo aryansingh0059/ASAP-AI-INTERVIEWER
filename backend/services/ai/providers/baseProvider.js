@@ -88,7 +88,16 @@ const createRotationalChatProvider = ({
     }
     messages.push(new HumanMessage(userPrompt));
 
-    const response = await chatModel.invoke(messages, signal ? { signal } : undefined);
+    let response;
+    try {
+      response = await chatModel.invoke(messages, signal ? { signal } : undefined);
+    } catch (err) {
+      if (err && typeof err === "object") {
+        if (!err.model) err.model = modelName;
+        if (!err.provider) err.provider = name;
+      }
+      throw err;
+    }
     const text = extractMessageText(response);
 
     if (!text || !text.trim()) {
