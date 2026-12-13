@@ -54,21 +54,94 @@ const conceptExplanationOutputSchema = z.object({
 
 // ── Reusable Future Schemas (Modes 2 & 3) ─────────────────────────────────────
 
+const stringListSchema = z.array(z.string().trim().min(1)).default([]);
+
+const resumeProjectSchema = z.object({
+  name: z.string().trim().min(1),
+  description: z.string().trim().optional().default(""),
+  technologies: stringListSchema,
+  highlights: stringListSchema,
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeWorkExperienceSchema = z.object({
+  role: z.string().trim().min(1),
+  company: z.string().trim().min(1),
+  duration: z.string().trim().optional().default(""),
+  highlights: stringListSchema,
+  technologies: stringListSchema,
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeInternshipSchema = z.object({
+  role: z.string().trim().min(1),
+  organization: z.string().trim().min(1),
+  duration: z.string().trim().optional().default(""),
+  highlights: stringListSchema,
+  technologies: stringListSchema,
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeEducationSchema = z.object({
+  degree: z.string().trim().min(1),
+  institution: z.string().trim().min(1),
+  period: z.string().trim().optional().default(""),
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeCertificationSchema = z.object({
+  name: z.string().trim().min(1),
+  issuer: z.string().trim().optional().default(""),
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeAchievementSchema = z.object({
+  title: z.string().trim().min(1),
+  evidence: z.string().trim().optional().default(""),
+});
+
+const resumeEvidenceItemSchema = z.object({
+  claim: z.string().trim().min(1),
+  sourceQuote: z.string().trim().min(1),
+  section: z.string().trim().optional().default("general"),
+});
+
 const resumeAnalysisOutputSchema = z.object({
   candidateSummary: z.string().trim().min(1),
-  skills: z.array(z.string().trim().min(1)).default([]),
+  experienceLevel: z.string().trim().min(1).default("Not Specified"),
   estimatedExperienceYears: z.number().min(0).max(60).nullable().optional(),
-  projects: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1),
-        highlights: z.array(z.string().trim().min(1)).default([]),
-        technologies: z.array(z.string().trim().min(1)).default([]),
-      })
-    )
-    .default([]),
-  suggestedFocusTopics: z.array(z.string().trim().min(1)).default([]),
+  technicalSkills: stringListSchema,
+  programmingLanguages: stringListSchema,
+  frameworksAndLibraries: stringListSchema,
+  databases: stringListSchema,
+  projects: z.array(resumeProjectSchema).default([]),
+  workExperience: z.array(resumeWorkExperienceSchema).default([]),
+  internships: z.array(resumeInternshipSchema).default([]),
+  education: z.array(resumeEducationSchema).default([]),
+  certifications: z.array(resumeCertificationSchema).default([]),
+  achievements: z.array(resumeAchievementSchema).default([]),
+  evidence: z.array(resumeEvidenceItemSchema).default([]),
+  suggestedFocusTopics: stringListSchema,
 });
+
+const updateResumeAnalysisInputSchema = z
+  .object({
+    candidateSummary: z.string().trim().min(1).max(2000).optional(),
+    experienceLevel: z.string().trim().min(1).max(100).optional(),
+    estimatedExperienceYears: z.number().min(0).max(60).nullable().optional(),
+    technicalSkills: z.array(z.string().trim().min(1)).max(100).optional(),
+    programmingLanguages: z.array(z.string().trim().min(1)).max(50).optional(),
+    frameworksAndLibraries: z.array(z.string().trim().min(1)).max(100).optional(),
+    databases: z.array(z.string().trim().min(1)).max(50).optional(),
+    projects: z.array(resumeProjectSchema).max(30).optional(),
+    workExperience: z.array(resumeWorkExperienceSchema).max(30).optional(),
+    internships: z.array(resumeInternshipSchema).max(20).optional(),
+    education: z.array(resumeEducationSchema).max(20).optional(),
+    certifications: z.array(resumeCertificationSchema).max(30).optional(),
+    achievements: z.array(resumeAchievementSchema).max(30).optional(),
+    suggestedFocusTopics: z.array(z.string().trim().min(1)).max(30).optional(),
+  })
+  .refine((obj) => Object.keys(obj).length > 0, "At least one field must be provided for update");
 
 const interviewEvaluationOutputSchema = z.object({
   overallScore: z.number().min(0).max(100),
@@ -86,5 +159,6 @@ module.exports = {
   interviewQuestionsOutputSchema,
   conceptExplanationOutputSchema,
   resumeAnalysisOutputSchema,
+  updateResumeAnalysisInputSchema,
   interviewEvaluationOutputSchema,
 };

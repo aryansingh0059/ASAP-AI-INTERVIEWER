@@ -29,4 +29,12 @@ export const API_PATHS = {
         PIN: (id) => `/api/questions/${id}/pin`, // Pin or Unpin a question
         UPDATE_NOTE: (id) => `/api/questions/${id}/note`, // Update/Add a note to a question
     },
+
+    RESUME: {
+        UPLOAD: "/api/resumes/upload", // Upload & analyze PDF resume
+        GET_ALL: "/api/resumes", // Get all user resumes
+        GET_ONE: (id) => `/api/resumes/${id}`, // Get single resume analysis
+        UPDATE: (id) => `/api/resumes/${id}`, // Correct extracted resume details
+        DELETE: (id) => `/api/resumes/${id}`, // Delete resume
+    },
 };

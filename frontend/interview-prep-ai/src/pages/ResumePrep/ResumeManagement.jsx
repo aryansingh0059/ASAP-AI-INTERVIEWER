@@ -1,0 +1,937 @@
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import moment from "moment";
+import toast from "react-hot-toast";
+import {
+  LuArrowLeft,
+  LuAward,
+  LuBriefcase,
+  LuCheck,
+  LuCircleAlert,
+  LuCode,
+  LuDatabase,
+  LuFileText,
+  LuFolderGit2,
+  LuGraduationCap,
+  LuLayers,
+  LuPencil,
+  LuQuote,
+  LuShieldCheck,
+  LuSparkles,
+  LuTrash2,
+  LuUpload,
+  LuX,
+} from "react-icons/lu";
+
+import DashboardLayout from "../../components/layouts/DashboardLayout";
+import SpinnerLoader from "../../components/Loader/SpinnerLoader";
+import Modal from "../../components/Modal";
+import DeleteAlertContent from "../../components/DeleteAlertContent";
+import { UserContext } from "../../context/userContext";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const formatBytes = (bytes) => {
+  if (!bytes) return "0 KB";
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
+
+const parseCommaList = (text) =>
+  String(text || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+const SkillGroup = ({ iconNode, title, items }) => {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className="bg-gray-50 border border-gray-100 rounded-2xl p-4">
+      <div className="flex items-center gap-2 mb-3">
+        <div className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center">
+          {iconNode}
+        </div>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+          {title}
+        </h4>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((item, idx) => (
+          <span
+            key={`${title}-${idx}`}
+            className="text-xs font-medium text-gray-800 bg-white border border-gray-200 px-2.5 py-1 rounded-full"
+          >
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ResumeManagement = () => {
+  const { user, loading: authLoading } = useContext(UserContext);
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+
+  const [resumes, setResumes] = useState([]);
+  const [selectedResume, setSelectedResume] = useState(null);
+  const [isLoadingList, setIsLoadingList] = useState(true);
+
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [targetRole, setTargetRole] = useState("");
+  const [experienceLevel, setExperienceLevel] = useState("");
+  const [uploadError, setUploadError] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editForm, setEditForm] = useState({
+    candidateSummary: "",
+    experienceLevel: "",
+    estimatedExperienceYears: "",
+    technicalSkills: "",
+    programmingLanguages: "",
+    frameworksAndLibraries: "",
+    databases: "",
+    suggestedFocusTopics: "",
+  });
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/");
+    }
+  }, [authLoading, user, navigate]);
+
+  const fetchResumes = async () => {
+    try {
+      setIsLoadingList(true);
+      const response = await axiosInstance.get(API_PATHS.RESUME.GET_ALL);
+      const list = response.data?.resumes || [];
+      setResumes(list);
+      setSelectedResume((prev) => {
+        if (prev) {
+          const updated = list.find((r) => r._id === prev._id);
+          if (updated) return updated;
+        }
+        return list[0] || null;
+      });
+    } catch (error) {
+      console.error("Failed to fetch resumes:", error);
+    } finally {
+      setIsLoadingList(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchResumes();
+    }
+  }, [user]);
+
+  const populateEditForm = (resume) => {
+    const analysis = resume?.structuredAnalysis || {};
+    setEditForm({
+      candidateSummary: analysis.candidateSummary || "",
+      experienceLevel: analysis.experienceLevel || "",
+      estimatedExperienceYears:
+        analysis.estimatedExperienceYears !== null &&
+        analysis.estimatedExperienceYears !== undefined
+          ? String(analysis.estimatedExperienceYears)
+          : "",
+      technicalSkills: (analysis.technicalSkills || []).join(", "),
+      programmingLanguages: (analysis.programmingLanguages || []).join(", "),
+      frameworksAndLibraries: (analysis.frameworksAndLibraries || []).join(", "),
+      databases: (analysis.databases || []).join(", "),
+      suggestedFocusTopics: (analysis.suggestedFocusTopics || []).join(", "),
+    });
+  };
+
+  const validateClientFile = (file) => {
+    if (!file) return "Please select a PDF resume file.";
+    const isPdfMime =
+      file.type === "application/pdf" || file.type === "application/x-pdf";
+    const isPdfExt = file.name?.toLowerCase().endsWith(".pdf");
+    if (!isPdfMime && !isPdfExt) {
+      return "Unsupported file format. Only PDF files (.pdf) are allowed.";
+    }
+    if (file.size === 0) {
+      return "The selected PDF file is empty.";
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      return "File exceeds the 5 MB upload limit.";
+    }
+    return "";
+  };
+
+  const handleFilePicked = (file) => {
+    setUploadError("");
+    if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+    const validationErr = validateClientFile(file);
+    if (validationErr) {
+      setSelectedFile(null);
+      setUploadError(validationErr);
+      return;
+    }
+    setSelectedFile(file);
+  };
+
+  const handleUploadSubmit = async (e) => {
+    e.preventDefault();
+    const validationErr = validateClientFile(selectedFile);
+    if (validationErr) {
+      setUploadError(validationErr);
+      return;
+    }
+
+    setUploadError("");
+    setIsUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("resume", selectedFile);
+      if (targetRole.trim()) formData.append("targetRole", targetRole.trim());
+      if (experienceLevel.trim()) {
+        formData.append("experienceLevel", experienceLevel.trim());
+      }
+
+      const response = await axiosInstance.post(API_PATHS.RESUME.UPLOAD, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+
+      const created = response.data?.resume;
+      if (created) {
+        setResumes((prev) => [created, ...prev]);
+        setSelectedResume(created);
+        setIsEditing(false);
+        setSelectedFile(null);
+        setTargetRole("");
+        setExperienceLevel("");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        toast.success("Resume analyzed and saved!");
+      }
+    } catch (error) {
+      const msg =
+        error.response?.data?.message ||
+        "Failed to upload and analyze resume. Please try again.";
+      setUploadError(msg);
+      toast.error(msg);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleStartEdit = () => {
+    if (!selectedResume) return;
+    populateEditForm(selectedResume);
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!selectedResume) return;
+
+    if (!editForm.candidateSummary.trim()) {
+      toast.error("Candidate summary cannot be empty.");
+      return;
+    }
+
+    setIsSavingEdit(true);
+    try {
+      const yearsNum =
+        editForm.estimatedExperienceYears.trim() === ""
+          ? null
+          : Number(editForm.estimatedExperienceYears);
+
+      const payload = {
+        candidateSummary: editForm.candidateSummary.trim(),
+        experienceLevel: editForm.experienceLevel.trim() || "Not Specified",
+        estimatedExperienceYears: Number.isFinite(yearsNum) ? yearsNum : null,
+        technicalSkills: parseCommaList(editForm.technicalSkills),
+        programmingLanguages: parseCommaList(editForm.programmingLanguages),
+        frameworksAndLibraries: parseCommaList(editForm.frameworksAndLibraries),
+        databases: parseCommaList(editForm.databases),
+        suggestedFocusTopics: parseCommaList(editForm.suggestedFocusTopics),
+      };
+
+      const response = await axiosInstance.patch(
+        API_PATHS.RESUME.UPDATE(selectedResume._id),
+        payload
+      );
+
+      const updated = response.data?.resume;
+      if (updated) {
+        setResumes((prev) =>
+          prev.map((item) => (item._id === updated._id ? updated : item))
+        );
+        setSelectedResume(updated);
+        setIsEditing(false);
+        toast.success("Resume profile updated.");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update resume.");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    try {
+      await axiosInstance.delete(API_PATHS.RESUME.DELETE(deleteTarget._id));
+      toast.success("Resume deleted.");
+      const remaining = resumes.filter((r) => r._id !== deleteTarget._id);
+      setResumes(remaining);
+      if (selectedResume?._id === deleteTarget._id) {
+        setSelectedResume(remaining[0] || null);
+        setIsEditing(false);
+      }
+      setDeleteTarget(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete resume.");
+    }
+  };
+
+  const analysis = selectedResume?.structuredAnalysis || {};
+
+  return (
+    <DashboardLayout>
+      <div className="w-full min-h-screen bg-white">
+        <div className="w-9/10 container mx-auto px-4 pt-8 pb-24">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-black font-medium mb-3 transition-colors cursor-pointer"
+              >
+                <LuArrowLeft /> Back to Dashboard
+              </button>
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl md:text-3xl font-bold text-black tracking-tight">
+                  Resume Analysis &amp; Management
+                </h1>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-2.5 py-0.5 rounded-full">
+                  <LuShieldCheck className="text-xs" /> Private
+                </span>
+              </div>
+              <p className="text-sm text-gray-400 mt-1">
+                Upload a text-based PDF resume (max 5 MB) to extract structured skills,
+                projects, and grounded evidence.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* LEFT COLUMN: Upload + Resume List */}
+            <div className="lg:col-span-4 flex flex-col gap-6">
+              {/* Upload Card */}
+              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+                <h2 className="text-base font-bold text-black mb-1 flex items-center gap-2">
+                  <LuUpload className="text-sm" /> Upload PDF Resume
+                </h2>
+                <p className="text-xs text-gray-400 mb-4">
+                  Emails and phone numbers are redacted before AI analysis. No public
+                  URLs are created.
+                </p>
+
+                <form onSubmit={handleUploadSubmit} className="flex flex-col gap-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    className="hidden"
+                    onChange={(e) => handleFilePicked(e.target.files?.[0] || null)}
+                  />
+
+                  <div
+                    onClick={() => !isUploading && fileInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (!isUploading) {
+                        handleFilePicked(e.dataTransfer.files?.[0] || null);
+                      }
+                    }}
+                    className="border-2 border-dashed border-gray-200 hover:border-black rounded-2xl p-5 text-center cursor-pointer bg-gray-50 hover:bg-white transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center mx-auto mb-2.5">
+                      <LuFileText className="text-base" />
+                    </div>
+                    {selectedFile ? (
+                      <div>
+                        <p className="text-xs font-bold text-black truncate">
+                          {selectedFile.name}
+                        </p>
+                        <p className="text-[11px] text-gray-400 mt-0.5">
+                          {formatBytes(selectedFile.size)} · Ready to analyze
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-xs font-semibold text-gray-700">
+                          Click to browse or drop PDF here
+                        </p>
+                        <p className="text-[11px] text-gray-400 mt-0.5">
+                          PDF only · Up to 5 MB
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={targetRole}
+                    onChange={(e) => setTargetRole(e.target.value)}
+                    placeholder="Target role hint (optional, e.g. Backend Engineer)"
+                    className="w-full text-xs text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                  />
+
+                  <input
+                    type="text"
+                    value={experienceLevel}
+                    onChange={(e) => setExperienceLevel(e.target.value)}
+                    placeholder="Experience hint (optional, e.g. 2 years)"
+                    className="w-full text-xs text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                  />
+
+                  {uploadError && (
+                    <div className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl p-3">
+                      <LuCircleAlert className="text-sm shrink-0 mt-0.5" />
+                      <span>{uploadError}</span>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isUploading || !selectedFile}
+                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUploading ? (
+                      <>
+                        <SpinnerLoader />
+                        Extracting &amp; Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <LuSparkles className="text-sm" />
+                        Analyze Resume
+                      </>
+                    )}
+                  </button>
+                </form>
+              </div>
+
+              {/* Saved Resumes List */}
+              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-sm font-bold text-black">Saved Resumes</h2>
+                  <span className="text-[11px] text-gray-400 font-medium">
+                    {resumes.length} total
+                  </span>
+                </div>
+
+                {isLoadingList ? (
+                  <div className="py-8 flex justify-center">
+                    <SpinnerLoader />
+                  </div>
+                ) : resumes.length === 0 ? (
+                  <p className="text-xs text-gray-400 py-6 text-center">
+                    No resumes uploaded yet.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2.5">
+                    {resumes.map((item) => {
+                      const active = selectedResume?._id === item._id;
+                      return (
+                        <div
+                          key={item._id}
+                          onClick={() => {
+                            setSelectedResume(item);
+                            setIsEditing(false);
+                          }}
+                          className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-2 ${
+                            active
+                              ? "border-black bg-gray-50 shadow-sm"
+                              : "border-gray-100 hover:border-gray-300 bg-white"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-black truncate">
+                              {item.fileMetadata?.originalName || "resume.pdf"}
+                            </p>
+                            <p className="text-[11px] text-gray-400 mt-0.5">
+                              {item.structuredAnalysis?.experienceLevel || "Analyzed"} ·{" "}
+                              {formatBytes(item.fileMetadata?.sizeBytes)} ·{" "}
+                              {item.fileMetadata?.pageCount || 1}p
+                            </p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">
+                              {item.createdAt
+                                ? moment(item.createdAt).format("Do MMM YYYY")
+                                : ""}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            title="Delete resume"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(item);
+                            }}
+                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <LuTrash2 className="text-sm" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Analysis Preview & Correction */}
+            <div className="lg:col-span-8">
+              {!selectedResume ? (
+                <div className="bg-gray-50 border border-gray-100 rounded-2xl p-12 text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <LuFileText className="text-2xl text-gray-400" />
+                  </div>
+                  <h3 className="text-base font-bold text-black mb-1">
+                    No Resume Selected
+                  </h3>
+                  <p className="text-xs text-gray-400 max-w-sm mx-auto">
+                    Upload a PDF resume on the left to view extracted skills, projects,
+                    experience, and grounded evidence.
+                  </p>
+                </div>
+              ) : (
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col gap-6">
+                  {/* Top Bar */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-bold text-black">
+                          {selectedResume.fileMetadata?.originalName}
+                        </h2>
+                        <span className="text-[11px] font-semibold bg-black text-white px-2.5 py-0.5 rounded-full">
+                          {analysis.experienceLevel || "Not Specified"}
+                        </span>
+                        {analysis.estimatedExperienceYears !== null &&
+                          analysis.estimatedExperienceYears !== undefined && (
+                            <span className="text-[11px] font-semibold bg-gray-100 text-gray-700 px-2.5 py-0.5 rounded-full">
+                              ~{analysis.estimatedExperienceYears} yrs exp
+                            </span>
+                          )}
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1">
+                        PII Redacted: {selectedResume.piiRedacted ? "Yes" : "No"} ·
+                        Analysis {selectedResume.analysisVersion || "v1"}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {!isEditing ? (
+                        <button
+                          type="button"
+                          onClick={handleStartEdit}
+                          className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-black px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                        >
+                          <LuPencil className="text-xs" /> Edit Details
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setIsEditing(false)}
+                          className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl cursor-pointer"
+                        >
+                          <LuX className="text-xs" /> Cancel
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Edit Form or Read View */}
+                  {isEditing ? (
+                    <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+                      <div>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                          Candidate Summary
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={editForm.candidateSummary}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              candidateSummary: e.target.value,
+                            }))
+                          }
+                          className="w-full mt-1.5 text-sm text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            Experience Level
+                          </label>
+                          <input
+                            type="text"
+                            value={editForm.experienceLevel}
+                            onChange={(e) =>
+                              setEditForm((prev) => ({
+                                ...prev,
+                                experienceLevel: e.target.value,
+                              }))
+                            }
+                            className="w-full mt-1.5 text-sm text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            Estimated Years
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            max="60"
+                            step="0.5"
+                            value={editForm.estimatedExperienceYears}
+                            onChange={(e) =>
+                              setEditForm((prev) => ({
+                                ...prev,
+                                estimatedExperienceYears: e.target.value,
+                              }))
+                            }
+                            className="w-full mt-1.5 text-sm text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {[
+                        { key: "technicalSkills", label: "Technical Skills (comma-separated)" },
+                        { key: "programmingLanguages", label: "Programming Languages (comma-separated)" },
+                        { key: "frameworksAndLibraries", label: "Frameworks & Libraries (comma-separated)" },
+                        { key: "databases", label: "Databases (comma-separated)" },
+                        { key: "suggestedFocusTopics", label: "Suggested Focus Topics (comma-separated)" },
+                      ].map((field) => (
+                        <div key={field.key}>
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            {field.label}
+                          </label>
+                          <input
+                            type="text"
+                            value={editForm[field.key]}
+                            onChange={(e) =>
+                              setEditForm((prev) => ({
+                                ...prev,
+                                [field.key]: e.target.value,
+                              }))
+                            }
+                            className="w-full mt-1.5 text-sm text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                          />
+                        </div>
+                      ))}
+
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={isSavingEdit}
+                          className="btn-small disabled:opacity-50"
+                        >
+                          {isSavingEdit ? (
+                            <SpinnerLoader />
+                          ) : (
+                            <LuCheck className="text-sm" />
+                          )}
+                          Save Corrections
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      {/* Summary */}
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
+                          Candidate Summary
+                        </h3>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          {analysis.candidateSummary}
+                        </p>
+                      </div>
+
+                      {/* Skills Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <SkillGroup
+                          iconNode={<LuSparkles className="text-xs" />}
+                          title="Technical Skills"
+                          items={analysis.technicalSkills}
+                        />
+                        <SkillGroup
+                          iconNode={<LuCode className="text-xs" />}
+                          title="Programming Languages"
+                          items={analysis.programmingLanguages}
+                        />
+                        <SkillGroup
+                          iconNode={<LuLayers className="text-xs" />}
+                          title="Frameworks & Libraries"
+                          items={analysis.frameworksAndLibraries}
+                        />
+                        <SkillGroup
+                          iconNode={<LuDatabase className="text-xs" />}
+                          title="Databases"
+                          items={analysis.databases}
+                        />
+                      </div>
+
+                      {/* Projects */}
+                      {analysis.projects?.length > 0 && (
+                        <div>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
+                            <LuFolderGit2 /> Projects
+                          </h3>
+                          <div className="grid grid-cols-1 gap-3">
+                            {analysis.projects.map((proj, idx) => (
+                              <div
+                                key={idx}
+                                className="border border-gray-100 bg-gray-50 rounded-2xl p-4"
+                              >
+                                <h4 className="text-sm font-bold text-black">
+                                  {proj.name}
+                                </h4>
+                                {proj.description && (
+                                  <p className="text-xs text-gray-600 mt-1">
+                                    {proj.description}
+                                  </p>
+                                )}
+                                {proj.highlights?.length > 0 && (
+                                  <ul className="list-disc pl-4 mt-2 space-y-1 text-xs text-gray-700">
+                                    {proj.highlights.map((h, i) => (
+                                      <li key={i}>{h}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                                {proj.technologies?.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5 mt-2.5">
+                                    {proj.technologies.map((tech, i) => (
+                                      <span
+                                        key={i}
+                                        className="text-[11px] bg-white border border-gray-200 px-2 py-0.5 rounded-full text-gray-700"
+                                      >
+                                        {tech}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                                {proj.evidence && (
+                                  <p className="mt-2.5 text-[11px] text-gray-500 italic flex items-start gap-1.5">
+                                    <LuQuote className="shrink-0 mt-0.5" />
+                                    “{proj.evidence}”
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Work Experience & Internships */}
+                      {(analysis.workExperience?.length > 0 ||
+                        analysis.internships?.length > 0) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {analysis.workExperience?.length > 0 && (
+                            <div>
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5 flex items-center gap-1.5">
+                                <LuBriefcase /> Work Experience
+                              </h3>
+                              <div className="space-y-2.5">
+                                {analysis.workExperience.map((exp, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="bg-gray-50 border border-gray-100 rounded-xl p-3.5"
+                                  >
+                                    <p className="text-xs font-bold text-black">
+                                      {exp.role} · {exp.company}
+                                    </p>
+                                    {exp.duration && (
+                                      <p className="text-[11px] text-gray-400">
+                                        {exp.duration}
+                                      </p>
+                                    )}
+                                    {exp.highlights?.length > 0 && (
+                                      <ul className="list-disc pl-4 mt-1.5 space-y-0.5 text-[11px] text-gray-600">
+                                        {exp.highlights.map((h, i) => (
+                                          <li key={i}>{h}</li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {analysis.internships?.length > 0 && (
+                            <div>
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5 flex items-center gap-1.5">
+                                <LuBriefcase /> Internships
+                              </h3>
+                              <div className="space-y-2.5">
+                                {analysis.internships.map((intern, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="bg-gray-50 border border-gray-100 rounded-xl p-3.5"
+                                  >
+                                    <p className="text-xs font-bold text-black">
+                                      {intern.role} · {intern.organization}
+                                    </p>
+                                    {intern.duration && (
+                                      <p className="text-[11px] text-gray-400">
+                                        {intern.duration}
+                                      </p>
+                                    )}
+                                    {intern.highlights?.length > 0 && (
+                                      <ul className="list-disc pl-4 mt-1.5 space-y-0.5 text-[11px] text-gray-600">
+                                        {intern.highlights.map((h, i) => (
+                                          <li key={i}>{h}</li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Education, Certifications, Achievements */}
+                      {(analysis.education?.length > 0 ||
+                        analysis.certifications?.length > 0 ||
+                        analysis.achievements?.length > 0) && (
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          {analysis.education?.length > 0 && (
+                            <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5">
+                                <LuGraduationCap /> Education
+                              </h3>
+                              <ul className="space-y-2 text-xs text-gray-700">
+                                {analysis.education.map((edu, i) => (
+                                  <li key={i}>
+                                    <p className="font-semibold text-black">{edu.degree}</p>
+                                    <p className="text-gray-500">{edu.institution}</p>
+                                    {edu.period && (
+                                      <p className="text-[11px] text-gray-400">{edu.period}</p>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {analysis.certifications?.length > 0 && (
+                            <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5">
+                                <LuAward /> Certifications
+                              </h3>
+                              <ul className="space-y-1.5 text-xs text-gray-700">
+                                {analysis.certifications.map((c, i) => (
+                                  <li key={i}>
+                                    <span className="font-semibold text-black">{c.name}</span>
+                                    {c.issuer ? ` — ${c.issuer}` : ""}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {analysis.achievements?.length > 0 && (
+                            <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5">
+                                <LuSparkles /> Achievements
+                              </h3>
+                              <ul className="list-disc pl-4 space-y-1 text-xs text-gray-700">
+                                {analysis.achievements.map((a, i) => (
+                                  <li key={i}>{a.title}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Evidence & Focus Topics */}
+                      {analysis.suggestedFocusTopics?.length > 0 && (
+                        <div>
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                            Suggested Focus Topics
+                          </h3>
+                          <div className="flex flex-wrap gap-1.5">
+                            {analysis.suggestedFocusTopics.map((topic, idx) => (
+                              <span
+                                key={idx}
+                                className="text-xs font-semibold text-white bg-black px-3 py-1 rounded-full"
+                              >
+                                {topic}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {analysis.evidence?.length > 0 && (
+                        <div className="border-t border-gray-100 pt-4">
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5 flex items-center gap-1.5">
+                            <LuQuote /> Grounded Source Evidence
+                          </h3>
+                          <div className="space-y-2">
+                            {analysis.evidence.map((ev, idx) => (
+                              <div
+                                key={idx}
+                                className="text-xs bg-gray-50 border border-gray-100 rounded-xl px-3.5 py-2.5"
+                              >
+                                <span className="font-semibold text-black">{ev.claim}:</span>{" "}
+                                <span className="text-gray-500 italic">“{ev.sourceQuote}”</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Resume"
+      >
+        <div className="w-[85vw] sm:w-[32vw]">
+          <DeleteAlertContent
+            content={`Are you sure you want to permanently delete "${
+              deleteTarget?.fileMetadata?.originalName || "this resume"
+            }"?`}
+            onDelete={handleDeleteConfirm}
+          />
+        </div>
+      </Modal>
+    </DashboardLayout>
+  );
+};
+
+export default ResumeManagement;

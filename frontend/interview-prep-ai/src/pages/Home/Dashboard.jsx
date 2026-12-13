@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { LuPlus, LuBrainCircuit, LuLayoutList, LuBookOpen, LuPin, LuBriefcase } from "react-icons/lu";
+import { LuPlus, LuBrainCircuit, LuLayoutList, LuBookOpen, LuPin, LuBriefcase, LuFileText } from "react-icons/lu";
 import { CARD_BG } from "../../utils/data";
 import toast from "react-hot-toast";
 import DashboardLayout from '../../components/layouts/DashboardLayout';
@@ -212,13 +212,22 @@ const Dashboard = () => {
                   : `${sessions.length} session${sessions.length > 1 ? 's' : ''} ready to practice`}
               </p>
             </div>
-            <button
-              className="hidden md:flex items-center gap-2 bg-black text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-800 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-              onClick={() => setOpenCreateModal(true)}
-            >
-              <LuPlus className="text-base" />
-              New Session
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                className="flex items-center gap-2 bg-gray-100 text-black text-sm font-semibold px-4 py-2.5 rounded-full border border-gray-200 hover:bg-gray-200 transition-all duration-200 cursor-pointer"
+                onClick={() => navigate("/resumes")}
+              >
+                <LuFileText className="text-base" />
+                <span>Resume Prep</span>
+              </button>
+              <button
+                className="hidden md:flex items-center gap-2 bg-black text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-800 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                onClick={() => setOpenCreateModal(true)}
+              >
+                <LuPlus className="text-base" />
+                New Session
+              </button>
+            </div>
           </div>
 
           {/* Empty state */}

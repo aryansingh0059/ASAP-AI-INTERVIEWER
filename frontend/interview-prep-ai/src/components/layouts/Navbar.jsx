@@ -2,7 +2,7 @@ import React from 'react'
 import ProfileInfoCard from '../Cards/ProfileInfoCard'
 import { Link } from "react-router-dom";
 import LOGO from "../../assets/logo.svg";
-import { LuMail } from 'react-icons/lu';
+import { LuMail, LuFileText } from 'react-icons/lu';
 
 const Navbar = () => {
   return (
@@ -21,6 +21,13 @@ const Navbar = () => {
 
         {/* Right side */}
         <div className='flex items-center gap-5'>
+          <Link
+            to="/resumes"
+            className='hidden sm:flex items-center gap-1.5 text-[13px] font-semibold text-gray-400 hover:text-black transition-colors duration-200 group'
+          >
+            <LuFileText className='text-sm group-hover:scale-110 transition-transform duration-200' />
+            Resumes
+          </Link>
           <Link
             to="/contact"
             className='hidden sm:flex items-center gap-1.5 text-[13px] font-semibold text-gray-400 hover:text-black transition-colors duration-200 group'

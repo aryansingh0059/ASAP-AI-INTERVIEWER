@@ -7,6 +7,7 @@ const { checkRedisHealth, closeRedisConnections } = require("./config/redis");
 const authRoutes = require("./routes/authRoutes");
 const sessionRoutes = require("./routes/sessionRoutes");
 const questionRoutes = require("./routes/questionRoutes");
+const resumeRoutes = require("./routes/resumeRoutes");
 const { protect } = require("./middlewares/authMiddleware");
 const { aiQuestionsRateLimiter, aiExplanationRateLimiter } = require("./middlewares/rateLimiter");
 const { generateInterviewQuestions, generateConceptExplanation } = require("./controllers/aiController");
@@ -59,6 +60,7 @@ app.use(async (req, res, next) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/questions", questionRoutes);
+app.use("/api/resumes", resumeRoutes);
 
 app.post("/api/ai/generate-questions", protect, aiQuestionsRateLimiter, generateInterviewQuestions);
 app.post("/api/ai/generate-explanation", protect, aiExplanationRateLimiter, generateConceptExplanation);

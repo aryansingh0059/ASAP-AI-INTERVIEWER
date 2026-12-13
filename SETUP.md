@@ -102,6 +102,12 @@ The files `backend/.env` and `frontend/interview-prep-ai/.env` have already been
 5. Set `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, and `VITE_EMAILJS_PUBLIC_KEY` in `frontend/interview-prep-ai/.env`.
 6. Optionally customize `VITE_CONTACT_EMAIL`, `VITE_CONTACT_GITHUB_URL`, `VITE_CONTACT_GITHUB_USERNAME`, `VITE_CONTACT_LINKEDIN_URL`, and `VITE_CONTACT_PROJECT_URL` in `frontend/interview-prep-ai/.env` to display your own contact links.
 
+### G. Resume Processing & Privacy (`RESUME_*`)
+- `RESUME_MAX_FILE_SIZE_BYTES` defaults to `5242880` (5 MB).
+- `RESUME_MAX_TEXT_CHARS` caps extracted text length before AI analysis (default `24000`).
+- `RESUME_STORE_PRIVATE_ASSET` defaults to `false` (stores only metadata, sanitized text, and structured analysis in MongoDB—never public asset URLs). Setting `true` uses Cloudinary `type: "authenticated"` raw assets without exposing public URLs.
+- `RESUME_RETENTION_DAYS` sets MongoDB TTL retention (default `90` days).
+
 ---
 
 ## 4. Installing Dependencies
