@@ -31,9 +31,11 @@ export const API_PATHS = {
     },
 
     RESUME: {
-        UPLOAD: "/api/resumes/upload", // Upload & analyze PDF resume
+        UPLOAD: "/api/resumes/upload", // Enqueue PDF resume for async BullMQ analysis (202)
         GET_ALL: "/api/resumes", // Get all user resumes
         GET_ONE: (id) => `/api/resumes/${id}`, // Get single resume analysis
+        GET_STATUS: (id) => `/api/resumes/${id}/status`, // Poll background processing status
+        RETRY: (id) => `/api/resumes/${id}/retry`, // Retry failed resume job
         UPDATE: (id) => `/api/resumes/${id}`, // Correct extracted resume details
         DELETE: (id) => `/api/resumes/${id}`, // Delete resume
     },

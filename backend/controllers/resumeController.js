@@ -55,19 +55,19 @@ const createResumeController = ({ resumeService = null } = {}) => {
       const targetRole = String(req.body?.targetRole || "").trim();
       const experienceLevel = String(req.body?.experienceLevel || "").trim();
 
-      const resume = await service().processUploadedResume({
+      const enqueued = await service().enqueueResumeProcessing({
         userId: req.user._id,
         file: req.file,
         targetRole,
         experienceLevel,
       });
 
-      return res.status(201).json({
+      return res.status(202).json({
         success: true,
-        resume,
+        ...enqueued,
       });
     } catch (err) {
-      return handleResumeError(res, err, "Failed to upload and analyze resume.");
+      return handleResumeError(res, err, "Failed to queue resume for processing.");
     }
   };
 
@@ -100,6 +100,46 @@ const createResumeController = ({ resumeService = null } = {}) => {
       });
     } catch (err) {
       return handleResumeError(res, err, "Failed to retrieve resume.");
+    }
+  };
+
+  const getResumeStatus = async (req, res) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid resume ID.", code: "INVALID_ID" });
+      }
+
+      const statusPayload = await service().getResumeJobStatus({
+        userId: req.user._id,
+        resumeId: req.params.id,
+      });
+
+      return res.status(200).json({
+        success: true,
+        ...statusPayload,
+      });
+    } catch (err) {
+      return handleResumeError(res, err, "Failed to retrieve resume processing status.");
+    }
+  };
+
+  const retryResume = async (req, res) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ message: "Invalid resume ID.", code: "INVALID_ID" });
+      }
+
+      const retried = await service().retryResumeProcessing({
+        userId: req.user._id,
+        resumeId: req.params.id,
+      });
+
+      return res.status(202).json({
+        success: true,
+        ...retried,
+      });
+    } catch (err) {
+      return handleResumeError(res, err, "Failed to retry resume processing.");
     }
   };
 
@@ -156,6 +196,8 @@ const createResumeController = ({ resumeService = null } = {}) => {
     uploadResume,
     getMyResumes,
     getResumeById,
+    getResumeStatus,
+    retryResume,
     updateResumeAnalysis,
     deleteResume,
   };
@@ -168,6 +210,8 @@ module.exports = {
   uploadResume: defaultController.uploadResume,
   getMyResumes: defaultController.getMyResumes,
   getResumeById: defaultController.getResumeById,
+  getResumeStatus: defaultController.getResumeStatus,
+  retryResume: defaultController.retryResume,
   updateResumeAnalysis: defaultController.updateResumeAnalysis,
   deleteResume: defaultController.deleteResume,
 };

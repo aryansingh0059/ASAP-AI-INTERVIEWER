@@ -132,24 +132,33 @@ npm install
 
 Ensure `NODE_ENV=development` is set in `backend/.env`. (`backend/server.js` intentionally skips `app.listen()` when `NODE_ENV=production` so Vercel serverless can export `app` directly.)
 
-### Terminal 0 — Start Local Redis *(Optional)*
+### Terminal 0 — Start Local Redis *(Cache + Dedicated `noeviction` Queue Redis)*
 ```bash
 docker compose up -d
 ```
+This starts:
+- `redis` (`127.0.0.1:6379`) for caching & distributed rate limiting
+- `redis-queue` (`127.0.0.1:6380`, `--maxmemory-policy noeviction`) for BullMQ background queues
 
-### Terminal 1 — Start Backend (`http://localhost:8000`)
+### Terminal 1 — Start Backend Express API (`http://localhost:8000`)
 ```bash
 cd backend
 npm run dev
 ```
 You should see:
-- `[Gemini] Model pool loaded (...)`
 - `Cloudinary Initialized for Cloud: ...`
 - `Server running on port 8000`
 
 Visit `http://localhost:8000/` to verify the JSON health check response.
 
-### Terminal 2 — Start Frontend (`http://localhost:5173`)
+### Terminal 2 — Start Independent Resume Worker *(Required for Async PDF Analysis)*
+```bash
+cd backend
+npm run worker:resume:dev   # or `npm run worker:resume` in production
+```
+> **Important:** Persistent BullMQ workers run only in this standalone process and are never started inside Express/Vercel HTTP functions.
+
+### Terminal 3 — Start Frontend (`http://localhost:5173`)
 ```bash
 cd frontend/interview-prep-ai
 npm run dev

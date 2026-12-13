@@ -14,8 +14,10 @@ import {
   LuFolderGit2,
   LuGraduationCap,
   LuLayers,
+  LuLoaderCircle,
   LuPencil,
   LuQuote,
+  LuRefreshCw,
   LuShieldCheck,
   LuSparkles,
   LuTrash2,
@@ -32,6 +34,20 @@ import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const ACTIVE_JOB_STORAGE_KEY = "asap_active_resume_job_id";
+const POLL_INTERVAL_MS = 2000;
+const MAX_POLL_ATTEMPTS = 60;
+
+const STAGE_LABELS = {
+  queued: "Queued for background processing...",
+  retrieving_resume: "Retrieving secure PDF resume...",
+  extracting_text: "Extracting readable text from PDF...",
+  sanitizing_content: "Redacting PII & filtering untrusted text...",
+  analyzing_profile: "Running LangChain structured analysis...",
+  saving_results: "Validating & persisting results...",
+  completed: "Analysis completed",
+  failed: "Processing failed",
+};
 
 const formatBytes = (bytes) => {
   if (!bytes) return "0 KB";
@@ -75,6 +91,8 @@ const ResumeManagement = () => {
   const { user, loading: authLoading } = useContext(UserContext);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const pollTimerRef = useRef(null);
+  const pollAttemptsRef = useRef(0);
 
   const [resumes, setResumes] = useState([]);
   const [selectedResume, setSelectedResume] = useState(null);
@@ -85,6 +103,8 @@ const ResumeManagement = () => {
   const [experienceLevel, setExperienceLevel] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [pollTimedOut, setPollTimedOut] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
@@ -107,19 +127,135 @@ const ResumeManagement = () => {
     }
   }, [authLoading, user, navigate]);
 
+  const stopPolling = () => {
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+    pollAttemptsRef.current = 0;
+  };
+
+  useEffect(() => () => stopPolling(), []);
+
+  const applyStatusUpdate = (statusPayload) => {
+    if (!statusPayload?.resumeId) return;
+    const updatedResume = statusPayload.resume || null;
+
+    setResumes((prev) =>
+      prev.map((item) => {
+        if (item._id !== statusPayload.resumeId) return item;
+        return updatedResume
+          ? updatedResume
+          : {
+              ...item,
+              processingStatus: statusPayload.processingStatus,
+              processingStage: statusPayload.processingStage,
+              processingProgress: statusPayload.processingProgress,
+              processingError: statusPayload.processingError,
+              jobId: statusPayload.jobId || item.jobId,
+            };
+      })
+    );
+
+    setSelectedResume((prev) => {
+      if (!prev || prev._id !== statusPayload.resumeId) return prev;
+      return updatedResume
+        ? updatedResume
+        : {
+            ...prev,
+            processingStatus: statusPayload.processingStatus,
+            processingStage: statusPayload.processingStage,
+            processingProgress: statusPayload.processingProgress,
+            processingError: statusPayload.processingError,
+            jobId: statusPayload.jobId || prev.jobId,
+          };
+    });
+  };
+
+  const pollOnce = async (resumeId) => {
+    try {
+      const response = await axiosInstance.get(API_PATHS.RESUME.GET_STATUS(resumeId));
+      const statusData = response.data;
+      applyStatusUpdate(statusData);
+
+      if (statusData.processingStatus === "completed") {
+        stopPolling();
+        setPollTimedOut(false);
+        localStorage.removeItem(ACTIVE_JOB_STORAGE_KEY);
+        toast.success("Resume analyzed and saved!");
+        return;
+      }
+
+      if (statusData.processingStatus === "failed") {
+        stopPolling();
+        setPollTimedOut(false);
+        localStorage.removeItem(ACTIVE_JOB_STORAGE_KEY);
+        toast.error(statusData.processingError?.message || "Resume processing failed.");
+        return;
+      }
+
+      pollAttemptsRef.current += 1;
+      if (pollAttemptsRef.current >= MAX_POLL_ATTEMPTS) {
+        stopPolling();
+        setPollTimedOut(true);
+        return;
+      }
+
+      pollTimerRef.current = setTimeout(() => pollOnce(resumeId), POLL_INTERVAL_MS);
+    } catch (error) {
+      console.error("Failed to poll resume status:", error);
+      pollAttemptsRef.current += 1;
+      if (pollAttemptsRef.current >= MAX_POLL_ATTEMPTS) {
+        stopPolling();
+        setPollTimedOut(true);
+        return;
+      }
+      pollTimerRef.current = setTimeout(() => pollOnce(resumeId), POLL_INTERVAL_MS);
+    }
+  };
+
+  const startPolling = (resumeId) => {
+    if (!resumeId) return;
+    stopPolling();
+    setPollTimedOut(false);
+    localStorage.setItem(ACTIVE_JOB_STORAGE_KEY, resumeId);
+    pollTimerRef.current = setTimeout(() => pollOnce(resumeId), 400);
+  };
+
   const fetchResumes = async () => {
     try {
       setIsLoadingList(true);
       const response = await axiosInstance.get(API_PATHS.RESUME.GET_ALL);
       const list = response.data?.resumes || [];
       setResumes(list);
+
+      const savedActiveId = localStorage.getItem(ACTIVE_JOB_STORAGE_KEY);
+      const activeItem =
+        list.find(
+          (r) =>
+            r._id === savedActiveId &&
+            (r.processingStatus === "queued" || r.processingStatus === "processing")
+        ) ||
+        list.find(
+          (r) => r.processingStatus === "queued" || r.processingStatus === "processing"
+        );
+
+      if (savedActiveId && !activeItem) {
+        localStorage.removeItem(ACTIVE_JOB_STORAGE_KEY);
+      }
+
       setSelectedResume((prev) => {
+        if (activeItem) return activeItem;
         if (prev) {
           const updated = list.find((r) => r._id === prev._id);
           if (updated) return updated;
         }
         return list[0] || null;
       });
+
+      if (activeItem) {
+        startPolling(activeItem._id);
+      }
     } catch (error) {
       console.error("Failed to fetch resumes:", error);
     } finally {
@@ -131,6 +267,7 @@ const ResumeManagement = () => {
     if (user) {
       fetchResumes();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const populateEditForm = (resume) => {
@@ -208,23 +345,54 @@ const ResumeManagement = () => {
 
       const created = response.data?.resume;
       if (created) {
-        setResumes((prev) => [created, ...prev]);
+        setResumes((prev) => {
+          const exists = prev.some((item) => item._id === created._id);
+          return exists
+            ? prev.map((item) => (item._id === created._id ? created : item))
+            : [created, ...prev];
+        });
         setSelectedResume(created);
         setIsEditing(false);
         setSelectedFile(null);
         setTargetRole("");
         setExperienceLevel("");
         if (fileInputRef.current) fileInputRef.current.value = "";
-        toast.success("Resume analyzed and saved!");
+
+        if (created.processingStatus === "completed") {
+          toast.success("Resume analyzed and saved!");
+        } else {
+          toast.success(
+            response.data?.deduplicated
+              ? "Resume is already queued for processing."
+              : "Resume queued for background analysis."
+          );
+          startPolling(created._id);
+        }
       }
     } catch (error) {
       const msg =
         error.response?.data?.message ||
-        "Failed to upload and analyze resume. Please try again.";
+        "Failed to upload and queue resume. Please try again.";
       setUploadError(msg);
       toast.error(msg);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleRetryResume = async (resumeId) => {
+    if (!resumeId) return;
+    setIsRetrying(true);
+    try {
+      const response = await axiosInstance.post(API_PATHS.RESUME.RETRY(resumeId));
+      applyStatusUpdate(response.data);
+      toast.success("Resume re-queued for background processing.");
+      startPolling(resumeId);
+    } catch (error) {
+      const msg = error.response?.data?.message || "Failed to retry resume processing.";
+      toast.error(msg);
+    } finally {
+      setIsRetrying(false);
     }
   };
 
@@ -468,9 +636,16 @@ const ResumeManagement = () => {
                               {item.fileMetadata?.originalName || "resume.pdf"}
                             </p>
                             <p className="text-[11px] text-gray-400 mt-0.5">
-                              {item.structuredAnalysis?.experienceLevel || "Analyzed"} ·{" "}
-                              {formatBytes(item.fileMetadata?.sizeBytes)} ·{" "}
-                              {item.fileMetadata?.pageCount || 1}p
+                              {item.processingStatus === "queued" ||
+                              item.processingStatus === "processing"
+                                ? `${item.processingProgress ?? 0}% · ${item.processingStatus}`
+                                : item.processingStatus === "failed"
+                                  ? "Failed"
+                                  : item.structuredAnalysis?.experienceLevel || "Analyzed"}{" "}
+                              · {formatBytes(item.fileMetadata?.sizeBytes)}
+                              {item.fileMetadata?.pageCount
+                                ? ` · ${item.fileMetadata.pageCount}p`
+                                : ""}
                             </p>
                             <p className="text-[10px] text-gray-400 mt-0.5">
                               {item.createdAt
@@ -539,28 +714,107 @@ const ResumeManagement = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {!isEditing ? (
-                        <button
-                          type="button"
-                          onClick={handleStartEdit}
-                          className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-black px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
-                        >
-                          <LuPencil className="text-xs" /> Edit Details
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setIsEditing(false)}
-                          className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl cursor-pointer"
-                        >
-                          <LuX className="text-xs" /> Cancel
-                        </button>
-                      )}
+                      {selectedResume.processingStatus === "completed" &&
+                        (!isEditing ? (
+                          <button
+                            type="button"
+                            onClick={handleStartEdit}
+                            className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-black px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                          >
+                            <LuPencil className="text-xs" /> Edit Details
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setIsEditing(false)}
+                            className="flex items-center gap-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl cursor-pointer"
+                          >
+                            <LuX className="text-xs" /> Cancel
+                          </button>
+                        ))}
                     </div>
                   </div>
 
-                  {/* Edit Form or Read View */}
-                  {isEditing ? (
+                  {/* Async Queued / Processing State */}
+                  {(selectedResume.processingStatus === "queued" ||
+                    selectedResume.processingStatus === "processing") && (
+                    <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 flex flex-col gap-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <LuLoaderCircle className="text-lg text-black animate-spin" />
+                          <div>
+                            <p className="text-sm font-bold text-black">
+                              {STAGE_LABELS[selectedResume.processingStage] ||
+                                "Processing resume in background..."}
+                            </p>
+                            <p className="text-[11px] text-gray-400 mt-0.5">
+                              Job ID: {selectedResume.jobId || "pending"} · Safe to refresh
+                              this page
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold text-black bg-white border border-gray-200 px-3 py-1 rounded-full">
+                          {selectedResume.processingProgress ?? 0}%
+                        </span>
+                      </div>
+
+                      <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-black transition-all duration-300"
+                          style={{ width: `${selectedResume.processingProgress ?? 0}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <span>
+                          {pollTimedOut
+                            ? "Background worker is still taking longer than expected. Click Check Status to refresh."
+                            : "Polling background worker status..."}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => startPolling(selectedResume._id)}
+                          className="inline-flex items-center gap-1.5 font-semibold text-black hover:underline cursor-pointer"
+                        >
+                          <LuRefreshCw className="text-xs" /> Check Status
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Failed State with Retry Control */}
+                  {selectedResume.processingStatus === "failed" && (
+                    <div className="bg-red-50 border border-red-200 rounded-2xl p-6 flex flex-col gap-3">
+                      <div className="flex items-start gap-2.5 text-red-700">
+                        <LuCircleAlert className="text-lg shrink-0 mt-0.5" />
+                        <div>
+                          <h3 className="text-sm font-bold">Resume Processing Failed</h3>
+                          <p className="text-xs mt-1">
+                            {selectedResume.processingError?.message ||
+                              "An error occurred while processing this resume."}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 pt-1">
+                        <button
+                          type="button"
+                          disabled={isRetrying}
+                          onClick={() => handleRetryResume(selectedResume._id)}
+                          className="btn-small disabled:opacity-50"
+                        >
+                          {isRetrying ? (
+                            <SpinnerLoader />
+                          ) : (
+                            <LuRefreshCw className="text-xs" />
+                          )}
+                          Retry Analysis
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Edit Form or Read View (only when completed) */}
+                  {selectedResume.processingStatus === "completed" && isEditing ? (
                     <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
                       <div>
                         <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
@@ -657,7 +911,7 @@ const ResumeManagement = () => {
                         </button>
                       </div>
                     </form>
-                  ) : (
+                  ) : selectedResume.processingStatus === "completed" ? (
                     <>
                       {/* Summary */}
                       <div>
@@ -907,7 +1161,7 @@ const ResumeManagement = () => {
                         </div>
                       )}
                     </>
-                  )}
+                  ) : null}
                 </div>
               )}
             </div>

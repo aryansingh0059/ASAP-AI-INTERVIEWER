@@ -98,9 +98,24 @@ const resumeSchema = new mongoose.Schema(
       default: "",
       select: false,
     },
+    // Temporary staging buffer for cross-process BullMQ workers when private Cloudinary is disabled.
+    // Never exposed in API responses and cleared immediately once processing finishes or permanently fails.
+    pendingPdfBuffer: {
+      type: Buffer,
+      default: null,
+      select: false,
+    },
     piiRedacted: {
       type: Boolean,
       default: true,
+    },
+    targetRoleHint: {
+      type: String,
+      default: "",
+    },
+    experienceHint: {
+      type: String,
+      default: "",
     },
     structuredAnalysis: {
       candidateSummary: { type: String, default: "" },
@@ -121,8 +136,56 @@ const resumeSchema = new mongoose.Schema(
     },
     processingStatus: {
       type: String,
-      enum: ["pending", "processing", "completed", "failed"],
-      default: "pending",
+      enum: ["queued", "processing", "completed", "failed", "pending"],
+      default: "queued",
+      index: true,
+    },
+    processingStage: {
+      type: String,
+      default: "queued",
+    },
+    processingProgress: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0,
+    },
+    jobId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    queueName: {
+      type: String,
+      default: "resume-processing",
+    },
+    attemptsMade: {
+      type: Number,
+      default: 0,
+    },
+    retryCount: {
+      type: Number,
+      default: 0,
+    },
+    queuedAt: {
+      type: Date,
+      default: null,
+    },
+    startedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    failedAt: {
+      type: Date,
+      default: null,
+    },
+    lastHeartbeatAt: {
+      type: Date,
+      default: null,
     },
     processingError: {
       code: { type: String, default: null },

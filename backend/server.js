@@ -4,6 +4,7 @@ const cors = require("cors");
 const path = require("path");
 const connectDB = require("./config/db");
 const { checkRedisHealth, closeRedisConnections } = require("./config/redis");
+const { closeResumeQueue } = require("./queues/resumeQueue");
 const authRoutes = require("./routes/authRoutes");
 const sessionRoutes = require("./routes/sessionRoutes");
 const questionRoutes = require("./routes/questionRoutes");
@@ -84,7 +85,8 @@ if (process.env.NODE_ENV !== "production") {
   const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
   const gracefulShutdown = async (signal) => {
-    console.log(`Received ${signal}. Closing server and Redis connections...`);
+    console.log(`Received ${signal}. Closing server, queue producer, and Redis connections...`);
+    await closeResumeQueue();
     await closeRedisConnections();
     server.close(() => process.exit(0));
   };

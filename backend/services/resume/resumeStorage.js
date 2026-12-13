@@ -1,5 +1,6 @@
 const { cloudinary } = require("../../config/cloudinary");
 const { isKeyConfigured } = require("../ai/providers/baseProvider");
+const { ResumeProcessingError } = require("./resumeErrors");
 
 const PRIVATE_RESUME_FOLDER = "ai_interviewer_resumes_private";
 
@@ -44,6 +45,48 @@ const storePrivateResumeAsset = async (
 };
 
 /**
+ * Retrieve private Cloudinary raw PDF bytes using a short-lived signed download URL
+ * (never returned to clients).
+ */
+const fetchPrivateResumeAsset = async (
+  { storageProvider, privateAssetId },
+  { cloudinaryClient = cloudinary, fetchFn = fetch, timeoutMs = 15000 } = {}
+) => {
+  if (storageProvider !== "cloudinary_private" || !privateAssetId) {
+    return null;
+  }
+
+  if (!cloudinaryClient?.utils?.private_download_url) {
+    throw new ResumeProcessingError({
+      message: "Private resume storage client is not available.",
+      code: "STORAGE_UNAVAILABLE",
+      statusCode: 500,
+    });
+  }
+
+  const expiresAt = Math.floor(Date.now() / 1000) + 120;
+  const signedUrl = cloudinaryClient.utils.private_download_url(privateAssetId, "pdf", {
+    resource_type: "raw",
+    type: "authenticated",
+    expires_at: expiresAt,
+  });
+
+  const response = await fetchFn(signedUrl, {
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    throw new ResumeProcessingError({
+      message: "Failed to retrieve private resume asset from storage.",
+      code: "STORAGE_FETCH_FAILED",
+      statusCode: 502,
+    });
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  return Buffer.from(arrayBuffer);
+};
+
+/**
  * Clean up private Cloudinary asset when a resume record is deleted or rolled back.
  */
 const deletePrivateResumeAsset = async (
@@ -71,5 +114,6 @@ module.exports = {
   isPrivateStorageEnabled,
   isCloudinaryConfigured,
   storePrivateResumeAsset,
+  fetchPrivateResumeAsset,
   deletePrivateResumeAsset,
 };

@@ -3,13 +3,17 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Centralized ioredis connection management for ASAP AI Interviewer.
  *
- * Features:
- *  - Supports local Redis (`redis://`) and TLS remote Redis (`rediss://` / REDIS_TLS=true).
- *  - Singleton cache/rate-limit client with fast-fail (`enableOfflineQueue: false`,
- *    `maxRetriesPerRequest: 1`) so AI & Auth requests never stall when Redis is down.
- *  - Separate BullMQ-compatible connection helper (`maxRetriesPerRequest: null`,
- *    `enableReadyCheck: false`) prepared for future queue phases without installing BullMQ yet.
- *  - Health checks (`checkRedisHealth`) and graceful shutdown (`closeRedisConnections`).
+ * Connection Profiles:
+ *  1. App Cache & Rate-Limit Client (`getRedisClient`):
+ *     Fast-fail (`maxRetriesPerRequest: 1`, `enableOfflineQueue: false`).
+ *  2. Queue Producer Connection (`createQueueProducerConnection`):
+ *     Reads dedicated `QUEUE_REDIS_URL` (falls back to `REDIS_URL`) with
+ *     fast-fail (`maxRetriesPerRequest: 1`, `enableOfflineQueue: false`) so HTTP
+ *     endpoints never hang when queue Redis is unreachable.
+ *  3. Queue Worker Connection (`createQueueWorkerConnection`):
+ *     Reads dedicated `QUEUE_REDIS_URL` (falls back to `REDIS_URL`) with
+ *     `maxRetriesPerRequest: null`, `enableReadyCheck: false`, `enableOfflineQueue: true`
+ *     as required by BullMQ workers.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -25,19 +29,55 @@ const parseIntWithDefault = (value, fallback, min = 0) => {
   return Number.isFinite(num) && num >= min ? Math.floor(num) : fallback;
 };
 
+const getConnectionEnv = (env = process.env, { useQueueEnv = false } = {}) => {
+  if (!useQueueEnv) {
+    return {
+      url: (env.REDIS_URL || "").trim(),
+      host: (env.REDIS_HOST || "").trim(),
+      port: env.REDIS_PORT,
+      username: env.REDIS_USERNAME,
+      password: env.REDIS_PASSWORD,
+      db: env.REDIS_DB,
+      tls: env.REDIS_TLS,
+      tlsRejectUnauthorized: env.REDIS_TLS_REJECT_UNAUTHORIZED,
+    };
+  }
+
+  const hasDedicatedQueue = Boolean(
+    (env.QUEUE_REDIS_URL || "").trim() || (env.QUEUE_REDIS_HOST || "").trim()
+  );
+
+  if (hasDedicatedQueue) {
+    return {
+      url: (env.QUEUE_REDIS_URL || "").trim(),
+      host: (env.QUEUE_REDIS_HOST || "").trim(),
+      port: env.QUEUE_REDIS_PORT,
+      username: env.QUEUE_REDIS_USERNAME,
+      password: env.QUEUE_REDIS_PASSWORD,
+      db: env.QUEUE_REDIS_DB,
+      tls: env.QUEUE_REDIS_TLS ?? env.REDIS_TLS,
+      tlsRejectUnauthorized:
+        env.QUEUE_REDIS_TLS_REJECT_UNAUTHORIZED ?? env.REDIS_TLS_REJECT_UNAUTHORIZED,
+    };
+  }
+
+  return getConnectionEnv(env, { useQueueEnv: false });
+};
+
 /** Strip password/userinfo before any diagnostic output */
-const sanitizeRedisTarget = (env = process.env) => {
-  if (env.REDIS_URL) {
+const sanitizeRedisTarget = (env = process.env, { useQueueEnv = false } = {}) => {
+  const cfg = getConnectionEnv(env, { useQueueEnv });
+  if (cfg.url) {
     try {
-      const parsed = new URL(env.REDIS_URL);
+      const parsed = new URL(cfg.url);
       return `${parsed.protocol}//${parsed.hostname}:${parsed.port || 6379}`;
     } catch {
       return "redis://<configured-url>";
     }
   }
-  const host = env.REDIS_HOST || "127.0.0.1";
-  const port = env.REDIS_PORT || "6379";
-  const scheme = env.REDIS_TLS === "true" ? "rediss" : "redis";
+  const host = cfg.host || "127.0.0.1";
+  const port = cfg.port || (useQueueEnv ? "6380" : "6379");
+  const scheme = String(cfg.tls || "").toLowerCase() === "true" ? "rediss" : "redis";
   return `${scheme}://${host}:${port}`;
 };
 
@@ -48,10 +88,23 @@ const isRedisConfigured = (env = process.env) => {
   return Boolean((env.REDIS_URL || "").trim() || (env.REDIS_HOST || "").trim());
 };
 
+const isQueueRedisConfigured = (env = process.env) => {
+  if (String(env.QUEUE_REDIS_ENABLED || "").toLowerCase() === "false") {
+    return false;
+  }
+  const hasDedicated = Boolean(
+    (env.QUEUE_REDIS_URL || "").trim() || (env.QUEUE_REDIS_HOST || "").trim()
+  );
+  return hasDedicated || isRedisConfigured(env);
+};
+
 /**
- * Parse Redis connection options from REDIS_URL or discrete env vars.
+ * Shared Redis options builder supporting fast-fail app/producer vs BullMQ worker profiles.
  */
-const buildBaseRedisOptions = (env = process.env, { forQueue = false } = {}) => {
+const buildBaseRedisOptions = (
+  env = process.env,
+  { forQueue = false, forQueueProducer = false, useQueueEnv = forQueue || forQueueProducer } = {}
+) => {
   const connectTimeout = parseIntWithDefault(
     env.REDIS_CONNECT_TIMEOUT_MS,
     DEFAULT_CONNECT_TIMEOUT_MS,
@@ -76,22 +129,23 @@ const buildBaseRedisOptions = (env = process.env, { forQueue = false } = {}) => 
     },
   };
 
-  if (forQueue) {
-    // Required by BullMQ workers (blocking commands cannot share bounded per-request retries)
+  if (forQueue && !forQueueProducer) {
+    // Mandatory for BullMQ Workers (blocking BLMOVE/BZPOPMIN commands)
     options.maxRetriesPerRequest = null;
     options.enableReadyCheck = false;
     options.enableOfflineQueue = true;
   } else {
-    // Fast-fail for HTTP cache & rate-limiting paths
+    // Fast-fail for HTTP cache, rate limiting, and Queue producers
     options.commandTimeout = commandTimeout;
     options.maxRetriesPerRequest = 1;
     options.enableOfflineQueue = false;
   }
 
-  let useTls = String(env.REDIS_TLS || "").toLowerCase() === "true";
+  const cfg = getConnectionEnv(env, { useQueueEnv });
+  let useTls = String(cfg.tls || "").toLowerCase() === "true";
 
-  if ((env.REDIS_URL || "").trim()) {
-    const parsedUrl = new URL(env.REDIS_URL.trim());
+  if (cfg.url) {
+    const parsedUrl = new URL(cfg.url);
     options.host = parsedUrl.hostname;
     options.port = parsedUrl.port ? Number(parsedUrl.port) : 6379;
     if (parsedUrl.username) {
@@ -110,18 +164,18 @@ const buildBaseRedisOptions = (env = process.env, { forQueue = false } = {}) => 
       useTls = true;
     }
   } else {
-    options.host = (env.REDIS_HOST || "127.0.0.1").trim();
-    options.port = parseIntWithDefault(env.REDIS_PORT, 6379, 1);
-    if (env.REDIS_USERNAME) options.username = env.REDIS_USERNAME;
-    if (env.REDIS_PASSWORD) options.password = env.REDIS_PASSWORD;
-    if (env.REDIS_DB !== undefined && env.REDIS_DB !== "") {
-      options.db = parseIntWithDefault(env.REDIS_DB, 0, 0);
+    options.host = cfg.host || "127.0.0.1";
+    options.port = parseIntWithDefault(cfg.port, 6379, 1);
+    if (cfg.username) options.username = cfg.username;
+    if (cfg.password) options.password = cfg.password;
+    if (cfg.db !== undefined && cfg.db !== "") {
+      options.db = parseIntWithDefault(cfg.db, 0, 0);
     }
   }
 
   if (useTls) {
     options.tls = {
-      rejectUnauthorized: String(env.REDIS_TLS_REJECT_UNAUTHORIZED || "true").toLowerCase() !== "false",
+      rejectUnauthorized: String(cfg.tlsRejectUnauthorized || "true").toLowerCase() !== "false",
     };
   }
 
@@ -132,8 +186,8 @@ let sharedAppClient = null;
 const trackedClients = new Set();
 let lastErrorLogAt = 0;
 
-const attachSafeListeners = (client, label, env = process.env) => {
-  const target = sanitizeRedisTarget(env);
+const attachSafeListeners = (client, label, env = process.env, { useQueueEnv = false } = {}) => {
+  const target = sanitizeRedisTarget(env, { useQueueEnv });
 
   client.on("ready", () => {
     console.log(
@@ -168,10 +222,6 @@ const attachSafeListeners = (client, label, env = process.env) => {
   });
 };
 
-/**
- * Get (or lazily create) the singleton Redis client for caching and rate limiting.
- * Returns null if Redis is disabled or unconfigured.
- */
 const getRedisClient = ({ env = process.env, ClientCtor = Redis } = {}) => {
   if (!isRedisConfigured(env)) {
     return null;
@@ -180,41 +230,86 @@ const getRedisClient = ({ env = process.env, ClientCtor = Redis } = {}) => {
     return sharedAppClient;
   }
 
-  const options = buildBaseRedisOptions(env, { forQueue: false });
+  const options = buildBaseRedisOptions(env, { forQueue: false, useQueueEnv: false });
   sharedAppClient = new ClientCtor(options);
   attachSafeListeners(sharedAppClient, "app-cache", env);
   trackedClients.add(sharedAppClient);
   return sharedAppClient;
 };
 
-/**
- * Return BullMQ-compatible connection options without instantiating a socket.
- */
-const getQueueRedisConfig = (env = process.env) => {
-  if (!isRedisConfigured(env)) {
-    return null;
-  }
-  return buildBaseRedisOptions(env, { forQueue: true });
+const getQueueProducerOptions = (env = process.env) => {
+  if (!isQueueRedisConfigured(env)) return null;
+  return buildBaseRedisOptions(env, { forQueue: false, forQueueProducer: true, useQueueEnv: true });
 };
 
-/**
- * Create a dedicated BullMQ-compatible ioredis connection (`maxRetriesPerRequest: null`).
- * Prepared for Phase 3/4 workers; not called during Phase 2 HTTP startup.
- */
-const createQueueRedisConnection = ({ env = process.env, ClientCtor = Redis } = {}) => {
-  const options = getQueueRedisConfig(env);
-  if (!options) {
-    return null;
-  }
+const getQueueWorkerOptions = (env = process.env) => {
+  if (!isQueueRedisConfigured(env)) return null;
+  return buildBaseRedisOptions(env, { forQueue: true, forQueueProducer: false, useQueueEnv: true });
+};
+
+// Backward-compatible aliases from Phase 2
+const getQueueRedisConfig = (env = process.env) => getQueueWorkerOptions(env);
+
+const createQueueProducerConnection = ({ env = process.env, ClientCtor = Redis } = {}) => {
+  const options = getQueueProducerOptions(env);
+  if (!options) return null;
   const client = new ClientCtor(options);
-  attachSafeListeners(client, "bullmq-queue", env);
+  attachSafeListeners(client, "bullmq-producer", env, { useQueueEnv: true });
   trackedClients.add(client);
   return client;
 };
 
+const createQueueWorkerConnection = ({ env = process.env, ClientCtor = Redis } = {}) => {
+  const options = getQueueWorkerOptions(env);
+  if (!options) return null;
+  const client = new ClientCtor(options);
+  attachSafeListeners(client, "bullmq-worker", env, { useQueueEnv: true });
+  trackedClients.add(client);
+  return client;
+};
+
+const createQueueRedisConnection = createQueueWorkerConnection;
+
 /**
- * Ping Redis with bounded timeout and return non-sensitive health metadata.
+ * Inspect queue Redis `maxmemory-policy` and verify `noeviction` is active.
  */
+const verifyQueueRedisPolicy = async (client, { strict = false } = {}) => {
+  if (!client || typeof client.config !== "function") {
+    return { checked: false, policy: null, valid: true };
+  }
+
+  try {
+    const result = await client.config("GET", "maxmemory-policy");
+    const policy = Array.isArray(result) ? result[1] : result?.["maxmemory-policy"] || null;
+    const valid = policy === "noeviction";
+
+    if (!valid) {
+      const msg = `Queue Redis maxmemory-policy is "${policy}" instead of "noeviction". Job metadata may be evicted under memory pressure.`;
+      if (strict) {
+        throw new Error(msg);
+      }
+      console.warn(
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          level: "warn",
+          component: "redis",
+          event: "queue_redis_policy_warning",
+          policy,
+          recommended: "noeviction",
+        })
+      );
+    }
+
+    return { checked: true, policy, valid };
+  } catch (err) {
+    if (strict && err.message.includes("noeviction")) {
+      throw err;
+    }
+    // Managed Redis tiers (e.g., Upstash) may disable CONFIG GET
+    return { checked: false, policy: null, valid: true, reason: err?.message || "CONFIG_RESTRICTED" };
+  }
+};
+
 const checkRedisHealth = async ({ client = undefined, env = process.env } = {}) => {
   if (!isRedisConfigured(env) && !client) {
     return {
@@ -275,9 +370,6 @@ const checkRedisHealth = async ({ client = undefined, env = process.env } = {}) 
   }
 };
 
-/**
- * Gracefully close all tracked Redis clients (used on SIGINT/SIGTERM and test cleanup).
- */
 const closeRedisConnections = async ({ timeoutMs = 1500 } = {}) => {
   const clients = [...trackedClients];
   trackedClients.clear();
@@ -311,11 +403,17 @@ const closeRedisConnections = async ({ timeoutMs = 1500 } = {}) => {
 
 module.exports = {
   isRedisConfigured,
+  isQueueRedisConfigured,
   sanitizeRedisTarget,
   buildBaseRedisOptions,
   getRedisClient,
+  getQueueProducerOptions,
+  getQueueWorkerOptions,
   getQueueRedisConfig,
+  createQueueProducerConnection,
+  createQueueWorkerConnection,
   createQueueRedisConnection,
+  verifyQueueRedisPolicy,
   checkRedisHealth,
   closeRedisConnections,
 };
