@@ -11,6 +11,7 @@ const sessionRoutes = require("./routes/sessionRoutes");
 const questionRoutes = require("./routes/questionRoutes");
 const resumeRoutes = require("./routes/resumeRoutes");
 const resumeSessionRoutes = require("./routes/resumeSessionRoutes");
+const mockInterviewRoutes = require("./routes/mockInterviewRoutes");
 const { protect } = require("./middlewares/authMiddleware");
 const { aiQuestionsRateLimiter, aiExplanationRateLimiter } = require("./middlewares/rateLimiter");
 const { generateInterviewQuestions, generateConceptExplanation } = require("./controllers/aiController");
@@ -65,6 +66,7 @@ app.use("/api/sessions", sessionRoutes);
 app.use("/api/questions", questionRoutes);
 app.use("/api/resumes", resumeRoutes);
 app.use("/api/resume-sessions", resumeSessionRoutes);
+app.use("/api/interviews", mockInterviewRoutes);
 
 app.post("/api/ai/generate-questions", protect, aiQuestionsRateLimiter, generateInterviewQuestions);
 app.post("/api/ai/generate-explanation", protect, aiExplanationRateLimiter, generateConceptExplanation);

@@ -274,28 +274,29 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              {/* Mode 3: Reserved Future Interactive AI Voice Interview */}
-              <div
-                aria-disabled="true"
-                className="bg-gray-50 border border-dashed border-gray-200 rounded-2xl p-5 flex flex-col justify-between opacity-85"
-              >
+              {/* Mode 3: Interactive AI Mock Interview (Phase 6A Text Mode Live) */}
+              <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="w-9 h-9 rounded-xl bg-gray-200 text-gray-500 flex items-center justify-center">
+                    <span className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                       <LuMic className="text-lg" />
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 bg-white border border-gray-200 px-2.5 py-0.5 rounded-full">
-                      Coming Soon
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-white bg-black px-2.5 py-0.5 rounded-full">
+                      Mode 3 · Live Mock
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-gray-700">Interactive AI Voice Interview</h3>
-                  <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-                    Real-time conversational voice mock interviews with adaptive follow-up questions and scored evaluations.
+                  <h3 className="text-sm font-bold text-black">Interactive AI Interview</h3>
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    Timed, one-question-at-a-time adaptive LangGraph interview with follow-ups and 6-axis scoring.
                   </p>
                 </div>
-                <div className="mt-4 w-full text-center text-xs font-semibold text-gray-400 bg-white border border-gray-200 py-2.5 px-4 rounded-xl cursor-not-allowed">
-                  Reserved for Phase 6+
-                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/mock-interview/new")}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold bg-black text-white py-2.5 px-4 rounded-xl hover:bg-gray-800 transition-colors cursor-pointer"
+                >
+                  <LuMic className="text-xs" /> Start Mock Interview
+                </button>
               </div>
             </div>
           </div>

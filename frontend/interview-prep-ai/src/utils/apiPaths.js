@@ -46,4 +46,13 @@ export const API_PATHS = {
         RETRY: (id) => `/api/resume-sessions/${id}/retry`, // Retry failed generation
         REGENERATE: (id) => `/api/resume-sessions/${id}/regenerate`, // Append or replace unpinned questions
     },
+
+    MOCK_INTERVIEW: {
+        CREATE: "/api/interviews", // Start stateful LangGraph interactive mock interview
+        GET_ALL: "/api/interviews", // List user's mock interviews
+        GET_ONE: (id) => `/api/interviews/${id}`, // Retrieve interview state & recover session
+        SUBMIT_ANSWER: (id) => `/api/interviews/${id}/answer`, // Submit answer to current question
+        SKIP: (id) => `/api/interviews/${id}/skip`, // Skip current question
+        END: (id) => `/api/interviews/${id}/end`, // End & finalize interview early
+    },
 };

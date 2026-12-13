@@ -271,6 +271,129 @@ const resumeInterviewQuestionsOutputSchema = z
   .array(resumeQuestionItemSchema)
   .min(1, "AI must return at least one personalized question");
 
+// ── Mode 3 (Phase 6A): Stateful Interactive Mock Interview Schemas ────────────
+
+const MOCK_INTERVIEW_DURATIONS = [10, 15, 20, 30, 45, 60];
+
+const mockInterviewCreateSchema = z.object({
+  resumeId: z
+    .union([
+      z.string().trim().regex(/^[a-fA-F0-9]{24}$/, "Invalid resume identifier"),
+      z.literal(""),
+      z.null(),
+    ])
+    .optional()
+    .transform((v) => (v && String(v).trim() ? String(v).trim() : null)),
+  targetRole: z
+    .string()
+    .trim()
+    .min(1, "Target job role is required")
+    .max(150, "Target job role is too long"),
+  difficulty: z.enum(RESUME_DIFFICULTIES, {
+    message: "Difficulty must be Beginner, Intermediate, or Advanced",
+  }),
+  interviewType: z.enum(RESUME_INTERVIEW_TYPES, {
+    message: "Interview type must be Technical, HR, Behavioral, Project-Based, or Mixed",
+  }),
+  durationMinutes: z.coerce
+    .number()
+    .int("Duration must be a whole number")
+    .refine(
+      (v) => MOCK_INTERVIEW_DURATIONS.includes(v),
+      "Duration must be 10, 15, 20, 30, 45, or 60 minutes"
+    ),
+  focusAreas: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((val) => {
+      if (Array.isArray(val)) {
+        return val.map((s) => String(s || "").trim()).filter(Boolean).slice(0, 15);
+      }
+      return String(val || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 15);
+    }),
+  language: z
+    .string()
+    .trim()
+    .min(1, "Language cannot be empty")
+    .max(30, "Language cannot exceed 30 characters")
+    .optional()
+    .default("English"),
+  interactionMode: z.enum(["text", "voice"]).optional().default("text"),
+  maxQuestions: z.coerce.number().int().min(2).max(20).optional(),
+  idempotencyKey: z.string().trim().max(128).optional(),
+});
+
+const mockInterviewAnswerSchema = z.object({
+  answerText: z
+    .string()
+    .trim()
+    .min(1, "Please enter your answer before submitting")
+    .max(8000, "Answer cannot exceed 8000 characters"),
+  idempotencyKey: z.string().trim().max(128).optional(),
+});
+
+const mockInterviewActionSchema = z.object({
+  idempotencyKey: z.string().trim().max(128).optional(),
+});
+
+const mockInterviewQuestionOutputSchema = z.object({
+  question: z.string().trim().min(1, "Generated interview question cannot be empty"),
+  topic: z.string().trim().min(1).optional().default("Core Concepts"),
+  category: z.string().trim().min(1).optional().default("Technical"),
+  resumeSection: z.string().trim().optional().default(""),
+  evidence: z.string().trim().optional().default(""),
+  isResumeGrounded: z.boolean().optional().default(false),
+});
+
+const clampScore = (val) => {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, Math.round(n)));
+};
+
+const normalizeFollowUpAction = (val) => {
+  const lower = String(val || "").trim().toLowerCase();
+  if (lower === "follow_up" || lower === "followup") return "follow_up";
+  if (lower === "complete" || lower === "finalize") return "complete";
+  return "next_topic";
+};
+
+const mockInterviewTurnEvalOutputSchema = z.object({
+  technicalAccuracy: z.coerce.number().transform(clampScore),
+  conceptualUnderstanding: z.coerce.number().transform(clampScore),
+  relevance: z.coerce.number().transform(clampScore),
+  completeness: z.coerce.number().transform(clampScore),
+  problemSolving: z.coerce.number().transform(clampScore),
+  communicationClarity: z.coerce.number().transform(clampScore),
+  evidenceBasedFeedback: z.string().trim().min(1, "Evidence-based feedback must be non-empty"),
+  strengths: z
+    .array(z.string().trim().min(1))
+    .optional()
+    .default([])
+    .transform((items) => items.slice(0, 5)),
+  gaps: z
+    .array(z.string().trim().min(1))
+    .optional()
+    .default([])
+    .transform((items) => items.slice(0, 5)),
+  suggestedFollowUpAction: z
+    .string()
+    .optional()
+    .default("next_topic")
+    .transform(normalizeFollowUpAction),
+});
+
+const mockInterviewFinalSummaryOutputSchema = z.object({
+  overallScore: z.coerce.number().transform(clampScore),
+  strengths: z.array(z.string().trim().min(1)).min(1),
+  improvements: z.array(z.string().trim().min(1)).min(1),
+  summary: z.string().trim().min(1),
+});
+
 module.exports = {
   generateQuestionsInputSchema,
   generateExplanationInputSchema,
@@ -288,4 +411,11 @@ module.exports = {
   resumeRegenerateInputSchema,
   resumeQuestionItemSchema,
   resumeInterviewQuestionsOutputSchema,
+  MOCK_INTERVIEW_DURATIONS,
+  mockInterviewCreateSchema,
+  mockInterviewAnswerSchema,
+  mockInterviewActionSchema,
+  mockInterviewQuestionOutputSchema,
+  mockInterviewTurnEvalOutputSchema,
+  mockInterviewFinalSummaryOutputSchema,
 };

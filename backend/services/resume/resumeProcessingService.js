@@ -10,6 +10,7 @@ const mongoose = require("mongoose");
 const { UnrecoverableError } = require("bullmq");
 const Resume = require("../../models/Resume");
 const Session = require("../../models/Session");
+const MockInterview = require("../../models/MockInterview");
 const { getResumeVectorService } = require("./resumeVectorService");
 const { ResumeProcessingError } = require("./resumeErrors");
 const { validatePdfUpload } = require("./pdfValidator");
@@ -109,6 +110,7 @@ const createBoundedWorkerAIService = ({ maxRetriesPerProvider, requestTimeoutMs 
 const createResumeProcessingService = ({
   ResumeModel = Resume,
   SessionModel = Session,
+  MockInterviewModel = MockInterview,
   vectorService = getResumeVectorService(),
   validateUploadFn = validatePdfUpload,
   extractPdfFn = extractTextFromPdfBuffer,
@@ -795,6 +797,21 @@ const createResumeProcessingService = ({
       (SessionModel !== Session || mongoose.connection.readyState === 1)
     ) {
       await SessionModel.updateMany(
+        { user: userId, resume: doc._id },
+        {
+          $set: {
+            resume: null,
+            "resumeSnapshot.resumeDeleted": true,
+          },
+        }
+      );
+    }
+
+    if (
+      MockInterviewModel?.updateMany &&
+      (MockInterviewModel !== MockInterview || mongoose.connection.readyState === 1)
+    ) {
+      await MockInterviewModel.updateMany(
         { user: userId, resume: doc._id },
         {
           $set: {

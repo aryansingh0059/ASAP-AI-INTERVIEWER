@@ -183,7 +183,19 @@ Open the URL printed by Vite (typically `http://localhost:5173`) in your browser
 
 ---
 
-## 7. Security & Production Deployment Notes
+## 7. Interactive Voice Interview Compatibility & Privacy Notes (Phase 6B)
+
+- **Browser Support:**
+  - **Chrome / Microsoft Edge (Desktop & Android):** Full Text-to-Speech (`speechSynthesis`) + Speech-to-Text (`SpeechRecognition` / `webkitSpeechRecognition`) + Web Audio microphone metering.
+  - **Safari:** Supports `speechSynthesis` and partial `SpeechRecognition`; confirm microphone permission prompts.
+  - **Firefox / Headless / Restricted Browsers:** `SpeechRecognition` is typically unsupported; the Interview Room automatically detects this and provides an instant **Text Mode** fallback with zero loss of session state.
+- **Privacy & Remote Speech Notice:**
+  - ASAP AI Interviewer **never** records or stores raw microphone audio on disk, MongoDB, or Cloudinary.
+  - Browser Web Speech API (`SpeechRecognition`) may stream microphone audio to your browser vendor's remote speech recognition service for transcription; users are informed in-app and can switch to **Text Mode** at any time.
+
+---
+
+## 8. Security & Production Deployment Notes
 
 - Never commit `.env` files — `.gitignore` rules in the root, `backend/`, and `frontend/interview-prep-ai/` exclude `.env` and `.env.*` while keeping `.env.example` tracked.
 - For **Vercel** deployments:

@@ -8,6 +8,8 @@ import InterviewPrep from "./pages/InterviewPrep/InterviewPrep";
 import ContactUs from "./pages/ContactUs";
 import ResumeManagement from "./pages/ResumePrep/ResumeManagement";
 import ResumeInterviewConfig from "./pages/ResumePrep/ResumeInterviewConfig";
+import MockInterviewSetup from "./pages/MockInterview/MockInterviewSetup";
+import MockInterviewSession from "./pages/MockInterview/MockInterviewSession";
 import UserProvider from './context/userContext';
 
 const App = () => {
@@ -23,6 +25,8 @@ const App = () => {
           <Route path="/interview-prep/:sessionId" element={<InterviewPrep />} />
           <Route path="/resumes" element={<ResumeManagement />} />
           <Route path="/resume-prep/new" element={<ResumeInterviewConfig />} />
+          <Route path="/mock-interview/new" element={<MockInterviewSetup />} />
+          <Route path="/mock-interview/:interviewId" element={<MockInterviewSession />} />
           <Route path="/contact" element={<ContactUs />} />
 
         </Routes>
