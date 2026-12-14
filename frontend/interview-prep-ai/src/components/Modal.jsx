@@ -1,42 +1,54 @@
-import React from 'react'
-import { LuX } from 'react-icons/lu';
+import React, { useEffect, useId } from "react";
+import { LuX } from "react-icons/lu";
 
 const Modal = ({ children, isOpen, onClose, title, hideHeader }) => {
-    if (!isOpen) return null;
+  const titleId = useId();
 
-    return (
-        <div
-            className='fixed inset-0 z-50 flex justify-center items-center w-full h-full bg-black/50 backdrop-blur-sm'
-            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-center items-center w-full h-full bg-[#1C1C1C]/45 backdrop-blur-xs p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={!hideHeader && title ? titleId : undefined}
+    >
+      <div className="relative flex flex-col w-full max-w-lg max-h-[90vh] neu-elevated rounded-2xl overflow-hidden border border-[#D8D6D0]">
+        {!hideHeader && (
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#D8D6D0] shrink-0 pr-12">
+            <h3 id={titleId} className="text-base font-bold text-[#1C1C1C] font-editorial">
+              {title}
+            </h3>
+          </div>
+        )}
+
+        <button
+          type="button"
+          aria-label="Close dialog"
+          className="text-[#73716D] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] rounded-xl text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5 cursor-pointer transition-colors"
+          onClick={onClose}
         >
-            {/* Modal Content */}
-            <div
-                className='relative flex flex-col bg-white shadow-2xl shadow-black/20 rounded-2xl overflow-hidden animate-fade-in-up border border-gray-100'
-                style={{ animationDuration: '0.25s' }}
-            >
-                {/* Modal Header */}
-                {!hideHeader && (
-                    <div className='flex items-center justify-between px-6 py-4 border-b border-gray-100'>
-                        <h3 className='text-base font-bold text-gray-900'>{title}</h3>
-                    </div>
-                )}
+          <LuX className="text-base" aria-hidden="true" />
+        </button>
 
-                {/* Close button */}
-                <button
-                    type='button'
-                    className='text-gray-400 bg-transparent hover:bg-gray-100 hover:text-gray-900 rounded-xl text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5 cursor-pointer transition-all duration-200'
-                    onClick={onClose}
-                >
-                    <LuX className="text-base" />
-                </button>
-
-                {/* Modal Body */}
-                <div className='flex-1 overflow-y-auto custom-scrollbar'>
-                    {children}
-                </div>
-            </div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {children}
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 export default Modal;

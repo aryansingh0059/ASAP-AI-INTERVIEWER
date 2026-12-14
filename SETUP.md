@@ -165,6 +165,13 @@ npm run worker:questions:dev   # or `npm run worker:questions`
 ```
 When `QUEUE_QUESTIONS_ENABLED=false` (the default), Mode 2 resume-based question generation executes synchronously within the Express API without needing a separate worker.
 
+### Terminal 2C — Start Assessment Report Worker *(Phase 7 — when using queue Redis)*
+```bash
+cd backend
+npm run worker:reports:dev   # or `npm run worker:reports` in production
+```
+> When `QUEUE_REPORTS_ENABLED=false` or queue Redis is offline, assessment report generation falls back cleanly to synchronous evaluation inside the Express API. See [docs/ASSESSMENT_RUBRICS.md](docs/ASSESSMENT_RUBRICS.md) for rubric weights and scoring rules.
+
 For optional large-resume MongoDB Atlas Vector Search configuration, see [docs/ATLAS_VECTOR_SEARCH.md](docs/ATLAS_VECTOR_SEARCH.md).
 
 ### Terminal 3 — Start Frontend (`http://localhost:5173`)

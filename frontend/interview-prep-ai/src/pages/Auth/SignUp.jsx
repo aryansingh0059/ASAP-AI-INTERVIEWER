@@ -17,6 +17,7 @@ const SignUp = ({setCurrentPage}) => {
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { updateUser } = useContext(UserContext);
 
@@ -44,6 +45,7 @@ const SignUp = ({setCurrentPage}) => {
     }
 
     setError("");
+    setIsSubmitting(true);
 
     // SignUp API Call
     try{
@@ -75,13 +77,15 @@ const SignUp = ({setCurrentPage}) => {
       else{
         setError("Something went wrong. Please try again.");
       }
+    } finally {
+      setIsSubmitting(false);
     }
 
   };
 
-  return <div className='w-[90vw] md:w-[33vw] p-7 flex flex-col justify-center'>
-    <h3 className='text-lg font-semibold text-black'>Create an Account</h3>
-    <p className='text-xs text-slate-700 mt-[5px] mb-6'>
+  return <div className='w-full p-6 sm:p-8 flex flex-col justify-center bg-[#FDFCF9]'>
+    <h3 className='text-lg font-bold text-[#1C1C1C] font-editorial'>Create an Account</h3>
+    <p className='text-xs text-[#73716D] mt-1 mb-6'>
       Join us today by entering your details below.
     </p>
 
@@ -89,7 +93,7 @@ const SignUp = ({setCurrentPage}) => {
 
       <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
 
-      <div className='grid grid-cols-1 md:grid-cols-1 gap-2'>
+      <div className='grid grid-cols-1 gap-2'>
         <Input
           value={fullName}
           onChange={({target}) => setFullName(target.value)}
@@ -103,7 +107,7 @@ const SignUp = ({setCurrentPage}) => {
           onChange={({target}) => setEmail(target.value)}
           label="Email Address"
           placeholder="john@example.com"
-          type="text"
+          type="email"
         />
 
         <Input
@@ -115,13 +119,19 @@ const SignUp = ({setCurrentPage}) => {
         />
       </div>
 
-      {error && <p className='text-red-500 text-xs pb-2.5'>{error}</p>}
-      <button type='submit' className='btn-primary'> SIGN UP</button>
-      <p className='text-[13px] text-slate-800 mt-3'>
-        Already an account?{" "}
-        <button 
+      {error && (
+        <p role='alert' className='text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs font-medium mb-3'>
+          {error}
+        </p>
+      )}
+      <button type='submit' disabled={isSubmitting} className='btn-primary disabled:opacity-55'>
+        {isSubmitting ? "CREATING ACCOUNT..." : "SIGN UP"}
+      </button>
+      <p className='text-[13px] text-[#363636] mt-3'>
+        Already have an account?{" "}
+        <button
           type="button"
-          className='font-medium text-black underline cursor-pointer'
+          className='font-semibold text-[#1C1C1C] underline cursor-pointer'
           onClick={() => {
             setCurrentPage("login");
           }}

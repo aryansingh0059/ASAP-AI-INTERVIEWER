@@ -8,7 +8,6 @@ import {
   LuUser,
   LuMessageSquare,
   LuSend,
-  LuSparkles,
   LuCircleCheck,
   LuLoaderCircle,
   LuBrainCircuit,
@@ -20,40 +19,29 @@ const SERVICE_ID  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-const CONTACT_EMAIL        = import.meta.env.VITE_CONTACT_EMAIL || 'your-email@example.com';
-const CONTACT_GITHUB_URL   = import.meta.env.VITE_CONTACT_GITHUB_URL || 'https://github.com/your-username';
+const CONTACT_EMAIL        = import.meta.env.VITE_CONTACT_EMAIL || '';
+const CONTACT_GITHUB_URL   = import.meta.env.VITE_CONTACT_GITHUB_URL || '';
 const CONTACT_GITHUB_USER  =
   import.meta.env.VITE_CONTACT_GITHUB_USERNAME ||
-  CONTACT_GITHUB_URL.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/+$/, '') ||
-  'your-username';
-const CONTACT_LINKEDIN_URL = import.meta.env.VITE_CONTACT_LINKEDIN_URL || 'https://www.linkedin.com/in/your-profile/';
-const CONTACT_PROJECT_URL  = import.meta.env.VITE_CONTACT_PROJECT_URL || '#';
+  (CONTACT_GITHUB_URL
+    ? CONTACT_GITHUB_URL.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/+$/, '')
+    : '');
+const CONTACT_LINKEDIN_URL = import.meta.env.VITE_CONTACT_LINKEDIN_URL || '';
+const CONTACT_PROJECT_URL  = import.meta.env.VITE_CONTACT_PROJECT_URL || '';
 
 const CONTACT_LINKS = [
-  {
-    icon: LuMail,
-    label: 'Email',
-    value: CONTACT_EMAIL,
-    href: `mailto:${CONTACT_EMAIL}`,
-  },
-  {
-    icon: FaGithub,
-    label: 'GitHub',
-    value: CONTACT_GITHUB_USER,
-    href: CONTACT_GITHUB_URL,
-  },
-  {
-    icon: FaLinkedinIn,
-    label: 'LinkedIn',
-    value: 'Connect with me',
-    href: CONTACT_LINKEDIN_URL,
-  },
-  {
-    icon: LuGlobe,
-    label: 'Project',
-    value: 'ASAP AI Interviewer',
-    href: CONTACT_PROJECT_URL,
-  },
+  ...(CONTACT_EMAIL
+    ? [{ icon: LuMail, label: 'Email', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }]
+    : []),
+  ...(CONTACT_GITHUB_URL
+    ? [{ icon: FaGithub, label: 'GitHub', value: CONTACT_GITHUB_USER || 'GitHub', href: CONTACT_GITHUB_URL }]
+    : []),
+  ...(CONTACT_LINKEDIN_URL
+    ? [{ icon: FaLinkedinIn, label: 'LinkedIn', value: 'Connect with me', href: CONTACT_LINKEDIN_URL }]
+    : []),
+  ...(CONTACT_PROJECT_URL
+    ? [{ icon: LuGlobe, label: 'Project', value: 'ASAP AI Interviewer', href: CONTACT_PROJECT_URL }]
+    : []),
 ];
 
 const ContactUs = () => {
@@ -69,7 +57,7 @@ const ContactUs = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const { name, email, subject, message } = form;
+    const { name, email, message } = form;
 
     if (!name.trim() || !email.trim() || !message.trim()) {
       setErrorMsg('Please fill in all required fields.');
@@ -100,93 +88,85 @@ const ContactUs = () => {
   };
 
   return (
-    <div className='w-full min-h-screen bg-white relative overflow-hidden'>
-
-      {/* ── ambient blobs ── */}
-      <div className='w-[500px] h-[500px] bg-gray-100 blur-[160px] absolute -top-32 -left-20 pointer-events-none animate-blob1' />
-      <div className='w-[400px] h-[400px] bg-gray-200 blur-[140px] absolute top-10 -right-20 pointer-events-none animate-blob2' />
+    <div className='w-full min-h-screen bg-[#F5F4F0] text-[#1C1C1C]'>
 
       {/* ── Navbar ── */}
-      <nav className='h-16 bg-white/95 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30 shadow-sm'>
-        <div className='w-9/10 container mx-auto h-full flex items-center justify-between'>
+      <nav className='h-16 bg-[#F5F4F0]/95 backdrop-blur-sm border-b border-[#D8D6D0] sticky top-0 z-30'>
+        <div className='max-w-6xl mx-auto px-5 sm:px-8 h-full flex items-center justify-between'>
           <button
+            type='button'
             onClick={() => navigate('/')}
-            className='flex items-center gap-2 group cursor-pointer'
+            className='flex items-center gap-2.5 group cursor-pointer'
           >
-            <div className='p-1.5 rounded-lg bg-black group-hover:scale-105 transition-transform duration-200'>
-              <img src={LOGO} alt='ASAP AI Interviewer' className='w-5 h-5 invert' />
-            </div>
-            <span className='text-xl font-bold text-black tracking-tight'>
-              ASAP <span className='text-gray-500 font-medium'>AI Interviewer</span>
+            <span className='w-9 h-9 rounded-xl neu-raised border border-[#D8D6D0] flex items-center justify-center'>
+              <img src={LOGO} alt='ASAP AI Interviewer' className='w-5 h-5' />
+            </span>
+            <span className='text-lg font-bold text-[#1C1C1C] tracking-tight font-editorial'>
+              ASAP <span className='text-[#73716D] font-medium'>AI Interviewer</span>
             </span>
           </button>
 
           <button
+            type='button'
             onClick={() => navigate(-1)}
-            className='flex items-center gap-1.5 text-sm text-gray-400 hover:text-black font-medium transition-colors duration-200 cursor-pointer group'
+            className='flex items-center gap-1.5 text-xs text-[#363636] hover:text-[#1C1C1C] font-semibold transition-colors cursor-pointer px-3 py-1.5 rounded-xl border border-[#D8D6D0] neu-raised'
           >
-            <LuArrowLeft className='group-hover:-translate-x-0.5 transition-transform duration-200' />
+            <LuArrowLeft aria-hidden='true' />
             Back
           </button>
         </div>
       </nav>
 
-      <div className='w-9/10 container mx-auto px-4 py-16 relative z-10'>
+      <div className='max-w-5xl mx-auto px-5 sm:px-8 py-14'>
 
         {/* ── Page header ── */}
-        <div className='text-center mb-14 animate-fade-in-up'>
-          <div className='inline-flex items-center gap-2 text-[11px] text-gray-500 font-semibold bg-gray-50 border border-gray-200 px-3.5 py-1.5 rounded-full mb-4 tracking-wide uppercase shadow-sm'>
-            <LuSparkles className='text-xs' /> Get in Touch
-          </div>
-          <h1 className='text-4xl md:text-5xl font-bold text-black tracking-tight mb-4 leading-tight'>
-            Let's Work <span className='italic font-black'>Together</span>
+        <div className='text-center mb-12 space-y-3'>
+          <p className='text-xs text-[#73716D] font-semibold tracking-widest uppercase'>
+            Get in Touch
+          </p>
+          <h1 className='text-3xl sm:text-4xl font-bold text-[#1C1C1C] tracking-tight leading-tight'>
+            Let&apos;s Work Together
           </h1>
-          <p className='text-gray-400 text-base max-w-md mx-auto leading-relaxed'>
-            Have a question, a collab idea, or just want to say hi?
-            Drop a message and I'll get back to you.
+          <p className='text-[#73716D] text-sm sm:text-base max-w-md mx-auto leading-relaxed'>
+            Have a question, feedback, or collaboration idea? Drop a message below.
           </p>
         </div>
 
         {/* ── Two-column layout ── */}
-        <div className='grid grid-cols-1 lg:grid-cols-5 gap-8 max-w-5xl mx-auto'>
+        <div className='grid grid-cols-1 lg:grid-cols-5 gap-7'>
 
           {/* ── LEFT: contact info ── */}
-          <div className='lg:col-span-2 flex flex-col gap-5 animate-fade-in-up-delay-1'>
+          <div className='lg:col-span-2 flex flex-col gap-4'>
 
             {/* Info card */}
-            <div className='bg-black rounded-2xl p-6 text-white relative overflow-hidden'>
-              {/* Subtle glow */}
-              <div className='absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl rounded-full pointer-events-none' />
-              <div className='relative z-10'>
-                <div className='flex items-center gap-2.5 mb-3'>
-                  <div className='w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center'>
-                    <LuBrainCircuit className='text-white text-base' />
-                  </div>
-                  <span className='text-sm font-bold tracking-tight'>ASAP AI Interviewer</span>
+            <div className='bg-[#1C1C1C] rounded-2xl p-6 text-[#FDFCF9] border border-[#363636]'>
+              <div className='flex items-center gap-2.5 mb-3'>
+                <div className='w-9 h-9 rounded-xl bg-[#363636] flex items-center justify-center'>
+                  <LuBrainCircuit className='text-[#FDFCF9] text-base' aria-hidden='true' />
                 </div>
-                <p className='text-white/50 text-[13px] leading-relaxed'>
-                  Built for developers and job seekers who want to ace interviews
-                  with the power of AI. Open to collaborations, feedback and feature ideas.
-                </p>
+                <span className='text-sm font-bold tracking-tight font-editorial'>ASAP AI Interviewer</span>
               </div>
+              <p className='text-[#C8BEB0] text-xs leading-relaxed'>
+                Crafted for candidates preparing deliberately across domain Q&amp;A, resume-grounded interviews, and timed assessments.
+              </p>
             </div>
 
             {/* Links */}
             <div className='flex flex-col gap-3'>
-              {CONTACT_LINKS.map(({ icon: Icon, label, value, href }) => (
+              {CONTACT_LINKS.map((item) => (
                 <a
-                  key={label}
-                  href={href}
+                  key={item.label}
+                  href={item.href}
                   target='_blank'
                   rel='noopener noreferrer'
-                  className='flex items-center gap-3 p-4 bg-gray-50 border border-gray-100 rounded-2xl hover:bg-white hover:border-gray-300 hover:shadow-md transition-all duration-250 group card-hover'
+                  className='flex items-center gap-3 p-4 neu-elevated border border-[#D8D6D0] rounded-2xl hover:border-[#C8BEB0] transition-all'
                 >
-                  <div className='w-9 h-9 rounded-xl bg-black flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200'>
-                    <Icon className='text-white text-sm' />
+                  <div className='w-9 h-9 rounded-xl bg-[#111111] flex items-center justify-center shrink-0'>
+                    <item.icon className='text-[#FDFCF9] text-sm' aria-hidden='true' />
                   </div>
                   <div className='min-w-0'>
-                    <p className='text-[10px] text-gray-400 font-semibold uppercase tracking-widest'>{label}</p>
-                    <p className='text-[13px] font-semibold text-gray-800 truncate'>{value}</p>
+                    <p className='text-[10px] text-[#73716D] font-semibold uppercase tracking-widest'>{item.label}</p>
+                    <p className='text-xs font-semibold text-[#1C1C1C] truncate'>{item.value}</p>
                   </div>
                 </a>
               ))}
@@ -194,13 +174,13 @@ const ContactUs = () => {
           </div>
 
           {/* ── RIGHT: form ── */}
-          <div className='lg:col-span-3 animate-fade-in-up-delay-2'>
-            <div className='bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-100/60 overflow-hidden'>
+          <div className='lg:col-span-3'>
+            <div className='neu-elevated border border-[#D8D6D0] rounded-2xl overflow-hidden'>
 
               {/* Form header */}
-              <div className='bg-gray-50 border-b border-gray-100 px-7 py-5'>
-                <h2 className='text-base font-bold text-black'>Send a Message</h2>
-                <p className='text-[12px] text-gray-400 mt-0.5'>
+              <div className='bg-[#F5F4F0] border-b border-[#D8D6D0] px-6 sm:px-7 py-5'>
+                <h2 className='text-base font-bold text-[#1C1C1C] font-editorial'>Send a Message</h2>
+                <p className='text-xs text-[#73716D] mt-0.5'>
                   I typically respond within 24 hours.
                 </p>
               </div>
@@ -230,34 +210,36 @@ const ContactUs = () => {
                   {/* Name + Email row */}
                   <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                     <div className='flex flex-col gap-1.5'>
-                      <label className='text-[11px] font-semibold text-gray-500 uppercase tracking-widest'>
-                        Your Name <span className='text-black'>*</span>
+                      <label htmlFor='contact-name' className='text-xs font-semibold text-[#363636]'>
+                        Your Name <span className='text-[#1C1C1C]'>*</span>
                       </label>
                       <div className='input-box !mb-0 !mt-0'>
-                        <LuUser className='text-gray-300 flex-shrink-0 text-sm' />
+                        <LuUser className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
                         <input
+                          id='contact-name'
                           name='name'
                           value={form.name}
                           onChange={handleChange}
                           placeholder='John Doe'
-                          className='flex-1 bg-transparent outline-none text-sm text-black placeholder:text-gray-300'
+                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
                         />
                       </div>
                     </div>
 
                     <div className='flex flex-col gap-1.5'>
-                      <label className='text-[11px] font-semibold text-gray-500 uppercase tracking-widest'>
-                        Email Address <span className='text-black'>*</span>
+                      <label htmlFor='contact-email' className='text-xs font-semibold text-[#363636]'>
+                        Email Address <span className='text-[#1C1C1C]'>*</span>
                       </label>
                       <div className='input-box !mb-0 !mt-0'>
-                        <LuMail className='text-gray-300 flex-shrink-0 text-sm' />
+                        <LuMail className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
                         <input
+                          id='contact-email'
                           name='email'
                           type='email'
                           value={form.email}
                           onChange={handleChange}
                           placeholder='john@example.com'
-                          className='flex-1 bg-transparent outline-none text-sm text-black placeholder:text-gray-300'
+                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
                         />
                       </div>
                     </div>
@@ -265,40 +247,42 @@ const ContactUs = () => {
 
                   {/* Subject */}
                   <div className='flex flex-col gap-1.5'>
-                    <label className='text-[11px] font-semibold text-gray-500 uppercase tracking-widest'>
+                    <label htmlFor='contact-subject' className='text-xs font-semibold text-[#363636]'>
                       Subject
                     </label>
                     <div className='input-box !mb-0 !mt-0'>
-                      <LuMessageSquare className='text-gray-300 flex-shrink-0 text-sm' />
+                      <LuMessageSquare className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
                       <input
+                        id='contact-subject'
                         name='subject'
                         value={form.subject}
                         onChange={handleChange}
                         placeholder='Collaboration, Feedback, Question…'
-                        className='flex-1 bg-transparent outline-none text-sm text-black placeholder:text-gray-300'
+                        className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
                       />
                     </div>
                   </div>
 
                   {/* Message */}
                   <div className='flex flex-col gap-1.5'>
-                    <label className='text-[11px] font-semibold text-gray-500 uppercase tracking-widest'>
-                      Message <span className='text-black'>*</span>
+                    <label htmlFor='contact-message' className='text-xs font-semibold text-[#363636]'>
+                      Message <span className='text-[#1C1C1C]'>*</span>
                     </label>
                     <textarea
+                      id='contact-message'
                       name='message'
                       value={form.message}
                       onChange={handleChange}
                       rows={5}
-                      placeholder="Hi! I'd love to collaborate on..."
-                      className='w-full text-sm text-black bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none focus:border-black focus:bg-white focus:shadow-sm transition-all duration-200 resize-none placeholder:text-gray-300 custom-scrollbar'
+                      placeholder='How can we help?'
+                      className='w-full text-sm text-[#1C1C1C] neu-inset rounded-xl px-4 py-3 border border-[#D8D6D0] outline-none focus:border-[#1C1C1C] focus:bg-[#FDFCF9] transition-all resize-none placeholder:text-[#73716D] custom-scrollbar'
                     />
                   </div>
 
                   {/* Error */}
                   {errorMsg && (
-                    <p className='text-red-500 text-xs flex items-center gap-1.5'>
-                      ⚠ {errorMsg}
+                    <p role='alert' className='text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs font-medium'>
+                      {errorMsg}
                     </p>
                   )}
 
@@ -306,23 +290,23 @@ const ContactUs = () => {
                   <button
                     type='submit'
                     disabled={status === 'sending'}
-                    className='btn-primary !rounded-xl mt-1 disabled:opacity-60 disabled:cursor-not-allowed'
+                    className='btn-primary mt-1 disabled:opacity-60 disabled:cursor-not-allowed'
                   >
                     {status === 'sending' ? (
                       <>
-                        <LuLoaderCircle className='text-base animate-spin' />
+                        <LuLoaderCircle className='text-base animate-spin' aria-hidden='true' />
                         Sending…
                       </>
                     ) : (
                       <>
-                        <LuSend className='text-base' />
+                        <LuSend className='text-base' aria-hidden='true' />
                         Send Message
                       </>
                     )}
                   </button>
 
-                  <p className='text-[11px] text-gray-300 text-center'>
-                    Your message is sent directly to my inbox via EmailJS — no middleman.
+                  <p className='text-[11px] text-[#73716D] text-center'>
+                    Your message is sent directly via EmailJS.
                   </p>
                 </form>
               )}
@@ -332,8 +316,8 @@ const ContactUs = () => {
       </div>
 
       {/* ── Footer ── */}
-      <div className='text-sm bg-white text-center p-6 border-t border-gray-100 mt-10'>
-        <span className='text-gray-400'>ASAP AI Interviewer · Practice Smarter</span>
+      <div className='text-xs bg-[#F5F4F0] text-center p-6 border-t border-[#D8D6D0] mt-10'>
+        <span className='text-[#73716D]'>ASAP AI Interviewer · Practice Smarter</span>
       </div>
     </div>
   );

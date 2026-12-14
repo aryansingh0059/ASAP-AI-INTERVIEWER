@@ -1,26 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Oswald:wght@200..700&family=Urbanist:ital,wght@0,100..900;1,100..900&family=Yuji+Mai&display=swap');
 @import "tailwindcss";
 
 
 @theme {
-    --font-display:"Urbanist",sans-serif;
+    --font-display: "Space Grotesk", "Manrope", system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", "Inter", system-ui, -apple-system, sans-serif;
     --breakpoint-3xl: 1920px;
-    --color-primary: #0A0D12;
+    --color-primary: #111111;
+    --color-charcoal: #363636;
+    --color-warm-accent: #C8BEB0;
+    --color-bg-page: #F5F4F0;
+    --color-bg-soft: #EBEAE6;
+    --color-bg-elevated: #FDFCF9;
+    --color-border-subtle: #D8D6D0;
+    --color-text-primary: #1C1C1C;
+    --color-text-secondary: #73716D;
 }
 
 @layer base{
     html{
-        font-family: var(--font-display);
+        font-family: var(--font-sans);
         scroll-behavior: smooth;
+        color: #1C1C1C;
     }
     body{
-        background-color: #ffffff;
+        background-color: #F5F4F0;
+        color: #1C1C1C;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
+    h1, h2, .font-editorial {
+        font-family: var(--font-display);
+    }
     * {
         transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid #1C1C1C;
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
 
@@ -157,21 +192,49 @@
 }
 
 /* ========================
+   NEUMORPHIC SURFACES & CONTROLS
+======================== */
+.neu-raised {
+    background-color: #F5F4F0;
+    box-shadow: 5px 5px 12px rgba(0, 0, 0, 0.07), -5px -5px 12px rgba(255, 255, 255, 0.85);
+}
+
+.neu-elevated {
+    background-color: #FDFCF9;
+    box-shadow: 6px 6px 14px rgba(0, 0, 0, 0.06), -6px -6px 14px rgba(255, 255, 255, 0.85);
+}
+
+.neu-inset {
+    background-color: #EBEAE6;
+    box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.08), inset -3px -3px 7px rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 640px) {
+    .neu-raised,
+    .neu-elevated {
+        box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.06), -3px -3px 8px rgba(255, 255, 255, 0.8);
+    }
+}
+
+/* ========================
    INPUTS
 ======================== */
 .input-box {
-    @apply w-full flex justify-between gap-3 text-sm text-black bg-gray-50 rounded-xl px-4 py-3 mb-4 mt-3 border border-gray-200 outline-none focus-within:border-black focus-within:bg-white focus-within:shadow-sm transition-all duration-200;
+    @apply w-full flex items-center justify-between gap-3 text-sm text-[#1C1C1C] bg-[#EBEAE6] rounded-xl px-3.5 py-2.5 mb-4 mt-1.5 border border-[#D8D6D0] outline-none focus-within:border-[#1C1C1C] focus-within:bg-[#FDFCF9] transition-all duration-150;
+    box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.06), inset -3px -3px 7px rgba(255, 255, 255, 0.75);
 }
 
 /* ========================
    BUTTONS
 ======================== */
 .btn-primary {
-    @apply w-full flex items-center justify-center gap-3 text-sm font-semibold text-white bg-black shadow-md p-[11px] rounded-xl my-1 hover:bg-gray-900 cursor-pointer transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+    @apply w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#FDFCF9] bg-[#111111] h-11 px-4 rounded-xl my-1 hover:bg-[#363636] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-150;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.12), -3px -3px 8px rgba(255, 255, 255, 0.7);
 }
 
 .btn-small {
-    @apply flex items-center justify-center gap-3 bg-black text-sm font-semibold text-white px-7 py-2 rounded-xl hover:bg-gray-900 cursor-pointer transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 bg-[#111111] text-sm font-semibold text-[#FDFCF9] px-5 h-10 rounded-xl hover:bg-[#363636] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all duration-150;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.10), -3px -3px 8px rgba(255, 255, 255, 0.7);
 }
 
 /* ========================

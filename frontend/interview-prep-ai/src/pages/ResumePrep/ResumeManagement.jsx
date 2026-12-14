@@ -15,6 +15,7 @@ import {
   LuGraduationCap,
   LuLayers,
   LuLoaderCircle,
+  LuMic,
   LuPencil,
   LuQuote,
   LuRefreshCw,
@@ -25,10 +26,13 @@ import {
   LuX,
 } from "react-icons/lu";
 
-import DashboardLayout from "../../components/layouts/DashboardLayout";
+import AppShell from "../../components/layout/AppShell";
+import ContentContainer from "../../components/ui/ContentContainer";
+import PageHeader from "../../components/ui/PageHeader";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import StatusBadge from "../../components/ui/StatusBadge";
+import EmptyState from "../../components/ui/EmptyState";
 import SpinnerLoader from "../../components/Loader/SpinnerLoader";
-import Modal from "../../components/Modal";
-import DeleteAlertContent from "../../components/DeleteAlertContent";
 import { UserContext } from "../../context/userContext";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -42,9 +46,9 @@ const STAGE_LABELS = {
   queued: "Queued for background processing...",
   retrieving_resume: "Retrieving secure PDF resume...",
   extracting_text: "Extracting readable text from PDF...",
-  sanitizing_content: "Redacting PII & filtering untrusted text...",
-  analyzing_profile: "Running LangChain structured analysis...",
-  saving_results: "Validating & persisting results...",
+  sanitizing_content: "Redacting contact info & preparing document...",
+  analyzing_profile: "Extracting structured skills, projects & experience...",
+  saving_results: "Validating & saving resume profile...",
   completed: "Analysis completed",
   failed: "Processing failed",
 };
@@ -470,57 +474,55 @@ const ResumeManagement = () => {
   const analysis = selectedResume?.structuredAnalysis || {};
 
   return (
-    <DashboardLayout>
-      <div className="w-full min-h-screen bg-white">
-        <div className="w-9/10 container mx-auto px-4 pt-8 pb-24">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div>
-              <button
-                onClick={() => navigate("/dashboard")}
-                className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-black font-medium mb-3 transition-colors cursor-pointer"
-              >
-                <LuArrowLeft /> Back to Dashboard
-              </button>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl md:text-3xl font-bold text-black tracking-tight">
-                  Resume Analysis &amp; Management
-                </h1>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-2.5 py-0.5 rounded-full">
-                  <LuShieldCheck className="text-xs" /> Private
-                </span>
-              </div>
-              <p className="text-sm text-gray-400 mt-1">
-                Upload a text-based PDF resume (max 5 MB) to extract structured skills,
-                projects, and grounded evidence.
-              </p>
-            </div>
-          </div>
+    <AppShell pageTitle="My Resumes">
+      <ContentContainer>
+        <PageHeader
+          breadcrumbs={[
+            { label: "Overview", to: "/dashboard" },
+            { label: "My Resumes" },
+          ]}
+          title="My Resumes"
+          badge={
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#EBEAE6] text-[#1C1C1C] border border-[#D8D6D0] px-2.5 py-0.5 rounded-full">
+              <LuShieldCheck className="text-xs" aria-hidden="true" /> Private Storage
+            </span>
+          }
+          description="Upload a text-based PDF resume (up to 5 MB) to extract structured skills, projects, and grounded evidence for tailored interview practice."
+        />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* LEFT COLUMN: Upload + Resume List */}
             <div className="lg:col-span-4 flex flex-col gap-6">
               {/* Upload Card */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                <h2 className="text-base font-bold text-black mb-1 flex items-center gap-2">
-                  <LuUpload className="text-sm" /> Upload PDF Resume
+              <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-5">
+                <h2 className="text-base font-bold text-[#1C1C1C] mb-1 flex items-center gap-2 font-editorial">
+                  <LuUpload className="text-sm text-[#363636]" aria-hidden="true" /> Upload PDF Resume
                 </h2>
-                <p className="text-xs text-gray-400 mb-4">
-                  Emails and phone numbers are redacted before AI analysis. No public
-                  URLs are created.
+                <p className="text-xs text-[#73716D] mb-4">
+                  Contact details are redacted before AI analysis. Files remain private to your account.
                 </p>
 
                 <form onSubmit={handleUploadSubmit} className="flex flex-col gap-3">
                   <input
                     ref={fileInputRef}
                     type="file"
+                    aria-label="Select PDF resume file"
                     accept=".pdf,application/pdf"
                     className="hidden"
                     onChange={(e) => handleFilePicked(e.target.files?.[0] || null)}
                   />
 
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Upload PDF resume dropzone"
                     onClick={() => !isUploading && fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if ((e.key === "Enter" || e.key === " ") && !isUploading) {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                       e.preventDefault();
@@ -528,26 +530,26 @@ const ResumeManagement = () => {
                         handleFilePicked(e.dataTransfer.files?.[0] || null);
                       }
                     }}
-                    className="border-2 border-dashed border-gray-200 hover:border-black rounded-2xl p-5 text-center cursor-pointer bg-gray-50 hover:bg-white transition-all"
+                    className="border-2 border-dashed border-[#D8D6D0] hover:border-[#1C1C1C] rounded-2xl p-5 text-center cursor-pointer neu-inset hover:bg-[#F5F4F0] transition-all"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center mx-auto mb-2.5">
-                      <LuFileText className="text-base" />
+                    <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#FDFCF9] flex items-center justify-center mx-auto mb-2.5">
+                      <LuFileText className="text-base" aria-hidden="true" />
                     </div>
                     {selectedFile ? (
                       <div>
-                        <p className="text-xs font-bold text-black truncate">
+                        <p className="text-xs font-bold text-[#1C1C1C] truncate">
                           {selectedFile.name}
                         </p>
-                        <p className="text-[11px] text-gray-400 mt-0.5">
+                        <p className="text-[11px] text-[#73716D] mt-0.5">
                           {formatBytes(selectedFile.size)} · Ready to analyze
                         </p>
                       </div>
                     ) : (
                       <div>
-                        <p className="text-xs font-semibold text-gray-700">
+                        <p className="text-xs font-semibold text-[#1C1C1C]">
                           Click to browse or drop PDF here
                         </p>
-                        <p className="text-[11px] text-gray-400 mt-0.5">
+                        <p className="text-[11px] text-[#73716D] mt-0.5">
                           PDF only · Up to 5 MB
                         </p>
                       </div>
@@ -556,18 +558,20 @@ const ResumeManagement = () => {
 
                   <input
                     type="text"
+                    aria-label="Target role hint (optional)"
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     placeholder="Target role hint (optional, e.g. Backend Engineer)"
-                    className="w-full text-xs text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#73716D] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
 
                   <input
                     type="text"
+                    aria-label="Experience level hint (optional)"
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value)}
                     placeholder="Experience hint (optional, e.g. 2 years)"
-                    className="w-full text-xs text-black bg-gray-50 rounded-xl px-3.5 py-2.5 border border-gray-200 outline-none focus:border-black focus:bg-white"
+                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#73716D] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
 
                   {uploadError && (
@@ -598,10 +602,10 @@ const ResumeManagement = () => {
               </div>
 
               {/* Saved Resumes List */}
-              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+              <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-sm font-bold text-black">Saved Resumes</h2>
-                  <span className="text-[11px] text-gray-400 font-medium">
+                  <h2 className="text-sm font-bold text-[#1C1C1C]">Saved Resumes</h2>
+                  <span className="text-[11px] text-[#73716D] font-medium">
                     {resumes.length} total
                   </span>
                 </div>
@@ -611,9 +615,11 @@ const ResumeManagement = () => {
                     <SpinnerLoader />
                   </div>
                 ) : resumes.length === 0 ? (
-                  <p className="text-xs text-gray-400 py-6 text-center">
-                    No resumes uploaded yet.
-                  </p>
+                  <EmptyState
+                    icon={<LuFileText className="text-lg" />}
+                    title="No resumes yet"
+                    description="Upload your first PDF resume above to unlock personalized interview preparation."
+                  />
                 ) : (
                   <div className="flex flex-col gap-2.5">
                     {resumes.map((item) => {
@@ -621,49 +627,49 @@ const ResumeManagement = () => {
                       return (
                         <div
                           key={item._id}
-                          onClick={() => {
-                            setSelectedResume(item);
-                            setIsEditing(false);
-                          }}
-                          className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-2 ${
+                          className={`p-3 rounded-xl border transition-all flex items-start justify-between gap-2 ${
                             active
-                              ? "border-black bg-gray-50 shadow-sm"
-                              : "border-gray-100 hover:border-gray-300 bg-white"
+                              ? "neu-inset border-[#1C1C1C]"
+                              : "neu-raised border-[#D8D6D0] hover:bg-[#EBEAE6]"
                           }`}
                         >
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-black truncate">
-                              {item.fileMetadata?.originalName || "resume.pdf"}
-                            </p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">
-                              {item.processingStatus === "queued" ||
-                              item.processingStatus === "processing"
-                                ? `${item.processingProgress ?? 0}% · ${item.processingStatus}`
-                                : item.processingStatus === "failed"
-                                  ? "Failed"
-                                  : item.structuredAnalysis?.experienceLevel || "Analyzed"}{" "}
-                              · {formatBytes(item.fileMetadata?.sizeBytes)}
-                              {item.fileMetadata?.pageCount
-                                ? ` · ${item.fileMetadata.pageCount}p`
-                                : ""}
-                            </p>
-                            <p className="text-[10px] text-gray-400 mt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedResume(item);
+                              setIsEditing(false);
+                            }}
+                            className="min-w-0 flex-1 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <p className="text-xs font-bold text-[#1C1C1C] truncate">
+                                {item.fileMetadata?.originalName || "resume.pdf"}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                              <StatusBadge status={item.processingStatus || "completed"} />
+                              <span className="text-[11px] text-[#73716D]">
+                                {formatBytes(item.fileMetadata?.sizeBytes)}
+                                {item.fileMetadata?.pageCount
+                                  ? ` · ${item.fileMetadata.pageCount}p`
+                                  : ""}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[#73716D] mt-1">
                               {item.createdAt
-                                ? moment(item.createdAt).format("Do MMM YYYY")
+                                ? moment(item.createdAt).format("MMM D, YYYY")
                                 : ""}
                             </p>
-                          </div>
+                          </button>
 
                           <button
                             type="button"
+                            aria-label={`Delete ${item.fileMetadata?.originalName || "resume"}`}
                             title="Delete resume"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeleteTarget(item);
-                            }}
-                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            onClick={() => setDeleteTarget(item)}
+                            className="p-1.5 text-[#73716D] hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
                           >
-                            <LuTrash2 className="text-sm" />
+                            <LuTrash2 className="text-sm" aria-hidden="true" />
                           </button>
                         </div>
                       );
@@ -676,20 +682,13 @@ const ResumeManagement = () => {
             {/* RIGHT COLUMN: Analysis Preview & Correction */}
             <div className="lg:col-span-8">
               {!selectedResume ? (
-                <div className="bg-gray-50 border border-gray-100 rounded-2xl p-12 text-center">
-                  <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
-                    <LuFileText className="text-2xl text-gray-400" />
-                  </div>
-                  <h3 className="text-base font-bold text-black mb-1">
-                    No Resume Selected
-                  </h3>
-                  <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                    Upload a PDF resume on the left to view extracted skills, projects,
-                    experience, and grounded evidence.
-                  </p>
-                </div>
+                <EmptyState
+                  icon={<LuFileText className="text-2xl" />}
+                  title="No Resume Selected"
+                  description="Upload a PDF resume on the left to view extracted skills, projects, experience, and grounded evidence."
+                />
               ) : (
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col gap-6">
+                <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-6 flex flex-col gap-6">
                   {/* Top Bar */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
                     <div>
@@ -715,15 +714,26 @@ const ResumeManagement = () => {
 
                     <div className="flex flex-wrap items-center gap-2">
                       {selectedResume.processingStatus === "completed" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/resume-prep/new?resumeId=${selectedResume._id}`)
-                          }
-                          className="flex items-center gap-1.5 text-xs font-semibold bg-black hover:bg-gray-800 text-white px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
-                        >
-                          <LuSparkles className="text-xs" /> Start Interview Prep
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/resume-prep/new?resumeId=${selectedResume._id}`)
+                            }
+                            className="flex items-center gap-1.5 text-xs font-semibold neu-raised border border-[#D8D6D0] hover:bg-[#EBEAE6] text-[#1C1C1C] px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                          >
+                            <LuSparkles className="text-xs text-[#363636]" aria-hidden="true" /> Start Resume Practice
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/mock-interview/new?resumeId=${selectedResume._id}`)
+                            }
+                            className="flex items-center gap-1.5 text-xs font-semibold bg-[#111111] hover:bg-[#363636] text-[#FDFCF9] px-3.5 py-2 rounded-xl cursor-pointer transition-colors"
+                          >
+                            <LuMic className="text-xs text-[#C8BEB0]" aria-hidden="true" /> Start Mock Interview
+                          </button>
+                        </>
                       )}
                       {selectedResume.processingStatus === "completed" &&
                         (!isEditing ? (
@@ -758,9 +768,8 @@ const ResumeManagement = () => {
                               {STAGE_LABELS[selectedResume.processingStage] ||
                                 "Processing resume in background..."}
                             </p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">
-                              Job ID: {selectedResume.jobId || "pending"} · Safe to refresh
-                              this page
+                            <p className="text-[11px] text-slate-600 mt-0.5">
+                              Background analysis in progress · Safe to refresh this page
                             </p>
                           </div>
                         </div>
@@ -1177,25 +1186,19 @@ const ResumeManagement = () => {
               )}
             </div>
           </div>
-        </div>
-      </div>
+      </ContentContainer>
 
-      {/* Delete Confirmation Modal */}
-      <Modal
+      <ConfirmDialog
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="Delete Resume"
-      >
-        <div className="w-[85vw] sm:w-[32vw]">
-          <DeleteAlertContent
-            content={`Are you sure you want to permanently delete "${
-              deleteTarget?.fileMetadata?.originalName || "this resume"
-            }"?`}
-            onDelete={handleDeleteConfirm}
-          />
-        </div>
-      </Modal>
-    </DashboardLayout>
+        onConfirm={handleDeleteConfirm}
+        title="Delete Resume?"
+        message={`Are you sure you want to permanently delete "${
+          deleteTarget?.fileMetadata?.originalName || "this resume"
+        }"?`}
+        confirmLabel="Delete Resume"
+      />
+    </AppShell>
   );
 };
 

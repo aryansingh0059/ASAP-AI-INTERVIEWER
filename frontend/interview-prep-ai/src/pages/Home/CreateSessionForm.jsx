@@ -69,27 +69,27 @@ const CreateSessionForm = () => {
             if (error.response && error.response.data.message) {
                 setError(error.response.data.message);
             } else {
-                setError("Something went wrong.Please try again.");
+                setError("Something went wrong. Please try again.");
             }
-        } 
+        }
         finally{
             setIsLoading(false);
         }
     };
   return (
-    <div className='w-[90vw] md:w-[38vw] flex flex-col'>
+    <div className='w-full flex flex-col'>
       {/* Header */}
-      <div className='bg-black px-7 pt-7 pb-6 rounded-t-2xl'>
-        <div className='flex items-center gap-2.5 mb-2'>
-          <div className='w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center'>
-            <span className='text-white text-sm'>✦</span>
+      <div className='bg-[#1C1C1C] px-6 sm:px-7 pt-6 pb-5 border-b border-[#363636]'>
+        <div className='flex items-center gap-2.5 mb-1.5'>
+          <div className='w-8 h-8 rounded-lg bg-[#363636] text-[#C8BEB0] flex items-center justify-center'>
+            <span className='text-sm'>✦</span>
           </div>
-          <h3 className='text-[17px] font-bold text-white tracking-tight'>
-            New Interview Session
+          <h3 className='text-base font-bold text-[#FDFCF9] tracking-tight font-editorial'>
+            New Domain Practice Session
           </h3>
         </div>
-        <p className='text-[12px] text-white/50 leading-relaxed'>
-          Fill in a few details and we'll generate personalized interview Q&A for you.
+        <p className='text-xs text-[#C8BEB0] leading-relaxed'>
+          Fill in your role, experience, and topics to generate tailored technical Q&amp;As.
         </p>
       </div>
 
@@ -109,6 +109,7 @@ const CreateSessionForm = () => {
             label="Years of Experience *"
             placeholder="e.g. 1, 3, 5"
             type="number"
+            min="0"
           />
           <Input
             value={formData.topicsToFocus}
@@ -126,8 +127,8 @@ const CreateSessionForm = () => {
           />
 
           {error && (
-            <p className='text-red-500 text-xs py-1 flex items-center gap-1.5'>
-              <span>⚠</span> {error}
+            <p role='alert' className='text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs font-medium'>
+              {error}
             </p>
           )}
 

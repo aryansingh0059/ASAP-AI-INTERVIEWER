@@ -7,6 +7,7 @@ import {
   LuCheck,
   LuCircleAlert,
   LuClock,
+  LuFileText,
   LuHistory,
   LuKeyboard,
   LuMic,
@@ -19,7 +20,7 @@ import {
 
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import SpinnerLoader from "../../components/Loader/SpinnerLoader";
-import Modal from "../../components/Modal";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { UserContext } from "../../context/userContext";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -59,6 +60,8 @@ const MockInterviewSession = ({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [showHistoryPanel, setShowHistoryPanel] = useState(true);
+  const [reportStatus, setReportStatus] = useState(null);
 
   // Server-synced countdown state
   const [remainingSeconds, setRemainingSeconds] = useState(null);
@@ -70,6 +73,36 @@ const MockInterviewSession = ({
       navigate("/");
     }
   }, [authLoading, user, navigate]);
+
+  useEffect(() => {
+    if (!interviewId || !interview?.status || interview.status === "in_progress") {
+      return undefined;
+    }
+
+    let cancelled = false;
+    let pollTimer = null;
+
+    const pollReportStatus = async () => {
+      try {
+        const res = await apiClient.get(API_PATHS.REPORT.GET_STATUS(interviewId));
+        if (cancelled) return;
+        const payload = res?.data;
+        setReportStatus(payload || null);
+        if (payload?.status === "queued" || payload?.status === "processing") {
+          pollTimer = setTimeout(pollReportStatus, 2500);
+        }
+      } catch {
+        // Non-fatal: full report page can still retrieve or enqueue on demand
+      }
+    };
+
+    pollReportStatus();
+
+    return () => {
+      cancelled = true;
+      if (pollTimer) clearTimeout(pollTimer);
+    };
+  }, [apiClient, interview?.status, interviewId]);
 
   const applyServerSnapshot = useCallback((data) => {
     if (!data) return;
@@ -288,28 +321,35 @@ const MockInterviewSession = ({
     : null;
 
   return (
-    <DashboardLayout>
+    <DashboardLayout
+      compact={isActive}
+      backTo="/interviews"
+      pageTitle={`${interview.targetRole} · AI Interview`}
+    >
       {/* Top Assessment Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="w-9/10 container mx-auto px-4 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#FDFCF9] border-b border-[#D8D6D0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <button
+              type="button"
               onClick={() => {
                 machine.haltAllVoiceIO();
-                navigate("/mock-interview/new");
+                navigate("/interviews");
               }}
-              className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-black mb-2 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs text-[#73716D] hover:text-[#1C1C1C] mb-1.5 cursor-pointer font-medium transition-colors"
             >
-              <LuArrowLeft /> Mock Interviews
+              <LuArrowLeft aria-hidden="true" /> Interview History
             </button>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-black">{interview.targetRole}</h1>
-              <span className="text-[11px] font-bold bg-black text-white px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                <LuMic className="text-[10px]" />
+              <h1 className="text-lg sm:text-xl font-bold font-editorial text-[#1C1C1C]">
+                {interview.targetRole}
+              </h1>
+              <span className="text-[11px] font-bold bg-[#111111] text-[#FDFCF9] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                <LuMic className="text-[10px] text-[#C8BEB0]" aria-hidden="true" />
                 {interview.interviewType} · {interview.difficulty}
               </span>
               {!isActive && (
-                <span className="text-[11px] font-bold uppercase bg-gray-100 text-gray-800 border border-gray-200 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold uppercase bg-[#EBEAE6] text-[#363636] border border-[#D8D6D0] px-2.5 py-0.5 rounded-full">
                   {interview.status === "ended_early" ? "Ended Early" : interview.status}
                 </span>
               )}
@@ -319,12 +359,12 @@ const MockInterviewSession = ({
           <div className="flex flex-wrap items-center gap-3">
             {/* Voice / Text Mode Switcher */}
             {isActive && (
-              <div className="inline-flex items-center bg-gray-100 p-1 rounded-full border border-gray-200">
+              <div className="inline-flex items-center bg-[#EBEAE6] p-1 rounded-full border border-[#D8D6D0] neu-inset">
                 <button
                   type="button"
                   onClick={() => machine.switchInteractionMode("voice")}
                   className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors ${
-                    isVoiceMode ? "bg-black text-white" : "text-gray-600 hover:text-black"
+                    isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#73716D] hover:text-[#1C1C1C]"
                   }`}
                 >
                   <LuMic className="text-xs" /> Voice
@@ -333,7 +373,7 @@ const MockInterviewSession = ({
                   type="button"
                   onClick={() => machine.switchInteractionMode("text")}
                   className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors ${
-                    !isVoiceMode ? "bg-black text-white" : "text-gray-600 hover:text-black"
+                    !isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#73716D] hover:text-[#1C1C1C]"
                   }`}
                 >
                   <LuKeyboard className="text-xs" /> Text Mode
@@ -342,16 +382,16 @@ const MockInterviewSession = ({
             )}
 
             {/* Progress */}
-            <div className="bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 min-w-[130px]">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-gray-600 mb-1">
+            <div className="bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-3.5 py-2 min-w-[130px] neu-inset">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#363636] mb-1">
                 <span>Progress</span>
                 <span>
                   {progressSummary.askedCount} / {progressSummary.max}
                 </span>
               </div>
-              <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[#D8D6D0] h-1.5 rounded-full overflow-hidden">
                 <div
-                  className="bg-black h-full transition-all duration-300"
+                  className="bg-[#1C1C1C] h-full transition-all duration-300"
                   style={{ width: `${progressSummary.percent}%` }}
                 />
               </div>
@@ -364,7 +404,7 @@ const MockInterviewSession = ({
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border font-mono text-sm font-bold ${
                   isLowTime
                     ? "bg-amber-50 border-amber-300 text-amber-800"
-                    : "bg-black text-white border-black"
+                    : "bg-[#111111] text-[#FDFCF9] border-[#111111]"
                 }`}
               >
                 <LuClock className="text-base" />
@@ -377,7 +417,7 @@ const MockInterviewSession = ({
                 type="button"
                 disabled={isBusy}
                 onClick={() => setShowEndConfirm(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3.5 py-2.5 rounded-xl cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3.5 py-2.5 rounded-xl cursor-pointer disabled:opacity-50"
               >
                 <LuSquare className="text-xs" /> End Interview
               </button>
@@ -404,14 +444,14 @@ const MockInterviewSession = ({
 
               {/* Voice Capture Bar (Shown in Voice Mode) */}
               {isVoiceMode && (
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3.5">
+                <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-5 neu-elevated space-y-3.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
                       {machine.stt.isListening ? (
                         <button
                           type="button"
                           onClick={machine.stopVoiceCapture}
-                          className="inline-flex items-center gap-2 bg-rose-600 text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-rose-700 cursor-pointer shadow-sm"
+                          className="inline-flex items-center gap-2 bg-rose-700 text-[#FDFCF9] text-xs font-bold px-5 py-2.5 rounded-full hover:bg-rose-800 cursor-pointer shadow-sm"
                         >
                           <LuMicOff className="text-sm" /> Stop Microphone
                         </button>
@@ -420,7 +460,7 @@ const MockInterviewSession = ({
                           type="button"
                           disabled={Boolean(micBlockedReason) || isBusy}
                           onClick={machine.startVoiceCapture}
-                          className="inline-flex items-center gap-2 bg-black text-white text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 disabled:opacity-45 cursor-pointer shadow-sm"
+                          className="inline-flex items-center gap-2 bg-[#111111] text-[#FDFCF9] text-xs font-bold px-5 py-2.5 rounded-full hover:bg-[#363636] disabled:opacity-45 cursor-pointer shadow-sm"
                         >
                           <LuMic className="text-sm" /> Start Answering by Voice
                         </button>
@@ -436,7 +476,7 @@ const MockInterviewSession = ({
                       <button
                         type="button"
                         onClick={() => machine.switchInteractionMode("text")}
-                        className="text-xs font-semibold text-black underline cursor-pointer self-start sm:self-auto"
+                        className="text-xs font-semibold text-[#1C1C1C] underline cursor-pointer self-start sm:self-auto"
                       >
                         Switch to Text Mode
                       </button>
@@ -444,24 +484,24 @@ const MockInterviewSession = ({
                   </div>
 
                   {micBlockedReason && (
-                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">
+                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">
                       {micBlockedReason}
                     </p>
                   )}
 
                   {/* Live Interim Transcript Preview (Never Auto-Submitted) */}
                   {machine.stt.isListening && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-xs">
-                      <span className="font-bold uppercase tracking-wider text-gray-500 block mb-1">
+                    <div className="bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-4 py-3 text-xs neu-inset">
+                      <span className="font-bold uppercase tracking-wider text-[#73716D] block mb-1">
                         Live Speech Preview (Confirm below before submitting)
                       </span>
-                      <p className="text-gray-700 italic min-h-[20px]">
+                      <p className="text-[#363636] italic min-h-[20px]">
                         {machine.stt.interimTranscript || "Listening for speech..."}
                       </p>
                     </div>
                   )}
 
-                  <p className="text-[11px] text-gray-400 leading-relaxed">
+                  <p className="text-[11px] text-[#73716D] leading-relaxed">
                     {machine.stt.privacyNotice}
                   </p>
                 </div>
@@ -470,18 +510,18 @@ const MockInterviewSession = ({
               {/* Editable Final Transcript / Text Answer Form */}
               <form
                 onSubmit={machine.submitCurrentAnswer}
-                className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4"
+                className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-6 neu-elevated space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="candidate-answer-input"
-                    className="text-xs font-bold uppercase tracking-wider text-gray-600"
+                    className="text-xs font-bold uppercase tracking-wider text-[#363636]"
                   >
                     {isVoiceMode
                       ? "Confirmed & Editable Answer Transcript"
                       : "Your Written Response"}
                   </label>
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-[#73716D]">
                     {machine.answerDraft.length} / 8000
                   </span>
                 </div>
@@ -498,7 +538,7 @@ const MockInterviewSession = ({
                       ? "Speak your answer above or type/edit your transcript directly before confirming submission..."
                       : "Write your clear, structured response here. Mention architecture choices, edge cases, trade-offs, or examples..."
                   }
-                  className="w-full p-4 text-sm text-gray-800 border border-gray-200 rounded-xl focus:outline-none focus:border-black resize-y disabled:bg-gray-50"
+                  className="w-full p-4 text-sm text-[#1C1C1C] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl neu-inset focus:outline-none focus:border-[#1C1C1C] resize-y disabled:opacity-60"
                 />
 
                 {machine.turnError && (
@@ -538,7 +578,7 @@ const MockInterviewSession = ({
                     type="button"
                     disabled={isBusy}
                     onClick={machine.skipCurrentQuestion}
-                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-4 py-2.5 rounded-full cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#363636] bg-[#EBEAE6] hover:bg-[#DFDDD7] border border-[#D8D6D0] px-4 py-2.5 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <LuSkipForward className="text-sm" /> Skip Question
                   </button>
@@ -546,7 +586,7 @@ const MockInterviewSession = ({
                   <button
                     type="submit"
                     disabled={isBusy || !machine.answerDraft.trim()}
-                    className="inline-flex items-center justify-center gap-2 bg-black text-white text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-gray-800 disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 bg-[#111111] text-[#FDFCF9] text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-[#363636] disabled:opacity-50 cursor-pointer transition-colors"
                   >
                     {isBusy ? <SpinnerLoader /> : <LuSend className="text-sm" />}
                     {isBusy
@@ -559,51 +599,63 @@ const MockInterviewSession = ({
               </form>
             </div>
 
-            {/* Right: Question History */}
+            {/* Right: Collapsible Question History */}
             <div className="lg:col-span-4">
-              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
-                  <h3 className="text-sm font-bold text-black flex items-center gap-1.5">
-                    <LuHistory className="text-base" /> Question History
-                  </h3>
-                  <span className="text-xs text-gray-400">{turns.length} completed</span>
-                </div>
+              <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-5 neu-elevated">
+                <button
+                  type="button"
+                  aria-expanded={showHistoryPanel}
+                  onClick={() => setShowHistoryPanel((v) => !v)}
+                  className="w-full flex items-center justify-between pb-3 border-b border-[#D8D6D0] cursor-pointer text-left"
+                >
+                  <span className="text-sm font-bold text-[#1C1C1C] flex items-center gap-1.5">
+                    <LuHistory className="text-base text-[#73716D]" aria-hidden="true" />
+                    <span>Question History ({turns.length})</span>
+                  </span>
+                  <span className="text-xs font-semibold text-[#1C1C1C] underline underline-offset-2">
+                    {showHistoryPanel ? "Hide" : "Show"}
+                  </span>
+                </button>
 
-                {turns.length === 0 ? (
-                  <p className="text-xs text-gray-400 py-6 text-center">
-                    Submitted and skipped questions will appear here (preserved on refresh).
-                  </p>
-                ) : (
-                  <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
-                    {turns.map((turn, idx) => (
-                      <div
-                        key={turn.questionId || idx}
-                        className="p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-black">
-                            Q{turn.index || idx + 1} · {turn.topic}
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                              turn.skipped
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                : "bg-white text-gray-700 border border-gray-200"
-                            }`}
+                {showHistoryPanel && (
+                  <div className="pt-3">
+                    {turns.length === 0 ? (
+                      <p className="text-xs text-[#73716D] py-6 text-center">
+                        Submitted and skipped questions appear here (preserved across refreshes).
+                      </p>
+                    ) : (
+                      <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1 custom-scrollbar">
+                        {turns.map((turn, idx) => (
+                          <div
+                            key={turn.questionId || idx}
+                            className="p-3 rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] text-xs space-y-1.5"
                           >
-                            {turn.skipped ? "Skipped" : "Submitted"}
-                          </span>
-                        </div>
-                        <p className="text-gray-700 font-medium leading-snug">
-                          {turn.questionText}
-                        </p>
-                        {!turn.skipped && turn.answerText && (
-                          <p className="text-gray-500 line-clamp-3 border-l-2 border-gray-300 pl-2">
-                            {turn.answerText}
-                          </p>
-                        )}
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-[#1C1C1C]">
+                                Q{turn.index || idx + 1} · {turn.topic}
+                              </span>
+                              <span
+                                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                                  turn.skipped
+                                    ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                    : "bg-[#FDFCF9] text-[#363636] border border-[#D8D6D0]"
+                                }`}
+                              >
+                                {turn.skipped ? "Skipped" : "Submitted"}
+                              </span>
+                            </div>
+                            <p className="text-[#1C1C1C] font-medium leading-snug">
+                              {turn.questionText}
+                            </p>
+                            {!turn.skipped && turn.answerText && (
+                              <p className="text-[#363636] line-clamp-3 border-l-2 border-[#C8BEB0] pl-2">
+                                {turn.answerText}
+                              </p>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
                 )}
               </div>
@@ -612,35 +664,78 @@ const MockInterviewSession = ({
         ) : (
           /* Completed / Expired / Ended Scorecard */
           <div className="space-y-6">
-            <div className="bg-black text-white rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="bg-[#1C1C1C] text-[#FDFCF9] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
-                  <LuAward /> Performance Evaluation Report
+                <div className="inline-flex items-center gap-2 bg-[#363636] text-[#FDFCF9] px-3 py-1 rounded-full text-xs font-semibold">
+                  <LuAward className="text-[#C8BEB0]" /> Performance Evaluation Report
                 </div>
-                <h2 className="text-2xl font-bold">
+                <h2 className="text-2xl font-bold font-editorial">
                   {interview.status === "expired"
                     ? "Time Expired — Final Summary"
                     : interview.status === "ended_early"
                     ? "Session Ended — Final Summary"
                     : "Interview Completed"}
                 </h2>
-                <p className="text-sm text-white/70 leading-relaxed">
+                <p className="text-sm text-[#C8BEB0] leading-relaxed">
                   {summary?.summary || "Evaluation completed."}
                 </p>
               </div>
 
-              <div className="bg-white/10 border border-white/15 rounded-2xl px-6 py-4 text-center shrink-0">
-                <p className="text-[11px] uppercase tracking-wider text-white/60 font-semibold">
+              <div className="bg-[#363636] border border-[#73716D]/40 rounded-2xl px-6 py-4 text-center shrink-0">
+                <p className="text-[11px] uppercase tracking-wider text-[#C8BEB0] font-semibold">
                   Overall Score
                 </p>
-                <p className="text-4xl font-bold mt-1">
+                <p className="text-4xl font-bold font-editorial mt-1">
                   {summary?.overallScore ?? 0}
-                  <span className="text-lg text-white/50">/100</span>
+                  <span className="text-lg text-[#C8BEB0]/70 font-sans">/100</span>
                 </p>
-                <p className="text-[11px] text-white/60 mt-1">
+                <p className="text-[11px] text-[#C8BEB0] mt-1">
                   {summary?.answeredCount ?? 0} answered · {summary?.skippedCount ?? 0} skipped
                 </p>
               </div>
+            </div>
+
+            {/* Phase 7 Detailed Assessment Report CTA */}
+            <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-5 neu-elevated flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <span className="w-10 h-10 rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] text-[#1C1C1C] flex items-center justify-center shrink-0">
+                  <LuFileText className="text-lg" />
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold text-[#1C1C1C]">
+                      Full Rubric Assessment Report &amp; Learning Plan
+                    </h3>
+                    {reportStatus?.status && (
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                          reportStatus.status === "completed"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : reportStatus.status === "failed"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-[#EBEAE6] text-[#363636] border border-[#D8D6D0]"
+                        }`}
+                      >
+                        {reportStatus.status === "completed"
+                          ? "Report Ready"
+                          : reportStatus.status === "failed"
+                          ? "Generation Failed"
+                          : `${reportStatus.status} · ${reportStatus.processingProgress ?? 0}%`}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#73716D] mt-0.5">
+                    Includes weighted criterion scoring, missing concepts, suggested improved answers, export, and print view.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate(`/interview-report/${interviewId}`)}
+                className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl bg-[#111111] text-[#FDFCF9] hover:bg-[#363636] transition cursor-pointer shrink-0"
+              >
+                <LuFileText /> Open Detailed Report
+              </button>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -649,14 +744,14 @@ const MockInterviewSession = ({
                 return (
                   <div
                     key={item.key}
-                    className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm"
+                    className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-4 neu-raised"
                   >
-                    <p className="text-[11px] font-semibold text-gray-500 min-h-[30px]">
+                    <p className="text-[11px] font-semibold text-[#73716D] min-h-[30px]">
                       {item.label}
                     </p>
-                    <p className="text-2xl font-bold text-black mt-1">{score}</p>
-                    <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden mt-2">
-                      <div className="bg-black h-full" style={{ width: `${score}%` }} />
+                    <p className="text-2xl font-bold font-editorial text-[#1C1C1C] mt-1">{score}</p>
+                    <div className="w-full bg-[#EBEAE6] h-1.5 rounded-full overflow-hidden mt-2">
+                      <div className="bg-[#1C1C1C] h-full" style={{ width: `${score}%` }} />
                     </div>
                   </div>
                 );
@@ -664,22 +759,22 @@ const MockInterviewSession = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                <h3 className="text-sm font-bold text-black mb-3 flex items-center gap-1.5">
-                  <LuCheck className="text-emerald-600" /> Key Strengths
+              <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-5 neu-elevated">
+                <h3 className="text-sm font-bold text-[#1C1C1C] mb-3 flex items-center gap-1.5">
+                  <LuCheck className="text-emerald-700" /> Key Strengths
                 </h3>
-                <ul className="list-disc pl-4 space-y-1.5 text-xs text-gray-700">
+                <ul className="list-disc pl-4 space-y-1.5 text-xs text-[#363636]">
                   {(summary?.strengths || []).map((s, idx) => (
                     <li key={idx}>{s}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                <h3 className="text-sm font-bold text-black mb-3 flex items-center gap-1.5">
-                  <LuCircleAlert className="text-amber-600" /> Concrete Improvements
+              <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-5 neu-elevated">
+                <h3 className="text-sm font-bold text-[#1C1C1C] mb-3 flex items-center gap-1.5">
+                  <LuCircleAlert className="text-[#363636]" /> Concrete Improvements
                 </h3>
-                <ul className="list-disc pl-4 space-y-1.5 text-xs text-gray-700">
+                <ul className="list-disc pl-4 space-y-1.5 text-xs text-[#363636]">
                   {(summary?.improvements || []).map((imp, idx) => (
                     <li key={idx}>{imp}</li>
                   ))}
@@ -687,53 +782,53 @@ const MockInterviewSession = ({
               </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-bold text-black">
+            <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-6 neu-elevated space-y-4">
+              <h3 className="text-base font-bold font-editorial text-[#1C1C1C]">
                 Turn-by-Turn Transcript &amp; Evidence-Based Feedback
               </h3>
               {turns.length === 0 ? (
-                <p className="text-xs text-gray-500">No turns were recorded.</p>
+                <p className="text-xs text-[#73716D]">No turns were recorded.</p>
               ) : (
                 <div className="space-y-4">
                   {turns.map((turn, idx) => (
                     <div
                       key={turn.questionId || idx}
-                      className="border border-gray-200 rounded-2xl p-4 bg-gray-50 space-y-3"
+                      className="border border-[#D8D6D0] rounded-2xl p-4 bg-[#F5F4F0] space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-black">
+                        <span className="text-xs font-bold text-[#1C1C1C]">
                           Question {turn.index || idx + 1} · {turn.topic}
                           {turn.isFollowUp ? " (Follow-Up)" : ""}
                         </span>
                         {turn.skipped ? (
-                          <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                          <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
                             Skipped
                           </span>
                         ) : (
-                          <span className="text-[11px] font-bold bg-black text-white px-2.5 py-0.5 rounded-full">
+                          <span className="text-[11px] font-bold bg-[#111111] text-[#FDFCF9] px-2.5 py-0.5 rounded-full">
                             Turn Score: {turn.evaluation?.overallTurnScore ?? 0}/100
                           </span>
                         )}
                       </div>
 
-                      <p className="text-sm font-semibold text-gray-900">{turn.questionText}</p>
+                      <p className="text-sm font-semibold text-[#1C1C1C]">{turn.questionText}</p>
 
                       {!turn.skipped && (
                         <>
-                          <div className="bg-white border border-gray-200 rounded-xl p-3 text-xs text-gray-700">
-                            <span className="font-bold text-black block mb-1">Your Answer:</span>
+                          <div className="bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl p-3 text-xs text-[#363636] neu-inset">
+                            <span className="font-bold text-[#1C1C1C] block mb-1">Your Answer:</span>
                             <p className="whitespace-pre-line">{turn.answerText}</p>
                           </div>
 
                           {turn.evaluation && (
-                            <div className="bg-white border border-gray-200 rounded-xl p-3 text-xs space-y-2">
-                              <p className="text-gray-700">
-                                <span className="font-bold text-black">Feedback: </span>
+                            <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-xl p-3 text-xs space-y-2">
+                              <p className="text-[#363636]">
+                                <span className="font-bold text-[#1C1C1C]">Feedback: </span>
                                 {turn.evaluation.evidenceBasedFeedback}
                               </p>
                               {turn.evaluation.gaps?.length > 0 && (
-                                <p className="text-gray-500">
-                                  <span className="font-semibold text-gray-800">Gaps noted: </span>
+                                <p className="text-[#73716D]">
+                                  <span className="font-semibold text-[#1C1C1C]">Gaps noted: </span>
                                   {turn.evaluation.gaps.join(" · ")}
                                 </p>
                               )}
@@ -750,37 +845,18 @@ const MockInterviewSession = ({
         )}
       </div>
 
-      {/* Confirm End Interview Modal */}
-      <Modal
+      <ConfirmDialog
         isOpen={showEndConfirm}
         onClose={() => setShowEndConfirm(false)}
+        onConfirm={async () => {
+          setShowEndConfirm(false);
+          await machine.endCurrentInterview();
+        }}
         title="End Mock Interview Early?"
-      >
-        <div className="w-[85vw] sm:w-[32vw] space-y-4 p-1">
-          <p className="text-xs text-gray-600 leading-relaxed">
-            Ending now will finalize the assessment cleanly and generate your evaluation scorecard from the answers submitted so far.
-          </p>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowEndConfirm(false)}
-              className="text-xs font-semibold px-4 py-2 rounded-full bg-gray-100 text-gray-700 cursor-pointer"
-            >
-              Continue Interview
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                setShowEndConfirm(false);
-                await machine.endCurrentInterview();
-              }}
-              className="text-xs font-semibold px-4 py-2 rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
-            >
-              Yes, End &amp; Score
-            </button>
-          </div>
-        </div>
-      </Modal>
+        message="Ending now will finalize the interview cleanly and queue your detailed weighted assessment report from the answers submitted so far."
+        confirmLabel="Yes, End & Score"
+        cancelLabel="Continue Interview"
+      />
     </DashboardLayout>
   );
 };

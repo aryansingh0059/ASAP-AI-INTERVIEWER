@@ -11,17 +11,17 @@ const AudioActivityMeter = ({ isListening = false, audioLevel = 0 }) => {
 
   return (
     <div
-      className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2"
+      className="flex items-center gap-3 bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-3 py-2 neu-inset"
       data-testid="audio-activity-meter"
       aria-label={isListening ? `Microphone active, audio level ${safeLevel}%` : "Microphone idle"}
     >
       <div className="flex items-center gap-1.5">
         <span
           className={`w-2.5 h-2.5 rounded-full ${
-            isListening ? "bg-rose-600 animate-pulse" : "bg-gray-300"
+            isListening ? "bg-rose-700 animate-pulse" : "bg-[#C8BEB0]"
           }`}
         />
-        <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#363636]">
           {isListening ? "Mic Active" : "Mic Off"}
         </span>
       </div>
@@ -35,7 +35,7 @@ const AudioActivityMeter = ({ isListening = false, audioLevel = 0 }) => {
             <span
               key={idx}
               className={`w-1 rounded-full transition-all duration-75 ${
-                isListening ? "bg-black" : "bg-gray-300"
+                isListening ? "bg-[#1C1C1C]" : "bg-[#C8BEB0]"
               }`}
               style={{ height: `${Math.min(100, heightPct)}%` }}
             />

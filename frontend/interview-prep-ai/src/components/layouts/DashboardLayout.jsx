@@ -1,16 +1,12 @@
-import React, { useContext } from 'react'
-import { UserContext } from '../../context/userContext'
-import Navbar from './Navbar'
+import React from "react";
+import AppShell from "../layout/AppShell";
 
-const DashboardLayout = ({children}) => {
-    const {user} = useContext(UserContext)
-    return (
-    <div>
-        <Navbar/>
+const DashboardLayout = ({ children, pageTitle = "", compact = false, backTo = "/dashboard" }) => {
+  return (
+    <AppShell pageTitle={pageTitle} compact={compact} backTo={backTo}>
+      {children}
+    </AppShell>
+  );
+};
 
-        {user && <div>{children}</div>}
-    </div>
-  )
-}
-
-export default DashboardLayout
+export default DashboardLayout;

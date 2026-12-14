@@ -394,6 +394,57 @@ const mockInterviewFinalSummaryOutputSchema = z.object({
   summary: z.string().trim().min(1),
 });
 
+// ── Phase 7: Assessment Engine & Structured Report Schemas ───────────────────
+
+const normalizePriority = (val) => {
+  const lower = String(val || "").trim().toLowerCase();
+  if (lower === "high" || lower === "medium" || lower === "low") return lower;
+  return "medium";
+};
+
+const strictScoreNumberSchema = z.coerce
+  .number()
+  .refine((n) => Number.isFinite(n), "Criterion score must be numeric")
+  .refine((n) => n >= 0 && n <= 100, "Criterion score must be between 0 and 100");
+
+const assessmentTurnAIOutputSchema = z.object({
+  questionId: z.string().trim().min(1, "questionId is required"),
+  criterionScores: z.record(z.string(), strictScoreNumberSchema),
+  insufficientEvidence: z.boolean().optional().default(false),
+  feedback: z.string().trim().min(1, "Feedback must be non-empty"),
+  strengths: z.array(z.string().trim().min(1)).optional().default([]),
+  missingConcepts: z.array(z.string().trim().min(1)).optional().default([]),
+  suggestedImprovedAnswer: z
+    .string()
+    .trim()
+    .min(1, "Suggested improved answer must be non-empty"),
+});
+
+const assessmentLearningRecSchema = z.object({
+  topic: z.string().trim().min(1),
+  reason: z.string().trim().optional().default(""),
+  priority: z
+    .string()
+    .optional()
+    .default("medium")
+    .transform(normalizePriority),
+  suggestedPractice: z.string().trim().optional().default(""),
+});
+
+const assessmentReportAIOutputSchema = z.object({
+  turnAssessments: z
+    .array(assessmentTurnAIOutputSchema)
+    .min(1, "At least one turn assessment is required"),
+  technicalStrengths: z.array(z.string().trim().min(1)).min(1),
+  areasForImprovement: z.array(z.string().trim().min(1)).min(1),
+  missingConcepts: z.array(z.string().trim().min(1)).optional().default([]),
+  learningRecommendations: z
+    .array(assessmentLearningRecSchema)
+    .optional()
+    .default([]),
+  executiveSummary: z.string().trim().min(1),
+});
+
 module.exports = {
   generateQuestionsInputSchema,
   generateExplanationInputSchema,
@@ -418,4 +469,7 @@ module.exports = {
   mockInterviewQuestionOutputSchema,
   mockInterviewTurnEvalOutputSchema,
   mockInterviewFinalSummaryOutputSchema,
+  assessmentTurnAIOutputSchema,
+  assessmentLearningRecSchema,
+  assessmentReportAIOutputSchema,
 };

@@ -9,11 +9,11 @@ const AIResponsePreview = ({content}) => {
     if(!content) return null
   return (
     <div className='max-w-4xl mx-auto'>
-        <div className='text-[14px] prose prose-slate dark:prose-invert max-w-none'>
+        <div className='text-[14px] prose prose-slate max-w-none'>
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                    code({ node, className, children, ...props}){
+                    code({ className, children, ...props}){
                         const match = /language-(\w+)/.exec(className || "");
                         const language = match ? match[1] : "";
                         const isInline = !className;
@@ -23,7 +23,7 @@ const AIResponsePreview = ({content}) => {
                                 language={language}
                             />
                         ) : (
-                            <code className='px-1 py-0.5 bg-gray-100 rounded text-sm' {...props}>
+                            <code className='px-1.5 py-0.5 bg-[#EBEAE6] border border-[#D8D6D0] rounded text-sm text-[#1C1C1C]' {...props}>
                                 {children}
                             </code>
                         );
@@ -47,7 +47,7 @@ const AIResponsePreview = ({content}) => {
                         return <li className='mb-1'>{children}</li>;
                     },
                     blockquote({children}){
-                        return <blockquote className='border-l-4 border-gray-200 pl-4 italic my-4'>{children}</blockquote>;
+                        return <blockquote className='border-l-4 border-[#C8BEB0] pl-4 italic text-[#363636] my-4'>{children}</blockquote>;
                     },
                     h1({children}){
                         return <h1 className='text-2xl font-bold mt-6 mb-4'>{children}</h1>;
@@ -62,34 +62,34 @@ const AIResponsePreview = ({content}) => {
                         return <h4 className='text-base font-bold mt-4 mb-2'>{children}</h4>;
                     },
                     a({children,href}){
-                        return <a href={href} className='text-blue-600 hover:underline'>{children}</a>;
+                        return <a href={href} className='text-[#1C1C1C] font-medium underline underline-offset-2 hover:text-[#363636]'>{children}</a>;
                     },
                     table({children}){
                         return (
                             <div className='overflow-x-auto my-4'>
-                                <table className='min-w-full divide-y divide-gray-300 border border-gray-200'>
+                                <table className='min-w-full divide-y divide-[#D8D6D0] border border-[#D8D6D0]'>
                                     {children}
                                 </table>
                             </div>
                         );
                     },
                     thead({children}){
-                        return <thead className='bg-gray-50'>{children}</thead>;
+                        return <thead className='bg-[#EBEAE6]'>{children}</thead>;
                     },
                     tbody({children}){
-                        return <tbody className='divide-y divide-gray-200'>{children}</tbody>;
+                        return <tbody className='divide-y divide-[#D8D6D0]'>{children}</tbody>;
                     },
                     tr({children}){
                         return <tr>{children}</tr>;
                     },
                     th({children}){
-                        return <th className='px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>{children}</th>;
+                        return <th className='px-3 py-2 text-left text-xs font-medium text-[#73716D] uppercase tracking-wider'>{children}</th>;
                     },
                     td({children}){
-                        return <td className='px-3 py-2 whitespace-nowrap text-sm'>{children}</td>;
+                        return <td className='px-3 py-2 whitespace-nowrap text-sm text-[#1C1C1C]'>{children}</td>;
                     },
                     hr(){
-                        return <hr className='my-6 border-gray-200'/>;
+                        return <hr className='my-6 border-[#D8D6D0]'/>;
                     },
                     img({src,alt}){
                         return <img src={src} alt={alt} className='my-4 max-w-full rounded'/>
@@ -112,26 +112,26 @@ function CodeBlock({code, language}){
         setTimeout(() => setCopied(false), 2000);
     };
 
-    return <div className='relative my-6 rounded-lg overflow-hidden bg-gray-50 border border-gray-200'>
-        <div className='flex items-center justify-between px-4 py-2 bg-gray-100 border-b border-gray-200'>
+    return <div className='relative my-6 rounded-xl overflow-hidden bg-[#F5F4F0] border border-[#D8D6D0]'>
+        <div className='flex items-center justify-between px-4 py-2 bg-[#EBEAE6] border-b border-[#D8D6D0]'>
             <div className='flex items-center space-x-2'>
-                <LuCode size={16} className='text-gray-500'/>
-                <span className='text-xs font-semibold text-gray-600 uppercase tracking-wide'>
+                <LuCode size={16} className='text-[#73716D]'/>
+                <span className='text-xs font-semibold text-[#363636] uppercase tracking-wide'>
                     {language || "Code"}
                 </span>
             </div>
             <button
                 onClick={copyCode}
-                className='text-gray-500 hover:text-gray-700 focus:outline-none relative group'
+                className='text-[#73716D] hover:text-[#1C1C1C] focus:outline-none relative group'
                 aria-label='Copy code'
             >
                 {copied ? (
-                    <LuCheck size={16} className='text-green-600'/>                    
+                    <LuCheck size={16} className='text-emerald-700'/>
                 ) : (
                     <LuCopy size={16} />
                 )}
                 {copied && (
-                    <span className='absolute -top-8 right-0 bg-black text-white text-xs rounded-md px-2 py-1 opacity-80 group-hover:opacity-100 transition'>
+                    <span className='absolute -top-8 right-0 bg-[#111111] text-[#FDFCF9] text-xs rounded-md px-2 py-1 opacity-90 group-hover:opacity-100 transition'>
                         Copied!
                     </span>
                 )}

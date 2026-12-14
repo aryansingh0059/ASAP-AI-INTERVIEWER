@@ -98,4 +98,60 @@ const getUserProfile = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser, getUserProfile};
+const isAllowedProfileImageUrl = (value) => {
+    if (value === null || value === "") return true;
+    if (typeof value !== "string") return false;
+    const trimmed = value.trim();
+    if (!trimmed) return true;
+    if (trimmed.length > 2048) return false;
+    return /^https?:\/\/.+/i.test(trimmed) || /^\/uploads\/.+/i.test(trimmed);
+};
+
+// @desc    Update authenticated user profile (name / profileImageUrl)
+// @route   PATCH /api/auth/profile
+// @access  Private (Requires JWT)
+const updateUserProfile = async (req, res) => {
+    try {
+        if (!req.user?._id) {
+            return res.status(401).json({ message: "Not authorized" });
+        }
+
+        const updates = {};
+
+        if (Object.prototype.hasOwnProperty.call(req.body || {}, "name")) {
+            const trimmedName = typeof req.body.name === "string" ? req.body.name.trim() : "";
+            if (!trimmedName || trimmedName.length > 100) {
+                return res.status(400).json({ message: "Name must be between 1 and 100 characters." });
+            }
+            updates.name = trimmedName;
+        }
+
+        if (Object.prototype.hasOwnProperty.call(req.body || {}, "profileImageUrl")) {
+            const rawUrl = req.body.profileImageUrl;
+            if (!isAllowedProfileImageUrl(rawUrl)) {
+                return res.status(400).json({ message: "Invalid profile image URL." });
+            }
+            updates.profileImageUrl = typeof rawUrl === "string" ? rawUrl.trim() : "";
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ message: "No valid profile fields provided." });
+        }
+
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user._id,
+            { $set: updates },
+            { new: true }
+        ).select("-password");
+
+        if (!updatedUser) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        res.json(updatedUser);
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { registerUser, loginUser, getUserProfile, updateUserProfile };

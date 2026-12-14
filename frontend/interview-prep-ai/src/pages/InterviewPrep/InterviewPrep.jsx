@@ -20,6 +20,9 @@ import QuestionCard from '../../components/Cards/QuestionCard';
 import AIResponsePreview from './components/AIResponsePreview';
 import Drawer from '../../components/Drawer';
 import SkeletonLoader from '../../components/Loader/SkeletonLoader';
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton';
+import ErrorState from '../../components/ui/ErrorState';
+import ContentContainer from '../../components/ui/ContentContainer';
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 60;
@@ -45,6 +48,8 @@ const InterviewPrep = () => {
   const [explanation, setExplanation] = useState(null);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [initialError, setInitialError] = useState("");
   const [isUpdateLoader, setIsUpdateLoader] = useState(false);
 
   // Mode 2 Resume Prep UI Controls
@@ -100,6 +105,7 @@ const InterviewPrep = () => {
 
   // Fetch session data by session id
   const fetchSessionDetailsById = async () => {
+    setInitialError("");
     try {
       const response = await axiosInstance.get(
         API_PATHS.SESSION.GET_ONE(sessionId)
@@ -123,7 +129,11 @@ const InterviewPrep = () => {
         }
       }
     } catch (error) {
-      console.error("Error:", error);
+      setInitialError(
+        error?.response?.data?.message || "Failed to load practice session."
+      );
+    } finally {
+      setIsInitialLoading(false);
     }
   };
 
@@ -155,30 +165,50 @@ const InterviewPrep = () => {
     }
   };
 
-  // Pin Question
+  // Pin Question (updates local state cleanly without refetching entire session)
   const toggleQuestionPinStatus = async (questionId) => {
     try {
       const response = await axiosInstance.post(
         API_PATHS.QUESTION.PIN(questionId)
       );
-      if(response.data && response.data.question){
-        fetchSessionDetailsById();
+      const updated = response.data?.question;
+      if (updated) {
+        setSessionData((prev) =>
+          prev
+            ? {
+                ...prev,
+                questions: (prev.questions || []).map((q) =>
+                  q._id === questionId ? { ...q, isPinned: updated.isPinned } : q
+                ),
+              }
+            : prev
+        );
       }
     } catch (error) {
-      console.error("Error:", error);
+      toast.error(error?.response?.data?.message || "Failed to update pin status");
     }
   };
 
-  // Save Personal Note
+  // Save Personal Note (updates local state cleanly without refetching entire session)
   const handleSaveQuestionNote = async (questionId, note) => {
     try {
       const response = await axiosInstance.post(
         API_PATHS.QUESTION.UPDATE_NOTE(questionId),
         { note }
       );
-      if (response.data?.question) {
+      const updated = response.data?.question;
+      if (updated) {
         toast.success("Note saved");
-        fetchSessionDetailsById();
+        setSessionData((prev) =>
+          prev
+            ? {
+                ...prev,
+                questions: (prev.questions || []).map((q) =>
+                  q._id === questionId ? { ...q, note: updated.note } : q
+                ),
+              }
+            : prev
+        );
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to save note");
@@ -320,8 +350,35 @@ const InterviewPrep = () => {
     });
   }, [sessionData?.questions, isResumeMode, categoryFilter, difficultyFilter, groundingFilter]);
 
+  if (isInitialLoading && !sessionData) {
+    return (
+      <DashboardLayout pageTitle="Practice Workspace">
+        <ContentContainer>
+          <LoadingSkeleton rows={4} variant="page" label="Loading practice session" />
+        </ContentContainer>
+      </DashboardLayout>
+    );
+  }
+
+  if (initialError && !sessionData) {
+    return (
+      <DashboardLayout pageTitle="Practice Workspace">
+        <ContentContainer narrow>
+          <ErrorState
+            title="Could not open practice session"
+            message={initialError}
+            onRetry={() => {
+              setIsInitialLoading(true);
+              fetchSessionDetailsById();
+            }}
+          />
+        </ContentContainer>
+      </DashboardLayout>
+    );
+  }
+
   return (
-    <DashboardLayout>
+    <DashboardLayout pageTitle={sessionData?.role || "Practice Workspace"}>
       <RoleInfoHeader
         role = {sessionData?.role || ""}
         topicsToFocus = {sessionData?.topicsToFocus || ""}
@@ -346,13 +403,13 @@ const InterviewPrep = () => {
               <button
                 type='button'
                 onClick={() => setShowAllAnswers((prev) => !prev)}
-                className='inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-gray-100 hover:bg-gray-200 border border-gray-200 px-3 py-1.5 rounded-full cursor-pointer'
+                className='inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1C1C] bg-[#EBEAE6] hover:bg-[#DFDDD7] border border-[#D8D6D0] px-3.5 py-1.5 rounded-full cursor-pointer transition-colors'
               >
                 {showAllAnswers ? <LuEyeOff className='text-xs' /> : <LuEye className='text-xs' />}
                 {showAllAnswers ? "Hide All Answers" : "Show All Answers"}
               </button>
             )}
-            <span className='text-xs text-gray-400 font-medium bg-gray-50 border border-gray-100 px-3 py-1 rounded-full'>
+            <span className='text-xs text-[#73716D] font-medium bg-[#EBEAE6] border border-[#D8D6D0] px-3 py-1 rounded-full'>
               {displayedQuestions.length}
               {isResumeMode && displayedQuestions.length !== (sessionData?.questions?.length || 0)
                 ? ` of ${sessionData?.questions?.length || 0}`
@@ -368,8 +425,8 @@ const InterviewPrep = () => {
             sessionData?.generationStatus === "processing" ||
             regenStatus?.generationStatus === "queued" ||
             regenStatus?.generationStatus === "processing") && (
-            <div className='mb-5 bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2'>
-              <div className='flex items-center justify-between text-xs font-semibold text-black'>
+            <div className='mb-5 bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-4 space-y-2 neu-elevated'>
+              <div className='flex items-center justify-between text-xs font-semibold text-[#1C1C1C]'>
                 <span className='inline-flex items-center gap-2'>
                   <LuLoaderCircle className='animate-spin' />
                   {GENERATION_STAGE_LABELS[
@@ -380,9 +437,9 @@ const InterviewPrep = () => {
                   {regenStatus?.generationProgress ?? sessionData?.generationProgress ?? 0}%
                 </span>
               </div>
-              <div className='w-full bg-gray-200 h-1.5 rounded-full overflow-hidden'>
+              <div className='w-full bg-[#EBEAE6] h-1.5 rounded-full overflow-hidden'>
                 <div
-                  className='bg-black h-full transition-all duration-300'
+                  className='bg-[#1C1C1C] h-full transition-all duration-300'
                   style={{
                     width: `${
                       regenStatus?.generationProgress ?? sessionData?.generationProgress ?? 0
@@ -415,7 +472,7 @@ const InterviewPrep = () => {
 
         {/* Mode 2 Category, Difficulty & Grounding Filter Bar */}
         {isResumeMode && (sessionData?.questions?.length || 0) > 0 && (
-          <div className='mb-6 bg-gray-50 border border-gray-100 rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3'>
+          <div className='mb-6 bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 neu-raised'>
             <div className='flex flex-wrap items-center gap-1.5'>
               {availableCategories.map((cat) => (
                 <button
@@ -424,8 +481,8 @@ const InterviewPrep = () => {
                   onClick={() => setCategoryFilter(cat)}
                   className={`text-xs font-semibold px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                     categoryFilter === cat
-                      ? 'bg-black text-white border-black'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                      ? 'bg-[#111111] text-[#FDFCF9] border-[#111111]'
+                      : 'bg-[#EBEAE6] text-[#363636] border-[#D8D6D0] hover:bg-[#DFDDD7]'
                   }`}
                 >
                   {cat}
@@ -438,7 +495,7 @@ const InterviewPrep = () => {
                 value={groundingFilter}
                 onChange={(e) => setGroundingFilter(e.target.value)}
                 aria-label='Filter by grounding'
-                className='text-xs font-medium bg-white border border-gray-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-black'
+                className='text-xs font-medium bg-[#EBEAE6] text-[#1C1C1C] border border-[#D8D6D0] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#1C1C1C]'
               >
                 <option value='All'>All Sources</option>
                 <option value='grounded'>Resume-Grounded</option>
@@ -450,7 +507,7 @@ const InterviewPrep = () => {
                   value={difficultyFilter}
                   onChange={(e) => setDifficultyFilter(e.target.value)}
                   aria-label='Filter by difficulty'
-                  className='text-xs font-medium bg-white border border-gray-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-black'
+                  className='text-xs font-medium bg-[#EBEAE6] text-[#1C1C1C] border border-[#D8D6D0] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#1C1C1C]'
                 >
                   {availableDifficulties.map((d) => (
                     <option key={d} value={d}>
@@ -464,7 +521,7 @@ const InterviewPrep = () => {
         )}
 
         <div className='grid grid-cols-12 gap-4 mb-10'>
-          <div className={`col-span-12 ${openLeanMoreDrawer ? "md:col-span-7" : "md:col-span-8"}`}>
+          <div className='col-span-12'>
             <AnimatePresence>
               {displayedQuestions.map((data, index) => {
                 return (
@@ -512,7 +569,7 @@ const InterviewPrep = () => {
                               <>
                                 <button
                                   type='button'
-                                  className='flex items-center gap-2 text-sm text-white font-semibold bg-black px-5 py-2.5 rounded-full hover:bg-gray-800 transition-all duration-200 cursor-pointer shadow-md disabled:opacity-50'
+                                  className='flex items-center gap-2 text-sm text-[#FDFCF9] font-semibold bg-[#111111] px-5 py-2.5 rounded-full hover:bg-[#2A2A2A] transition-all duration-200 cursor-pointer shadow-sm disabled:opacity-50'
                                   disabled={isLoading || isUpdateLoader}
                                   onClick={() => handleRegenerateResumeQuestions("append", 5)}
                                 >
@@ -521,7 +578,7 @@ const InterviewPrep = () => {
                                 </button>
                                 <button
                                   type='button'
-                                  className='flex items-center gap-2 text-sm text-black font-semibold bg-gray-100 border border-gray-200 px-5 py-2.5 rounded-full hover:bg-gray-200 transition-all duration-200 cursor-pointer disabled:opacity-50'
+                                  className='flex items-center gap-2 text-sm text-[#1C1C1C] font-semibold bg-[#EBEAE6] border border-[#D8D6D0] px-5 py-2.5 rounded-full hover:bg-[#DFDDD7] transition-all duration-200 cursor-pointer disabled:opacity-50'
                                   disabled={isLoading || isUpdateLoader}
                                   onClick={() => handleRegenerateResumeQuestions("replace", 5)}
                                 >
@@ -531,7 +588,7 @@ const InterviewPrep = () => {
                               </>
                             ) : (
                               <button
-                                className='flex items-center gap-2.5 text-sm text-white font-semibold bg-black px-6 py-2.5 rounded-full hover:bg-gray-800 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 cursor-pointer shadow-md'
+                                className='flex items-center gap-2.5 text-sm text-[#FDFCF9] font-semibold bg-[#111111] px-6 py-2.5 rounded-full hover:bg-[#2A2A2A] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer shadow-sm'
                                 disabled={isLoading || isUpdateLoader}
                                 onClick={uploadMoreQuestions}
                               >
@@ -559,7 +616,7 @@ const InterviewPrep = () => {
           <Drawer
             isOpen={openLeanMoreDrawer}
             onClose={() => setOpenLeanMoreDrawer(false)}
-            title={!isLoading && explanation?.title}
+            title={!isLoading && explanation?.title ? explanation.title : "Concept Explanation"}
           >
             {errorMsg && (
               <p className='flex gap-2 text-sm text-amber-600 font-medium'>

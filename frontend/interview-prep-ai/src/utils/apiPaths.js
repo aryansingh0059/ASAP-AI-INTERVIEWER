@@ -4,7 +4,8 @@ export const API_PATHS = {
     AUTH: {
         REGISTER: "/api/auth/register", // Signup
         LOGIN: "/api/auth/login", // Authenticate user & return JWT token
-        GET_PROFILE: "/api/auth/profile" // Get logged-in user details
+        GET_PROFILE: "/api/auth/profile", // Get logged-in user details
+        UPDATE_PROFILE: "/api/auth/profile", // Update logged-in user profile details/avatar
     },
 
     IMAGE: {
@@ -54,5 +55,12 @@ export const API_PATHS = {
         SUBMIT_ANSWER: (id) => `/api/interviews/${id}/answer`, // Submit answer to current question
         SKIP: (id) => `/api/interviews/${id}/skip`, // Skip current question
         END: (id) => `/api/interviews/${id}/end`, // End & finalize interview early
+    },
+
+    REPORT: {
+        ANALYTICS: "/api/reports/analytics", // Segmented dashboard analytics & rubric-grouped score trends
+        GET_BY_INTERVIEW: (interviewId) => `/api/reports/${interviewId}`, // Get or enqueue assessment report
+        GET_STATUS: (interviewId) => `/api/reports/${interviewId}/status`, // Lightweight report processing status poll
+        RETRY: (interviewId) => `/api/reports/${interviewId}/retry`, // Retry failed assessment report generation
     },
 };

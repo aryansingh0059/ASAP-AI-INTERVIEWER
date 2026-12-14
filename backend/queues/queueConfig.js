@@ -77,6 +77,35 @@ const getQuestionWorkerOptions = (env = process.env) => ({
   maxStalledCount: parsePositiveInt(env.QUEUE_RESUME_MAX_STALLED_COUNT, 2, 1),
 });
 
+const isReportQueueEnabled = (env = process.env) =>
+  String(env.QUEUE_REPORTS_ENABLED ?? "true").toLowerCase() !== "false";
+
+const getReportQueueName = (env = process.env) =>
+  (env.QUEUE_REPORTS_NAME || "interview-report").trim() || "interview-report";
+
+const getReportQueueJobOptions = (env = process.env) => ({
+  attempts: parsePositiveInt(env.QUEUE_REPORTS_ATTEMPTS, 3, 1),
+  backoff: {
+    type: "exponential",
+    delay: parsePositiveInt(env.QUEUE_REPORTS_BACKOFF_MS, 2000, 100),
+  },
+  removeOnComplete: {
+    age: parsePositiveInt(env.QUEUE_COMPLETED_RETENTION_SEC, 86400, 60),
+    count: parsePositiveInt(env.QUEUE_COMPLETED_MAX_COUNT, 200, 10),
+  },
+  removeOnFail: {
+    age: parsePositiveInt(env.QUEUE_FAILED_RETENTION_SEC, 604800, 60),
+    count: parsePositiveInt(env.QUEUE_FAILED_MAX_COUNT, 500, 10),
+  },
+});
+
+const getReportWorkerOptions = (env = process.env) => ({
+  concurrency: parsePositiveInt(env.QUEUE_REPORTS_CONCURRENCY, 2, 1),
+  lockDuration: parsePositiveInt(env.QUEUE_RESUME_LOCK_DURATION_MS, 60000, 10000),
+  stalledInterval: parsePositiveInt(env.QUEUE_RESUME_STALLED_INTERVAL_MS, 30000, 5000),
+  maxStalledCount: parsePositiveInt(env.QUEUE_RESUME_MAX_STALLED_COUNT, 2, 1),
+});
+
 module.exports = {
   parsePositiveInt,
   getResumeQueueName,
@@ -87,4 +116,8 @@ module.exports = {
   getQuestionQueueName,
   getQuestionQueueJobOptions,
   getQuestionWorkerOptions,
+  isReportQueueEnabled,
+  getReportQueueName,
+  getReportQueueJobOptions,
+  getReportWorkerOptions,
 };

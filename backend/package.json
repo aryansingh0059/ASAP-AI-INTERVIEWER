@@ -9,6 +9,8 @@
     "worker:resume:dev": "nodemon --ignore 'uploads/*' --ignore 'tests/*' workers/resumeWorker.js",
     "worker:questions": "node workers/questionGenerationWorker.js",
     "worker:questions:dev": "nodemon --ignore 'uploads/*' --ignore 'tests/*' workers/questionGenerationWorker.js",
+    "worker:reports": "node workers/reportWorker.js",
+    "worker:reports:dev": "nodemon --ignore 'uploads/*' --ignore 'tests/*' workers/reportWorker.js",
     "test": "node --test tests/*.test.js"
   },
   "keywords": [

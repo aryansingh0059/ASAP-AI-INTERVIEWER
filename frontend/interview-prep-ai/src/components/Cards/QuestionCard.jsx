@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import {
     LuChevronDown,
     LuEye,
@@ -36,6 +36,7 @@ const QuestionCard = ({
     const [isSavingNote, setIsSavingNote] = useState(false);
     const [height, setHeight] = useState(0);
     const contentRef = useRef(null);
+    const noteInputId = useId();
 
     useEffect(() => {
         setShowAnswer(defaultShowAnswer);
@@ -79,109 +80,123 @@ const QuestionCard = ({
     };
 
     return (
-        <div className={`bg-white rounded-2xl mb-3 overflow-hidden border transition-all duration-300 group ${
+        <div className={`neu-elevated rounded-2xl mb-3 overflow-hidden border transition-all duration-200 ${
             isExpanded
-                ? 'border-gray-200 shadow-lg shadow-gray-100/80'
-                : 'border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200'
-        } ${isPinned ? 'ring-1 ring-black/10' : ''}`}>
+                ? 'border-[#C8BEB0]'
+                : 'border-[#D8D6D0]'
+        } ${isPinned ? 'ring-1 ring-[#1C1C1C]/20' : ''}`}>
 
             {/* Question row */}
-            <div className='flex items-start justify-between gap-3 px-5 py-4 cursor-pointer' onClick={toggleExpand}>
-                <div className='flex items-start gap-3 flex-1 min-w-0'>
+            <div className='flex items-start justify-between gap-3 px-5 py-4'>
+                <button
+                    type='button'
+                    onClick={toggleExpand}
+                    aria-expanded={isExpanded}
+                    className='flex items-start gap-3 flex-1 min-w-0 text-left cursor-pointer rounded-lg'
+                >
                     {/* Q badge */}
-                    <span className={`flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold mt-0.5 transition-colors duration-200 ${
-                        isExpanded ? 'bg-black text-white' : 'bg-gray-100 text-gray-500'
+                    <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold mt-0.5 transition-colors duration-150 border ${
+                        isExpanded ? 'bg-[#111111] text-[#FDFCF9] border-[#111111]' : 'neu-inset text-[#363636] border-[#D8D6D0]'
                     }`}>
                         Q
                     </span>
                     <div className='flex-1 min-w-0'>
-                        <h3 className='text-[13px] md:text-[14px] font-medium text-gray-800 leading-relaxed'>
+                        <h3 className='text-sm font-semibold text-[#1C1C1C] leading-relaxed'>
                             {question}
                         </h3>
                         {isResumeMode && (
                             <div className='flex flex-wrap items-center gap-1.5 mt-2'>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                     isResumeGrounded
-                                        ? 'bg-black text-white'
-                                        : 'bg-gray-100 text-gray-600 border border-gray-200'
+                                        ? 'bg-[#1C1C1C] text-[#FDFCF9] border-[#1C1C1C]'
+                                        : 'bg-[#EBEAE6] text-[#363636] border-[#D8D6D0]'
                                 }`}>
                                     {isResumeGrounded
                                         ? `Resume-Grounded${resumeSection ? ` · ${resumeSection}` : ''}`
                                         : 'General Role / JD'}
                                 </span>
                                 {category && (
-                                    <span className='text-[10px] font-semibold bg-gray-50 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-full'>
+                                    <span className='text-[10px] font-semibold bg-[#F5F4F0] text-[#363636] border border-[#D8D6D0] px-2 py-0.5 rounded-full'>
                                         {category}
                                     </span>
                                 )}
                                 {difficulty && (
-                                    <span className='text-[10px] font-semibold bg-gray-50 text-gray-500 border border-gray-200 px-2 py-0.5 rounded-full'>
+                                    <span className='text-[10px] font-semibold bg-[#F5F4F0] text-[#73716D] border border-[#D8D6D0] px-2 py-0.5 rounded-full'>
                                         {difficulty}
                                     </span>
                                 )}
                                 {note && (
-                                    <span className='text-[10px] font-semibold bg-gray-100 text-black px-2 py-0.5 rounded-full'>
+                                    <span className='text-[10px] font-semibold bg-[#EBEAE6] text-[#1C1C1C] border border-[#C8BEB0] px-2 py-0.5 rounded-full'>
                                         Has Note
                                     </span>
                                 )}
                             </div>
                         )}
                     </div>
-                </div>
+                </button>
 
-                {/* Action buttons */}
-                <div className='flex items-center gap-1.5 flex-shrink-0' onClick={(e) => e.stopPropagation()}>
-                    <div className={`flex gap-1.5 ${isExpanded ? 'flex' : 'hidden group-hover:flex'} transition-all duration-200`}>
-                        {/* Pin button */}
+                {/* Always-visible accessible action buttons */}
+                <div className='flex items-center gap-1.5 shrink-0'>
+                    <button
+                        type='button'
+                        onClick={onTogglePin}
+                        aria-label={isPinned ? 'Unpin question' : 'Pin question'}
+                        aria-pressed={Boolean(isPinned)}
+                        title={isPinned ? 'Unpin' : 'Pin'}
+                        className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                            isPinned
+                                ? 'bg-[#111111] text-[#FDFCF9] border-[#111111]'
+                                : 'neu-raised text-[#363636] border-[#D8D6D0] hover:bg-[#EBEAE6]'
+                        }`}
+                    >
+                        {isPinned ? <LuPinOff className='text-xs' aria-hidden='true' /> : <LuPin className='text-xs' aria-hidden='true' />}
+                    </button>
+
+                    {typeof onSaveNote === "function" && (
                         <button
-                            className={`flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer transition-all duration-200 ${
-                                isPinned
-                                    ? 'bg-black text-white border-black'
-                                    : 'bg-gray-50 text-gray-500 border-gray-200 hover:border-gray-400 hover:bg-gray-100'
+                            type='button'
+                            aria-label='Toggle personal study note'
+                            aria-pressed={showNoteEditor}
+                            title='Personal Note'
+                            className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                                note || showNoteEditor
+                                    ? 'bg-[#111111] text-[#FDFCF9] border-[#111111]'
+                                    : 'neu-raised text-[#363636] border-[#D8D6D0] hover:bg-[#EBEAE6]'
                             }`}
-                            onClick={onTogglePin}
-                            title={isPinned ? 'Unpin' : 'Pin'}
-                        >
-                            {isPinned ? <LuPinOff className='text-xs' /> : <LuPin className='text-xs' />}
-                        </button>
-
-                        {/* Note toggle */}
-                        {typeof onSaveNote === "function" && (
-                            <button
-                                type='button'
-                                className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer transition-all duration-200 ${
-                                    note || showNoteEditor
-                                        ? 'bg-black text-white border-black'
-                                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:border-gray-400 hover:bg-gray-100'
-                                }`}
-                                onClick={() => {
-                                    setIsExpanded(true);
-                                    setShowNoteEditor((prev) => !prev);
-                                }}
-                                title='Personal Note'
-                            >
-                                <LuMessageSquarePlus className='text-xs' />
-                            </button>
-                        )}
-
-                        {/* Learn More button */}
-                        <button
-                            className='flex items-center gap-1.5 text-[11px] font-semibold bg-gray-50 text-gray-600 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:border-gray-400 hover:bg-gray-100 cursor-pointer transition-all duration-200'
                             onClick={() => {
                                 setIsExpanded(true);
-                                onLearnMore();
+                                setShowNoteEditor((prev) => !prev);
                             }}
                         >
-                            <LuSparkles className='text-xs' />
-                            <span className='hidden md:block'>Learn More</span>
+                            <LuMessageSquarePlus className='text-xs' aria-hidden='true' />
                         </button>
-                    </div>
+                    )}
 
-                    {/* Chevron */}
-                    <button className='text-gray-300 hover:text-gray-600 cursor-pointer p-0.5 transition-colors duration-200'>
+                    <button
+                        type='button'
+                        aria-label='Open AI concept explanation'
+                        title='Learn More'
+                        className='flex items-center gap-1.5 text-[11px] font-semibold neu-raised text-[#1C1C1C] px-2.5 py-1.5 rounded-lg border border-[#D8D6D0] hover:bg-[#EBEAE6] cursor-pointer transition-colors'
+                        onClick={() => {
+                            setIsExpanded(true);
+                            onLearnMore();
+                        }}
+                    >
+                        <LuSparkles className='text-xs text-[#363636]' aria-hidden='true' />
+                        <span className='hidden md:inline'>Explain</span>
+                    </button>
+
+                    <button
+                        type='button'
+                        onClick={toggleExpand}
+                        aria-label={isExpanded ? 'Collapse answer' : 'Expand answer'}
+                        aria-expanded={isExpanded}
+                        className='text-[#73716D] hover:text-[#1C1C1C] cursor-pointer p-1 rounded-lg hover:bg-[#EBEAE6] transition-colors'
+                    >
                         <LuChevronDown
                             size={18}
-                            className={`transform transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+                            aria-hidden='true'
+                            className={`transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                         />
                     </button>
                 </div>
@@ -261,18 +276,19 @@ const QuestionCard = ({
 
                     {/* Saved Note preview or Inline Note Editor */}
                     {(note || showNoteEditor) && typeof onSaveNote === "function" && (
-                        <div className='bg-white border border-gray-200 rounded-xl px-4 py-3'>
+                        <div className='bg-[#F5F4F0] border border-[#D8D6D0] rounded-xl px-4 py-3'>
                             {showNoteEditor ? (
                                 <form onSubmit={handleNoteSubmit} className='space-y-2'>
-                                    <label className='block text-[11px] font-bold uppercase tracking-wider text-gray-500'>
+                                    <label htmlFor={noteInputId} className='block text-[11px] font-bold uppercase tracking-wider text-[#363636]'>
                                         Personal Study Note
                                     </label>
                                     <textarea
+                                        id={noteInputId}
                                         rows={3}
                                         value={noteDraft}
                                         onChange={(e) => setNoteDraft(e.target.value)}
                                         placeholder='Add key takeaways, formulas, or STAR bullet points...'
-                                        className='w-full text-xs text-gray-800 border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:border-black'
+                                        className='w-full text-xs text-[#1C1C1C] neu-inset border border-[#D8D6D0] rounded-lg p-2.5 focus:border-[#1C1C1C]'
                                     />
                                     <div className='flex items-center justify-end gap-2'>
                                         <button
@@ -281,14 +297,14 @@ const QuestionCard = ({
                                                 setNoteDraft(note || "");
                                                 setShowNoteEditor(false);
                                             }}
-                                            className='text-xs font-medium text-gray-500 hover:text-black px-3 py-1.5 cursor-pointer'
+                                            className='text-xs font-medium text-[#73716D] hover:text-[#1C1C1C] px-3 py-1.5 cursor-pointer'
                                         >
                                             Cancel
                                         </button>
                                         <button
                                             type='submit'
                                             disabled={isSavingNote}
-                                            className='text-xs font-semibold bg-black text-white px-3.5 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50 cursor-pointer'
+                                            className='text-xs font-semibold bg-[#111111] text-[#FDFCF9] px-3.5 py-1.5 rounded-lg hover:bg-[#363636] disabled:opacity-50 cursor-pointer'
                                         >
                                             {isSavingNote ? 'Saving...' : 'Save Note'}
                                         </button>
@@ -296,14 +312,14 @@ const QuestionCard = ({
                                 </form>
                             ) : (
                                 <div className='flex items-start justify-between gap-3'>
-                                    <div className='text-xs text-gray-700'>
-                                        <span className='font-bold text-black'>Your Note: </span>
+                                    <div className='text-xs text-[#363636]'>
+                                        <span className='font-bold text-[#1C1C1C]'>Your Note: </span>
                                         <span className='whitespace-pre-line'>{note}</span>
                                     </div>
                                     <button
                                         type='button'
                                         onClick={() => setShowNoteEditor(true)}
-                                        className='text-[11px] font-semibold text-gray-500 hover:text-black shrink-0 cursor-pointer'
+                                        className='text-[11px] font-semibold text-[#73716D] hover:text-[#1C1C1C] shrink-0 cursor-pointer'
                                     >
                                         Edit
                                     </button>

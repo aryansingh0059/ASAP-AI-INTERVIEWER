@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
-  LuArrowLeft,
   LuCheck,
   LuCircleAlert,
   LuClock,
@@ -15,7 +14,9 @@ import {
   LuUpload,
 } from "react-icons/lu";
 
-import DashboardLayout from "../../components/layouts/DashboardLayout";
+import AppShell from "../../components/layout/AppShell";
+import ContentContainer from "../../components/ui/ContentContainer";
+import PageHeader from "../../components/ui/PageHeader";
 import SpinnerLoader from "../../components/Loader/SpinnerLoader";
 import { UserContext } from "../../context/userContext";
 import axiosInstance from "../../utils/axiosInstance";
@@ -38,7 +39,7 @@ const RESUME_STAGE_LABELS = {
   retrieving_resume: "Retrieving secure PDF resume...",
   extracting_text: "Extracting text from PDF...",
   sanitizing_content: "Redacting PII & guarding untrusted text...",
-  analyzing_profile: "Running LangChain resume profiling...",
+  analyzing_profile: "Extracting structured candidate profile...",
   saving_results: "Validating & saving analysis...",
   completed: "Resume ready for personalized prep!",
   failed: "Resume analysis failed",
@@ -461,81 +462,65 @@ const ResumeInterviewConfig = () => {
   }, [selectedResume]);
 
   return (
-    <DashboardLayout>
-      <div className="bg-black text-white">
-        <div className="w-9/10 container mx-auto px-4 py-8">
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white mb-4 transition-colors cursor-pointer"
-          >
-            <LuArrowLeft /> Back to Dashboard
-          </button>
-
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-3 py-1 mb-2.5">
-                <LuSparkles className="text-xs text-white/80" />
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
-                  Mode 2 · Personalized Interview Config
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-                Resume-Based Interview Preparation
-              </h1>
-              <p className="text-sm text-white/55 mt-1 max-w-2xl">
-                Ground every interview question in your actual projects, work history, skills, and target job description.
-              </p>
-            </div>
+    <AppShell pageTitle="Resume-Based Practice">
+      <ContentContainer>
+        <PageHeader
+          breadcrumbs={[
+            { label: "Overview", to: "/dashboard" },
+            { label: "Resume Practice" },
+          ]}
+          title="Resume-Based Practice Configuration"
+          description="Ground tailored Q&A questions directly in your uploaded resume, projects, skills, and an optional job description."
+          actions={
             <button
               type="button"
               onClick={() => navigate("/resumes")}
-              className="self-start md:self-auto inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#D8D6D0] neu-raised text-xs font-semibold text-[#1C1C1C] hover:bg-[#EBEAE6] cursor-pointer"
             >
-              <LuFileText className="text-sm" />
-              Manage Resumes
+              <LuFileText className="text-sm text-[#363636]" aria-hidden="true" />
+              <span>Manage Resumes</span>
             </button>
-          </div>
-        </div>
-      </div>
+          }
+        />
 
-      <div className="w-9/10 container mx-auto px-4 py-8 pb-20">
-        <form onSubmit={handleCreateSession} className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          {/* Left Column: Resume Selection & Inline Upload */}
+        <form onSubmit={handleCreateSession} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Step 1: Resume Selection & Inline Upload */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+            <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-6">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-black">1. Choose Analyzed Resume</h2>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Pick a completed resume or upload a new PDF.
+                  <h2 className="text-base font-bold text-[#1C1C1C]">Step 1: Choose Interview Context</h2>
+                  <p className="text-xs text-[#73716D] mt-0.5">
+                    Select an analyzed resume or upload a new PDF.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowInlineUpload((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-full border border-gray-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1C1C] neu-raised hover:bg-[#EBEAE6] px-3 py-1.5 rounded-xl border border-[#D8D6D0] cursor-pointer"
                 >
-                  <LuUpload className="text-xs" />
-                  {showInlineUpload ? "Cancel Upload" : "Upload New"}
+                  <LuUpload className="text-xs" aria-hidden="true" />
+                  {showInlineUpload ? "Cancel" : "Upload New"}
                 </button>
               </div>
 
               {showInlineUpload && (
-                <div className="mb-5 p-4 rounded-xl bg-gray-50 border border-dashed border-gray-300 space-y-3">
+                <div className="mb-5 p-4 rounded-xl neu-inset border border-dashed border-[#D8D6D0] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-gray-800">
-                      Inline PDF Resume Upload (max 5 MB)
+                    <span className="text-xs font-semibold text-[#1C1C1C]">
+                      Upload PDF Resume (max 5 MB)
                     </span>
-                    <span className="text-[11px] text-gray-400 inline-flex items-center gap-1">
-                      <LuShieldCheck /> PII Guarded
+                    <span className="text-[11px] text-[#73716D] inline-flex items-center gap-1">
+                      <LuShieldCheck aria-hidden="true" /> Private
                     </span>
                   </div>
                   <input
                     ref={fileInputRef}
                     type="file"
+                    aria-label="Upload PDF resume file"
                     accept="application/pdf,.pdf"
                     onChange={handleInlineFileChange}
-                    className="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800 cursor-pointer"
+                    className="block w-full text-xs text-[#73716D] file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#111111] file:text-[#FDFCF9] hover:file:bg-[#363636] cursor-pointer"
                   />
                   {uploadFile && (
                     <p className="text-xs text-gray-700">
@@ -603,25 +588,26 @@ const ResumeInterviewConfig = () => {
                       <button
                         type="button"
                         key={resume._id}
+                        aria-pressed={isSelected}
                         onClick={() => handleSelectResume(resume._id)}
                         className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                           isSelected
-                            ? "border-black bg-gray-50 ring-1 ring-black/10"
-                            : "border-gray-200 bg-white hover:border-gray-300"
+                            ? "neu-inset border-[#1C1C1C]"
+                            : "neu-raised border-[#D8D6D0] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-black truncate">
+                            <p className="text-sm font-semibold text-[#1C1C1C] truncate">
                               {resume.fileMetadata?.originalName || "Resume.pdf"}
                             </p>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
+                            <p className="text-[11px] text-[#73716D] mt-0.5">
                               {resume.structuredAnalysis?.experienceLevel || "Experience Not Specified"} ·{" "}
                               {projectCount} project{projectCount === 1 ? "" : "s"}
                             </p>
                           </div>
                           {isSelected && (
-                            <span className="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center shrink-0">
+                            <span className="w-5 h-5 rounded-full bg-[#111111] text-[#FDFCF9] flex items-center justify-center shrink-0">
                               <LuCheck className="text-xs" />
                             </span>
                           )}
@@ -659,19 +645,19 @@ const ResumeInterviewConfig = () => {
 
           {/* Right Column: Interview Configuration */}
           <div className="lg:col-span-7">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-5">
+            <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-6 space-y-5">
               <div>
-                <h2 className="text-base font-bold text-black">
+                <h2 className="text-base font-bold text-[#1C1C1C]">
                   2. Configure Interview Session
                 </h2>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-[#73716D] mt-0.5">
                   Customize depth, focus areas, language, and optional job description matching.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Target Job Role *
                   </label>
                   <input
@@ -682,12 +668,12 @@ const ResumeInterviewConfig = () => {
                       idempotencyKeyRef.current = createIdempotencyKey();
                     }}
                     placeholder="e.g., Full Stack Engineer, Backend Developer"
-                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-black"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] neu-inset border border-[#D8D6D0] rounded-xl focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Experience Level *
                   </label>
                   <input
@@ -698,7 +684,7 @@ const ResumeInterviewConfig = () => {
                       idempotencyKeyRef.current = createIdempotencyKey();
                     }}
                     placeholder="e.g., 2, Mid-Level, Fresher"
-                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-black"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] neu-inset border border-[#D8D6D0] rounded-xl focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
                 </div>
               </div>
@@ -706,7 +692,7 @@ const ResumeInterviewConfig = () => {
               {/* Difficulty & Question Count */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Difficulty *
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -714,11 +700,12 @@ const ResumeInterviewConfig = () => {
                       <button
                         type="button"
                         key={level}
+                        aria-pressed={difficulty === level}
                         onClick={() => setDifficulty(level)}
-                        className={`py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           difficulty === level
-                            ? "bg-black text-white border-black"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                            ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
+                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {level}
@@ -728,7 +715,7 @@ const ResumeInterviewConfig = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Question Count *
                   </label>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -736,11 +723,12 @@ const ResumeInterviewConfig = () => {
                       <button
                         type="button"
                         key={cnt}
+                        aria-pressed={Number(questionCount) === cnt}
                         onClick={() => setQuestionCount(cnt)}
-                        className={`py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           Number(questionCount) === cnt
-                            ? "bg-black text-white border-black"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                            ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
+                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {cnt}
@@ -752,7 +740,7 @@ const ResumeInterviewConfig = () => {
 
               {/* Interview Type */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                   Interview Type *
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -760,11 +748,12 @@ const ResumeInterviewConfig = () => {
                     <button
                       type="button"
                       key={type}
+                      aria-pressed={interviewType === type}
                       onClick={() => setInterviewType(type)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                         interviewType === type
-                          ? "bg-black text-white border-black"
-                          : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                          ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
+                          : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
                       }`}
                     >
                       {type}
@@ -776,10 +765,10 @@ const ResumeInterviewConfig = () => {
               {/* Preferred Duration & Language */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1">
                     Preferred Duration (Study Preference)
                   </label>
-                  <p className="text-[11px] text-gray-400 mb-1.5 flex items-center gap-1">
+                  <p className="text-[11px] text-[#73716D] mb-1.5 flex items-center gap-1">
                     <LuClock className="text-[11px]" /> Saved as self-paced target (no live countdown)
                   </p>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -787,11 +776,12 @@ const ResumeInterviewConfig = () => {
                       <button
                         type="button"
                         key={mins}
+                        aria-pressed={Number(preferredDurationMinutes) === mins}
                         onClick={() => setPreferredDurationMinutes(mins)}
-                        className={`py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           Number(preferredDurationMinutes) === mins
-                            ? "bg-black text-white border-black"
-                            : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                            ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
+                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {mins}m
@@ -801,13 +791,13 @@ const ResumeInterviewConfig = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Interview Language
                   </label>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:border-black"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] border border-[#D8D6D0] rounded-xl neu-raised focus:border-[#1C1C1C]"
                   >
                     {LANGUAGES.map((lang) => (
                       <option key={lang} value={lang}>
@@ -822,7 +812,7 @@ const ResumeInterviewConfig = () => {
                       value={customLanguage}
                       onChange={(e) => setCustomLanguage(e.target.value)}
                       placeholder="Specify language"
-                      className="mt-2 w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-black"
+                      className="mt-2 w-full px-3.5 py-2 text-sm text-[#1C1C1C] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl neu-inset focus:outline-none focus:border-[#1C1C1C]"
                     />
                   )}
                 </div>
@@ -830,7 +820,7 @@ const ResumeInterviewConfig = () => {
 
               {/* Focus Areas */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#363636] mb-1.5">
                   Focus Areas
                 </label>
                 <input
@@ -838,11 +828,11 @@ const ResumeInterviewConfig = () => {
                   value={focusAreas}
                   onChange={(e) => setFocusAreas(e.target.value)}
                   placeholder="e.g., System Design, React Performance, Redis Caching"
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-black"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl neu-inset focus:outline-none focus:border-[#1C1C1C]"
                 />
                 {selectedResume?.structuredAnalysis?.suggestedFocusTopics?.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    <span className="text-[11px] text-gray-400">Suggestions:</span>
+                    <span className="text-[11px] text-[#73716D]">Suggestions:</span>
                     {selectedResume.structuredAnalysis.suggestedFocusTopics
                       .slice(0, 6)
                       .map((topic, idx) => (
@@ -850,7 +840,7 @@ const ResumeInterviewConfig = () => {
                           type="button"
                           key={idx}
                           onClick={() => addFocusSuggestion(topic)}
-                          className="text-[11px] text-gray-700 bg-gray-100 hover:bg-gray-200 px-2.5 py-0.5 rounded-full cursor-pointer"
+                          className="text-[11px] text-[#363636] bg-[#EBEAE6] hover:bg-[#DFDDD7] border border-[#D8D6D0] px-2.5 py-0.5 rounded-full cursor-pointer transition-colors"
                         >
                           + {topic}
                         </button>
@@ -862,10 +852,10 @@ const ResumeInterviewConfig = () => {
               {/* Optional Job Description */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-gray-700">
+                  <label className="text-xs font-semibold text-[#363636]">
                     Optional Job Description (JD Matching)
                   </label>
-                  <span className="text-[11px] text-gray-400">
+                  <span className="text-[11px] text-[#73716D]">
                     {jobDescription.length} / 6000
                   </span>
                 </div>
@@ -875,15 +865,15 @@ const ResumeInterviewConfig = () => {
                   onChange={(e) => setJobDescription(e.target.value)}
                   maxLength={6000}
                   placeholder="Paste target job requirements here to include role/JD-gap questions clearly distinguished from resume-grounded questions..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-black resize-y"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl neu-inset focus:outline-none focus:border-[#1C1C1C] resize-y"
                 />
               </div>
 
               {activeSessionJob &&
                 (activeSessionJob.generationStatus === "queued" ||
                   activeSessionJob.generationStatus === "processing") && (
-                  <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-semibold text-black">
+                  <div className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-xl p-4 space-y-2 neu-raised">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#1C1C1C]">
                       <span className="inline-flex items-center gap-2">
                         <LuLoaderCircle className="animate-spin" />
                         {SESSION_STAGE_LABELS[activeSessionJob.generationStage] ||
@@ -891,9 +881,9 @@ const ResumeInterviewConfig = () => {
                       </span>
                       <span>{activeSessionJob.generationProgress ?? 0}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-[#EBEAE6] h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-black h-full transition-all duration-300"
+                        className="bg-[#1C1C1C] h-full transition-all duration-300"
                         style={{ width: `${activeSessionJob.generationProgress ?? 0}%` }}
                       />
                     </div>
@@ -918,25 +908,36 @@ const ResumeInterviewConfig = () => {
                 </div>
               )}
 
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-gray-100">
-                <p className="text-[11px] text-gray-500 flex items-center gap-1.5">
-                  <LuLayers className="text-xs" />
-                  Resume Q&amp;A is private and never shared via public caches.
+              {/* Step 3: Configuration Summary & Launch */}
+              <div className="rounded-xl neu-inset border border-[#D8D6D0] p-4 space-y-2 text-xs">
+                <p className="font-bold text-[#1C1C1C]">Step 3: Review &amp; Start Summary</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[#73716D]">
+                  <span>Role: <strong className="text-[#1C1C1C]">{targetRole || "Not set"}</strong></span>
+                  <span>Difficulty: <strong className="text-[#1C1C1C]">{difficulty}</strong></span>
+                  <span>Type: <strong className="text-[#1C1C1C]">{interviewType}</strong></span>
+                  <span>Questions: <strong className="text-[#1C1C1C]">{questionCount} · {preferredDurationMinutes}m ({language})</strong></span>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#D8D6D0]">
+                <p className="text-xs text-[#73716D] flex items-center gap-1.5">
+                  <LuLayers className="text-xs text-[#73716D]" aria-hidden="true" />
+                  Resume questions remain strictly private to your account.
                 </p>
                 <button
                   type="submit"
                   disabled={isSubmitting || completedResumes.length === 0}
-                  className="inline-flex items-center justify-center gap-2 bg-black text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-gray-800 disabled:opacity-50 transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#111111] text-[#FDFCF9] text-xs font-semibold h-11 px-6 rounded-xl hover:bg-[#363636] disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  {isSubmitting ? <SpinnerLoader /> : <LuSparkles />}
-                  {isSubmitting ? "Generating Personalized Prep..." : "Generate Personalized Prep"}
+                  {isSubmitting ? <SpinnerLoader /> : <LuSparkles className="text-[#C8BEB0]" aria-hidden="true" />}
+                  {isSubmitting ? "Generating Practice Session..." : "Start Resume Practice"}
                 </button>
               </div>
             </div>
           </div>
         </form>
-      </div>
-    </DashboardLayout>
+      </ContentContainer>
+    </AppShell>
   );
 };
 

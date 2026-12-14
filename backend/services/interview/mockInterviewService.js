@@ -11,6 +11,7 @@
  */
 
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const { Command } = require("@langchain/langgraph");
 const MockInterview = require("../../models/MockInterview");
 const Resume = require("../../models/Resume");
@@ -22,6 +23,7 @@ const {
   buildDeterministicOverallScore,
 } = require("./interviewGraph");
 const { ResumeProcessingError } = require("../resume/resumeErrors");
+const { getReportProcessingService } = require("../assessment/reportProcessingService");
 
 const DEFAULT_LOCK_TTL_MS = 35000;
 const STALE_IN_FLIGHT_MS = 60000;
@@ -114,9 +116,44 @@ const createMockInterviewService = ({
   getCheckpointerFn = () => getMongoCheckpointer(),
   aiService = null,
   graphFactory = null,
+  reportService = null,
   nowFn = Date.now,
   env = process.env,
 } = {}) => {
+  const triggerAssessmentReportNonFatal = async (doc) => {
+    if (!doc || doc.status === "in_progress") return null;
+
+    const activeReportService =
+      reportService ||
+      (mongoose.connection?.readyState === 1 ? getReportProcessingService() : null);
+
+    if (!activeReportService) return null;
+
+    try {
+      const result = await activeReportService.createAndEnqueueReport({
+        interviewId: doc._id,
+        userId: doc.user,
+      });
+      return {
+        reportId: result.reportId,
+        status: result.status,
+        processingStage: result.processingStage,
+        processingProgress: result.processingProgress,
+      };
+    } catch (err) {
+      console.warn(
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          level: "warn",
+          component: "mock-interview-service",
+          event: "report_enqueue_failed",
+          interviewId: String(doc._id),
+          message: err?.message || "Failed to trigger post-interview assessment report.",
+        })
+      );
+      return null;
+    }
+  };
   const getGraph = async () => {
     const checkpointer = await getCheckpointerFn();
     if (typeof graphFactory === "function") {
@@ -513,6 +550,7 @@ const createMockInterviewService = ({
         const expiredDoc = await finalizeIdempotentlyInsideLock(lockedDoc, {
           targetStatus: "expired",
         });
+        await triggerAssessmentReportNonFatal(expiredDoc);
         const err = new ResumeProcessingError({
           message: "Interview time has expired. Final summary has been generated.",
           code: "INTERVIEW_EXPIRED",
@@ -539,9 +577,15 @@ const createMockInterviewService = ({
       await lockedDoc.save();
       await writeActiveCache(userId, lockedDoc);
 
+      const reportStatus =
+        lockedDoc.status !== "in_progress"
+          ? await triggerAssessmentReportNonFatal(lockedDoc)
+          : null;
+
       return {
         deduplicated: false,
         interview: toSafeInterviewDTO(lockedDoc, { nowFn }),
+        ...(reportStatus ? { reportStatus } : {}),
       };
     });
   };
@@ -571,9 +615,12 @@ const createMockInterviewService = ({
       });
     });
 
+    const reportStatus = await triggerAssessmentReportNonFatal(endedDoc);
+
     return {
       alreadyEnded: false,
       interview: toSafeInterviewDTO(endedDoc, { nowFn }),
+      ...(reportStatus ? { reportStatus } : {}),
     };
   };
 

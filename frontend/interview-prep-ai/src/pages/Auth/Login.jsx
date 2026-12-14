@@ -57,9 +57,9 @@ const Login = ({setCurrentPage}) => {
   };
 
   return (
-    <div className='w-[90vw] md:w-[33vw] p-7 flex flex-col justify-center'>
-      <h3 className='text-lg font-semibold text-black'>Welcome Back</h3>
-      <p className='text-xs text-slate-700 mt-[5px] mb-6'>
+    <div className='w-full p-6 sm:p-8 flex flex-col justify-center bg-[#FDFCF9]'>
+      <h3 className='text-lg font-bold text-[#1C1C1C] font-editorial'>Welcome Back</h3>
+      <p className='text-xs text-[#73716D] mt-1 mb-6'>
         Please enter your details to log in
       </p>
 
@@ -69,7 +69,7 @@ const Login = ({setCurrentPage}) => {
           onChange = {({target}) => setEmail(target.value)}
           label = "Email Address"
           placeholder = "john@example.com"
-          type = "text"
+          type = "email"
         />
 
         <Input
@@ -80,13 +80,17 @@ const Login = ({setCurrentPage}) => {
           type = "password"
         />
 
-        {error && <p className='text-red-500 text-xs pb-2.5'>{error}</p>}
+        {error && (
+          <p role='alert' className='text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs font-medium mb-3'>
+            {error}
+          </p>
+        )}
 
         <button type='submit' className='btn-primary'>LOGIN</button>
-        <p className='text-[13px] text-slate-800 mt-3'>Don't have an account?{" "}
+        <p className='text-[13px] text-[#363636] mt-3'>Don&apos;t have an account?{" "}
           <button
             type="button"
-            className='font-medium text-black underline cursor-pointer'
+            className='font-semibold text-[#1C1C1C] underline cursor-pointer'
             onClick={() => {
               setCurrentPage("signup");
             }}
@@ -94,8 +98,6 @@ const Login = ({setCurrentPage}) => {
             SignUp
           </button>
         </p>
-
-
       </form>
     </div>
   )

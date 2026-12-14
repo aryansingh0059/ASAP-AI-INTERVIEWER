@@ -1,113 +1,194 @@
-import React from 'react'
-import { LuTrash2, LuCalendar, LuBookOpen, LuBrainCircuit, LuFileText } from 'react-icons/lu';
-import { getInitials } from '../../utils/helper';
+import React from "react";
+import {
+  LuArrowRight,
+  LuBookOpen,
+  LuBrainCircuit,
+  LuCalendar,
+  LuClock,
+  LuEye,
+  LuFileText,
+  LuRefreshCw,
+  LuTrash2,
+} from "react-icons/lu";
+import { getInitials } from "../../utils/helper";
+import StatusBadge from "../ui/StatusBadge";
+import DropdownMenu from "../ui/DropdownMenu";
 
 const SummaryCard = ({
-    colors,
-    mode = "domain",
-    interviewConfig = null,
-    generationStatus = "completed",
-    role,
-    topicsToFocus,
-    experience,
-    questions,
-    description,
-    lastUpdated,
-    onSelect,
-    onDelete,
+  colors = { bgcolor: "#EBEAE6" },
+  mode = "domain",
+  interviewConfig = null,
+  generationStatus = "completed",
+  generationError = null,
+  role,
+  topicsToFocus,
+  experience,
+  questions,
+  description,
+  lastUpdated,
+  onSelect,
+  onDelete,
+  onRetry = null,
 }) => {
-    return (
-        <div
-            className='bg-white border border-gray-100 rounded-2xl overflow-hidden cursor-pointer hover:shadow-xl hover:shadow-gray-100/80 relative group card-hover transition-all duration-300'
-            onClick={onSelect}
-        >
-            {/* Colored top section */}
-            <div
-                className='rounded-t-2xl p-5 relative overflow-hidden'
-                style={{ background: colors.bgcolor }}
-            >
-                {/* Subtle noise texture */}
-                <div className="absolute inset-0 opacity-30 pointer-events-none"
-                    style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'3\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\' opacity=\'0.05\'/%3E%3C/svg%3E")' }}
-                />
+  const isFailed = generationStatus === "failed";
+  const isPending = generationStatus === "queued" || generationStatus === "processing";
+  const questionCount = Number(questions) || 0;
+  const durationLabel = interviewConfig?.preferredDurationMinutes
+    ? `${interviewConfig.preferredDurationMinutes} min pref`
+    : null;
 
-                <div className='flex items-start gap-3 relative z-10'>
-                    {/* Avatar */}
-                    <div className='flex-shrink-0 w-12 h-12 bg-white/90 rounded-xl flex items-center justify-center shadow-sm border border-white/60'>
-                        <span className='text-sm font-bold text-black'>
-                            {getInitials(role)}
-                        </span>
-                    </div>
+  const menuItems = [
+    {
+      label: isFailed ? "View Details" : "View Session",
+      icon: <LuEye className="text-sm" />,
+      onClick: onSelect,
+    },
+    ...(isFailed && onRetry
+      ? [
+          {
+            label: "Retry Generation",
+            icon: <LuRefreshCw className="text-sm" />,
+            onClick: onRetry,
+          },
+        ]
+      : []),
+    {
+      label: "Delete Session",
+      icon: <LuTrash2 className="text-sm" />,
+      danger: true,
+      onClick: onDelete,
+    },
+  ];
 
-                    {/* Role & Topics */}
-                    <div className='flex-grow min-w-0'>
-                        <h2 className='text-[16px] font-bold text-gray-900 leading-tight truncate'>
-                            {role}
-                        </h2>
-                        <p className='text-[12px] text-gray-600 mt-0.5 line-clamp-1'>
-                            {topicsToFocus}
-                        </p>
-                    </div>
-                </div>
+  return (
+    <article
+      className={`neu-elevated border rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-150 ${
+        isFailed
+          ? "border-rose-300"
+          : "border-[#D8D6D0] hover:border-[#C8BEB0]"
+      }`}
+    >
+      {/* Top header */}
+      <div
+        className="px-5 py-4 border-b border-[#D8D6D0] flex items-start justify-between gap-3"
+        style={{ background: colors?.bgcolor || "#EBEAE6" }}
+      >
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center neu-raised border border-[#D8D6D0]">
+            <span className="text-xs font-bold text-[#1C1C1C]">
+              {getInitials(role)}
+            </span>
+          </div>
 
-                {/* Delete button */}
-                <button
-                    className='absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 flex items-center gap-1.5 text-xs text-rose-500 font-medium bg-white/90 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-rose-100 hover:border-rose-200 hover:bg-rose-50 cursor-pointer transition-all duration-200 shadow-sm'
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                    }}
-                >
-                    <LuTrash2 className="text-sm" />
-                </button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 mb-1">
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  mode === "resume"
+                    ? "bg-[#1C1C1C] text-[#FDFCF9] border-[#1C1C1C]"
+                    : "bg-[#F5F4F0] text-[#1C1C1C] border-[#D8D6D0]"
+                }`}
+              >
+                {mode === "resume" ? (
+                  <>
+                    <LuFileText className="text-[10px]" aria-hidden="true" />
+                    Resume Practice
+                  </>
+                ) : (
+                  <>
+                    <LuBrainCircuit className="text-[10px]" aria-hidden="true" />
+                    Domain Practice
+                  </>
+                )}
+              </span>
+
+              <StatusBadge status={generationStatus || "completed"} />
             </div>
 
-            {/* Card body */}
-            <div className='px-4 py-4'>
-                {/* Tags row */}
-                <div className='flex flex-wrap items-center gap-2 mb-3'>
-                    {mode === "resume" && (
-                        <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white bg-black px-2.5 py-1 rounded-full'>
-                            <LuFileText className="text-[10px]" />
-                            Resume Prep
-                        </span>
-                    )}
-                    {mode === "resume" && interviewConfig?.difficulty && (
-                        <span className='inline-flex items-center text-[10px] font-semibold text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-200'>
-                            {interviewConfig.difficulty}
-                        </span>
-                    )}
-                    {mode === "resume" && generationStatus && generationStatus !== "completed" && (
-                        <span className='inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200'>
-                            {generationStatus}
-                        </span>
-                    )}
-                    <span className='inline-flex items-center gap-1 text-[10px] font-semibold text-gray-700 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-200'>
-                        <LuBrainCircuit className="text-[10px]" />
-                        {experience} {experience == 1 ? "Yr" : "Yrs"} Exp
-                    </span>
-                    <span className='inline-flex items-center gap-1 text-[10px] font-semibold text-gray-700 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-200'>
-                        <LuBookOpen className="text-[10px]" />
-                        {questions} Q&A
-                    </span>
-                    <span className='inline-flex items-center gap-1 text-[10px] font-semibold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-100 ml-auto'>
-                        <LuCalendar className="text-[10px]" />
-                        {lastUpdated}
-                    </span>
-                </div>
-
-                {/* Description */}
-                <p className='text-[12px] text-gray-400 font-medium line-clamp-2 leading-relaxed'>
-                    {description || 'No description provided.'}
-                </p>
-
-                {/* Hover cta */}
-                <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <span className="text-[11px] text-gray-400 font-medium">Click to practice →</span>
-                </div>
-            </div>
+            <h3 className="text-sm font-bold text-[#1C1C1C] leading-snug truncate font-editorial">
+              {role || "Untitled Role"}
+            </h3>
+            <p className="text-xs text-[#73716D] mt-0.5 line-clamp-1">
+              {topicsToFocus || "General topics"}
+            </p>
+          </div>
         </div>
-    );
+
+        <DropdownMenu
+          items={menuItems}
+          ariaLabel={`Actions for ${role || "practice session"}`}
+        />
+      </div>
+
+      {/* Body */}
+      <div className="px-5 py-4 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#363636]">
+            {interviewConfig?.difficulty && (
+              <span className="bg-[#EBEAE6] text-[#1C1C1C] px-2.5 py-0.5 rounded-full border border-[#D8D6D0]">
+                {interviewConfig.difficulty}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 bg-[#F5F4F0] text-[#363636] px-2.5 py-0.5 rounded-full border border-[#D8D6D0]">
+              {experience} {String(experience) === "1" ? "Yr" : "Yrs"} Exp
+            </span>
+            <span className="inline-flex items-center gap-1 bg-[#F5F4F0] text-[#363636] px-2.5 py-0.5 rounded-full border border-[#D8D6D0]">
+              <LuBookOpen className="text-[11px]" aria-hidden="true" />
+              {questionCount > 0 ? `${questionCount} Q&A` : "0 Q&A"}
+            </span>
+            {durationLabel && (
+              <span className="inline-flex items-center gap-1 bg-[#F5F4F0] text-[#363636] px-2.5 py-0.5 rounded-full border border-[#D8D6D0]">
+                <LuClock className="text-[11px]" aria-hidden="true" />
+                {durationLabel}
+              </span>
+            )}
+          </div>
+
+          {isFailed ? (
+            <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
+              {generationError?.message ||
+                "Question generation encountered an error. Retry to finish preparing this session."}
+            </div>
+          ) : isPending ? (
+            <div className="rounded-xl neu-inset border border-[#D8D6D0] p-3 text-xs text-[#363636]">
+              Generating personalized questions in the background. Open session to track live progress.
+            </div>
+          ) : (
+            <p className="text-xs text-[#73716D] line-clamp-2 leading-relaxed">
+              {description || "Tailored technical questions and suggested answers ready for practice."}
+            </p>
+          )}
+        </div>
+
+        <div className="pt-3 border-t border-[#D8D6D0] flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#73716D]">
+            <LuCalendar className="text-xs" aria-hidden="true" />
+            {lastUpdated || "Recently updated"}
+          </span>
+
+          {isFailed && onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-rose-700 text-[#FDFCF9] text-xs font-semibold hover:bg-rose-800 transition-colors cursor-pointer"
+            >
+              <LuRefreshCw className="text-xs" aria-hidden="true" />
+              <span>Retry Generation</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSelect}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#111111] text-[#FDFCF9] text-xs font-semibold hover:bg-[#363636] transition-colors cursor-pointer"
+            >
+              <span>{isPending ? "View Status" : "Continue Practice"}</span>
+              <LuArrowRight className="text-xs" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
 };
 
 export default SummaryCard;

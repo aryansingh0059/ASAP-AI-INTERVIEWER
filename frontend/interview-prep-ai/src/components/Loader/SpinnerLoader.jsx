@@ -5,7 +5,7 @@ const SpinnerLoader = () => {
     <div role='status'>
       <svg
           aria-hidden="true"
-          className="inline w-5 h-5 text-gray-200 animate-spin fill-cyan-900"
+          className="inline w-5 h-5 text-[#D8D6D0] animate-spin fill-[#1C1C1C]"
           viewBox='0 0 100 101'
           fill='none'
           xmlns='http://www.w3.org/2000/svg'
