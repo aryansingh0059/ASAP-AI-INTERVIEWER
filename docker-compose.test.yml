@@ -1,0 +1,27 @@
+# Lightweight isolated Redis services for local QA & Phase 9 Jenkins CI.
+# Keeps container names, project name, and host ports cleanly separate from the 7 app containers.
+name: asap-ai-test
+services:
+  test-redis-cache:
+    image: redis:7-alpine
+    container_name: asap-test-redis-cache
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  test-redis-queue:
+    image: redis:7-alpine
+    container_name: asap-test-redis-queue
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
