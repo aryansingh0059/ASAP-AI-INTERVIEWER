@@ -18,7 +18,7 @@
 const Session = require("../../models/Session");
 const Question = require("../../models/Question");
 const Resume = require("../../models/Resume");
-const { getAIService } = require("../ai/aiService");
+const { getAIService, createAIService } = require("../ai/aiService");
 const { createProviderRouter } = require("../ai/providerRouter");
 const { createGeminiProvider } = require("../ai/providers/geminiProvider");
 const { createGroqProvider } = require("../ai/providers/groqProvider");

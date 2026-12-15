@@ -15,10 +15,24 @@ const generateToken = (userId) => {
 // @access  Public
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password, profileImageUrl } = req.body;
+        const { name, email, password, profileImageUrl } = req.body || {};
+
+        if (
+            typeof name !== "string" ||
+            !name.trim() ||
+            typeof email !== "string" ||
+            !email.trim() ||
+            typeof password !== "string" ||
+            !password
+        ) {
+            return res.status(400).json({ message: "Name, email, and password are required." });
+        }
+
+        const normalizedEmail = email.trim();
+        const trimmedName = name.trim();
 
         // Check if user already exists
-        const userExists = await User.findOne({email});
+        const userExists = await User.findOne({ email: normalizedEmail });
         if(userExists){
             return res.status(400).json({ message: "User already exists" });
         }
@@ -29,8 +43,8 @@ const registerUser = async (req, res) => {
 
         // Create new user
         const user = await User.create({
-            name,
-            email,
+            name: trimmedName,
+            email: normalizedEmail,
             password: hashedPassword,
             profileImageUrl,
         });
@@ -53,9 +67,13 @@ const registerUser = async (req, res) => {
 // @access  Public
 const loginUser = async (req, res) => {
     try {
-        const {email, password} = req.body;
+        const { email, password } = req.body || {};
 
-        const user = await User.findOne({email});
+        if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+            return res.status(400).json({ message: "Valid email and password are required." });
+        }
+
+        const user = await User.findOne({ email: email.trim() });
         if(!user){
             return res.status(401).json({ message: "Invalid email or password" });
         }

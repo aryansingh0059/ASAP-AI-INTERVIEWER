@@ -7,14 +7,27 @@ const mongoose = require("mongoose");
 // @access  Private
 exports.createSession = async (req, res) => {
     try {
-        const { role, experience, topicsToFocus, description, questions } = req.body;
+        const { role, experience, topicsToFocus, description, questions } = req.body || {};
+        if (
+            typeof role !== "string" ||
+            !role.trim() ||
+            typeof topicsToFocus !== "string" ||
+            !topicsToFocus.trim() ||
+            !Array.isArray(questions) ||
+            questions.length === 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Role, topicsToFocus, and a non-empty questions array are required.",
+            });
+        }
         const userId = req.user._id;  // Assuming you have a middleware setting req.user
 
         const session = await Session.create({
             user: userId,
-            role,
-            experience,
-            topicsToFocus,
+            role: role.trim(),
+            experience: String(experience ?? "").trim(),
+            topicsToFocus: topicsToFocus.trim(),
             description,
         });
 
