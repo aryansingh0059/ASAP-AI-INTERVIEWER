@@ -11,7 +11,12 @@
     "worker:questions:dev": "nodemon --ignore 'uploads/*' --ignore 'tests/*' workers/questionGenerationWorker.js",
     "worker:reports": "node workers/reportWorker.js",
     "worker:reports:dev": "nodemon --ignore 'uploads/*' --ignore 'tests/*' workers/reportWorker.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js tests/unit/*.test.js tests/integration/*.test.js tests/regression/*.test.js",
+    "test:unit": "node --test tests/*.test.js tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:regression": "node --test tests/regression/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=tests/** --test-coverage-exclude=node_modules/** tests/*.test.js tests/unit/*.test.js tests/integration/*.test.js tests/regression/*.test.js",
+    "test:live-ai": "node --test tests/live/*.test.js"
   },
   "keywords": [
     "ai",
@@ -58,6 +63,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "mongodb-memory-server": "^12.0.0",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.3.2"
   }
 }
