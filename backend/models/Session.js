@@ -72,6 +72,9 @@ const sessionSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 sessionSchema.index({ user: 1, mode: 1, createdAt: -1 });
-sessionSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+sessionSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } }
+);
 
 module.exports = mongoose.model("Session", sessionSchema);

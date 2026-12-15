@@ -217,6 +217,9 @@ const mockInterviewSchema = new mongoose.Schema(
 );
 
 mockInterviewSchema.index({ user: 1, createdAt: -1 });
-mockInterviewSchema.index({ user: 1, createIdempotencyKey: 1 }, { unique: true, sparse: true });
+mockInterviewSchema.index(
+  { user: 1, createIdempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { createIdempotencyKey: { $type: "string" } } }
+);
 
 module.exports = mongoose.model("MockInterview", mockInterviewSchema);
