@@ -7,6 +7,9 @@ const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
 const STRICT =
   process.argv.includes("--strict") ||
   String(process.env.CI_STRICT_INTEGRATION || "").toLowerCase() === "true";
+const ENFORCE_AUDIT_POLICY =
+  process.argv.includes("--ci-policy") ||
+  String(process.env.CI_ENFORCE_AUDIT_POLICY || "").toLowerCase() === "true";
 
 const stages = [
   { name: "backend-unit", cmd: npmCmd, args: ["--prefix", "backend", "run", "test:unit"] },
@@ -25,7 +28,13 @@ const stages = [
   { name: "frontend-tests", cmd: npmCmd, args: ["--prefix", "frontend/interview-prep-ai", "test"] },
   { name: "frontend-lint", cmd: npmCmd, args: ["--prefix", "frontend/interview-prep-ai", "run", "lint"] },
   { name: "frontend-build", cmd: npmCmd, args: ["--prefix", "frontend/interview-prep-ai", "run", "build"] },
-  { name: "security-scan", cmd: process.execPath, args: ["scripts/security-audit.mjs"] },
+  {
+    name: "security-scan",
+    cmd: process.execPath,
+    args: ENFORCE_AUDIT_POLICY
+      ? ["scripts/security-audit.mjs", "--ci-policy"]
+      : ["scripts/security-audit.mjs"],
+  },
 ];
 
 const results = [];

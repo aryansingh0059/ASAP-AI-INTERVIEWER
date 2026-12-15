@@ -8,7 +8,11 @@ const startIsolatedMongo = async () => {
   const cacheDir = path.resolve(__dirname, "../../node_modules/.cache/mongodb-memory-server");
   let systemBinary;
   if (fs.existsSync(cacheDir)) {
-    const bin = fs.readdirSync(cacheDir).find((f) => /^mongod/i.test(f));
+    const pattern =
+      process.platform === "win32"
+        ? /^mongod.*\.exe$/i
+        : /^mongod-.*-(linux|debian|ubuntu|alpine)[^.]*$/i;
+    const bin = fs.readdirSync(cacheDir).find((f) => pattern.test(f));
     if (bin) systemBinary = path.join(cacheDir, bin);
   }
   return MongoMemoryServer.create(systemBinary ? { binary: { systemBinary } } : undefined);

@@ -31,26 +31,41 @@ const canConnectTcp = (host, port, timeoutMs = 800) =>
 const REQUIRE_REDIS =
   String(process.env.REQUIRE_REDIS_INTEGRATION || "").toLowerCase() === "true";
 
+const TEST_CACHE_REDIS_URL = process.env.TEST_REDIS_URL || "redis://127.0.0.1:6379";
+const TEST_QUEUE_REDIS_URL = process.env.TEST_QUEUE_REDIS_URL || "redis://127.0.0.1:6380";
+
+const parseRedisEndpoint = (urlStr, fallbackPort) => {
+  const parsed = new URL(urlStr);
+  return {
+    host: parsed.hostname || "127.0.0.1",
+    port: Number(parsed.port || fallbackPort),
+    label: `${parsed.hostname || "127.0.0.1"}:${Number(parsed.port || fallbackPort)}`,
+  };
+};
+
+const cacheEndpoint = parseRedisEndpoint(TEST_CACHE_REDIS_URL, 6379);
+const queueEndpoint = parseRedisEndpoint(TEST_QUEUE_REDIS_URL, 6380);
+
 let cacheRedisOnline = false;
 let queueRedisOnline = false;
 
 test.before(async () => {
-  cacheRedisOnline = await canConnectTcp("127.0.0.1", 6379);
-  queueRedisOnline = await canConnectTcp("127.0.0.1", 6380);
+  cacheRedisOnline = await canConnectTcp(cacheEndpoint.host, cacheEndpoint.port);
+  queueRedisOnline = await canConnectTcp(queueEndpoint.host, queueEndpoint.port);
 });
 
 test("Real Redis cache hit, miss, TTL expiration, and isolated key cleanup", async (t) => {
   if (!cacheRedisOnline) {
     if (REQUIRE_REDIS) {
-      assert.fail("Strict CI mode requires Cache Redis running on 127.0.0.1:6379");
+      assert.fail(`Strict CI mode requires Cache Redis running on ${cacheEndpoint.label}`);
     }
-    t.skip("Cache Redis not running on 127.0.0.1:6379");
+    t.skip(`Cache Redis not running on ${cacheEndpoint.label}`);
     return;
   }
 
   const IORedis = require("ioredis");
   const { createCacheService } = require("../../services/cache/cacheService");
-  const client = new IORedis("redis://127.0.0.1:6379", { maxRetriesPerRequest: 2 });
+  const client = new IORedis(TEST_CACHE_REDIS_URL, { maxRetriesPerRequest: 2 });
   const prefixKey = `test:phase8b:cache:${Date.now()}`;
   const cache = createCacheService({ redisClientProvider: () => client });
 
@@ -84,9 +99,9 @@ test("Real Redis cache hit, miss, TTL expiration, and isolated key cleanup", asy
 test("Regression: interview finalized while reportWorker is offline recovers cleanly once worker starts", async (t) => {
   if (!queueRedisOnline) {
     if (REQUIRE_REDIS) {
-      assert.fail("Strict CI mode requires Queue Redis running on 127.0.0.1:6380");
+      assert.fail(`Strict CI mode requires Queue Redis running on ${queueEndpoint.label}`);
     }
-    t.skip("Queue Redis not running on 127.0.0.1:6380");
+    t.skip(`Queue Redis not running on ${queueEndpoint.label}`);
     return;
   }
 
@@ -102,8 +117,8 @@ test("Regression: interview finalized while reportWorker is offline recovers cle
   const { createReportWorker } = require("../../workers/reportWorker");
 
   const testQueueName = `test-interview-report-${Date.now()}`;
-  const producerConn = new IORedis("redis://127.0.0.1:6380", { maxRetriesPerRequest: null });
-  const workerConn = new IORedis("redis://127.0.0.1:6380", { maxRetriesPerRequest: null });
+  const producerConn = new IORedis(TEST_QUEUE_REDIS_URL, { maxRetriesPerRequest: null });
+  const workerConn = new IORedis(TEST_QUEUE_REDIS_URL, { maxRetriesPerRequest: null });
   const queue = new Queue(testQueueName, { connection: producerConn });
 
   let worker = null;
