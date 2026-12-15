@@ -409,7 +409,7 @@ const InterviewPrep = () => {
                 {showAllAnswers ? "Hide All Answers" : "Show All Answers"}
               </button>
             )}
-            <span className='text-xs text-[#73716D] font-medium bg-[#EBEAE6] border border-[#D8D6D0] px-3 py-1 rounded-full'>
+            <span className='text-xs text-[#5E5C58] font-medium bg-[#EBEAE6] border border-[#D8D6D0] px-3 py-1 rounded-full'>
               {displayedQuestions.length}
               {isResumeMode && displayedQuestions.length !== (sessionData?.questions?.length || 0)
                 ? ` of ${sessionData?.questions?.length || 0}`

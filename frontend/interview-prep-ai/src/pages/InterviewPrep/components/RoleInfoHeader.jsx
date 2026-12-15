@@ -29,7 +29,7 @@ const RoleInfoHeader = ({
         <button
           type="button"
           onClick={() => navigate("/sessions")}
-          className="inline-flex items-center gap-1.5 text-xs text-[#73716D] hover:text-[#1C1C1C] font-semibold mb-4 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs text-[#5E5C58] hover:text-[#1C1C1C] font-semibold mb-4 transition-colors cursor-pointer"
         >
           <LuArrowLeft className="text-sm" aria-hidden="true" />
           Back to Practice Sessions
@@ -47,12 +47,12 @@ const RoleInfoHeader = ({
               </span>
             )}
           </div>
-          <p className="text-sm text-[#73716D] max-w-2xl leading-relaxed">{topicsToFocus}</p>
+          <p className="text-sm text-[#5E5C58] max-w-2xl leading-relaxed">{topicsToFocus}</p>
           {mode === "resume" && description && (
-            <p className="text-xs text-[#73716D]">{description}</p>
+            <p className="text-xs text-[#5E5C58]">{description}</p>
           )}
           {mode === "resume" && resumeSnapshot?.fileName && (
-            <p className="text-xs text-[#73716D]">
+            <p className="text-xs text-[#5E5C58]">
               Source Resume:{" "}
               <span className="font-semibold text-[#1C1C1C]">{resumeSnapshot.fileName}</span>
               {resumeSnapshot.resumeDeleted ? " (original file deleted)" : ""}
@@ -75,18 +75,18 @@ const RoleInfoHeader = ({
             </span>
           )}
           {mode === "resume" && interviewConfig?.preferredDurationMinutes && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#73716D] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5E5C58] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
               <LuClock className="text-[11px]" aria-hidden="true" />
               {interviewConfig.preferredDurationMinutes} min study pref
             </span>
           )}
           {mode === "resume" && interviewConfig?.language && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#73716D] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5E5C58] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
               <LuGlobe className="text-[11px]" aria-hidden="true" />
               {interviewConfig.language}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#73716D] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#5E5C58] bg-[#F5F4F0] border border-[#D8D6D0] px-3 py-1 rounded-full">
             <LuCalendar className="text-[11px]" aria-hidden="true" />
             Updated {lastUpdated}
           </span>

@@ -16,7 +16,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
       <div className="rounded-xl border border-[#D8D6D0] bg-[#EBEAE6] p-5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold text-[#73716D]">Single Assessment Recorded</p>
+            <p className="text-xs font-semibold text-[#5E5C58]">Single Assessment Recorded</p>
             <p className="text-sm font-bold text-[#1C1C1C] mt-0.5">
               {pt.targetRole} · {moment(pt.completedAt).format("MMM D, YYYY")}
             </p>
@@ -25,8 +25,8 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
             {pt.overallScore}/100
           </span>
         </div>
-        <p className="text-xs text-[#73716D] flex items-center gap-1.5">
-          <LuInfo className="shrink-0 text-[#73716D]" aria-hidden="true" />
+        <p className="text-xs text-[#5E5C58] flex items-center gap-1.5">
+          <LuInfo className="shrink-0 text-[#5E5C58]" aria-hidden="true" />
           Complete at least 2 finalized assessments using this same rubric version to plot a score trend line.
         </p>
       </div>
@@ -70,7 +70,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#73716D] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-3.5 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E5C58] bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-3.5 py-2">
         <span>
           <strong className="text-[#1C1C1C]">{activePoint.targetRole}</strong> ·{" "}
           {moment(activePoint.completedAt).format("MMM D, YYYY")}
@@ -81,8 +81,8 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
             Overall: {activePoint.clampedScore}/100
           </span>
           {hasAnsweredSeries && (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#73716D]">
-              <span className="w-3 h-0 border-t-2 border-dashed border-[#73716D] inline-block" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#5E5C58]">
+              <span className="w-3 h-0 border-t-2 border-dashed border-[#5E5C58] inline-block" aria-hidden="true" />
               Answered Avg: {activePoint.answeredScore}/100
             </span>
           )}
@@ -113,7 +113,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
                   y={y + 4}
                   textAnchor="end"
                   fontSize="11"
-                  fill="#73716D"
+                  fill="#5E5C58"
                 >
                   {tick}
                 </text>
@@ -125,7 +125,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
             <path
               d={answeredPath}
               fill="none"
-              stroke="#73716D"
+              stroke="#5E5C58"
               strokeWidth="2"
               strokeDasharray="5 4"
             />
@@ -150,7 +150,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
                     cy={pt.yAnswered}
                     r="3.5"
                     fill="#FDFCF9"
-                    stroke="#73716D"
+                    stroke="#5E5C58"
                     strokeWidth="2"
                   />
                 )}
@@ -173,7 +173,7 @@ const ScoreTrendChart = ({ points = [], onPointSelect = null }) => {
                   y={height - 10}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fill="#73716D"
+                  fill="#5E5C58"
                 >
                   {moment(pt.completedAt).format("MMM D")}
                 </text>

@@ -25,7 +25,7 @@ const PreparationModeCard = ({
           <span
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
               featured
-                ? "bg-[#363636] text-[#FDFCF9] border-[#73716D]/40"
+                ? "bg-[#363636] text-[#FDFCF9] border-[#5E5C58]/40"
                 : "neu-inset text-[#1C1C1C] border-[#D8D6D0]"
             }`}
             aria-hidden="true"
@@ -36,7 +36,7 @@ const PreparationModeCard = ({
             <span
               className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                 featured
-                  ? "bg-[#363636] text-[#C8BEB0] border-[#73716D]/40"
+                  ? "bg-[#363636] text-[#C8BEB0] border-[#5E5C58]/40"
                   : "bg-[#EBEAE6] text-[#363636] border-[#D8D6D0]"
               }`}
             >
@@ -50,7 +50,7 @@ const PreparationModeCard = ({
         </h3>
         <p
           className={`text-xs mt-1.5 leading-relaxed ${
-            featured ? "text-[#C8BEB0]" : "text-[#73716D]"
+            featured ? "text-[#C8BEB0]" : "text-[#5E5C58]"
           }`}
         >
           {description}

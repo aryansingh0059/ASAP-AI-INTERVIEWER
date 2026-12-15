@@ -152,12 +152,12 @@ const AccountPage = () => {
                   <h2 className="text-lg font-bold text-[#1C1C1C] truncate">
                     {user?.name || "Candidate"}
                   </h2>
-                  <p className="text-xs text-[#73716D] flex items-center gap-1.5 truncate">
-                    <LuMail className="text-[#73716D] shrink-0" aria-hidden="true" />
+                  <p className="text-xs text-[#5E5C58] flex items-center gap-1.5 truncate">
+                    <LuMail className="text-[#5E5C58] shrink-0" aria-hidden="true" />
                     <span>{user?.email || "No email available"}</span>
                   </p>
                   {user?.createdAt && (
-                    <p className="text-[11px] text-[#73716D]">
+                    <p className="text-[11px] text-[#5E5C58]">
                       Member since {moment(user.createdAt).format("MMMM D, YYYY")}
                     </p>
                   )}
@@ -199,7 +199,7 @@ const AccountPage = () => {
                     type="button"
                     disabled={isUpdatingPhoto}
                     onClick={handleRemovePhoto}
-                    className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-[#D8D6D0] bg-[#FDFCF9] hover:bg-[#EBEAE6] text-xs font-semibold text-[#73716D] hover:text-[#1C1C1C] cursor-pointer disabled:opacity-55 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-[#D8D6D0] bg-[#FDFCF9] hover:bg-[#EBEAE6] text-xs font-semibold text-[#5E5C58] hover:text-[#1C1C1C] cursor-pointer disabled:opacity-55 transition-colors"
                   >
                     <LuTrash2 className="text-sm" aria-hidden="true" />
                     <span>Remove</span>
@@ -233,7 +233,7 @@ const AccountPage = () => {
                 <LuShieldCheck className="text-[#1C1C1C] text-base" aria-hidden="true" />
                 <span>Authentication &amp; Privacy</span>
               </div>
-              <p className="text-xs text-[#73716D] leading-relaxed">
+              <p className="text-xs text-[#5E5C58] leading-relaxed">
                 Your sessions, uploaded resumes, interview transcripts, and assessment reports are scoped strictly to your authenticated account using signed JWT tokens.
               </p>
             </div>
@@ -243,7 +243,7 @@ const AccountPage = () => {
                 <LuUser className="text-[#1C1C1C] text-base" aria-hidden="true" />
                 <span>Need Support or Account Changes?</span>
               </div>
-              <p className="text-xs text-[#73716D] leading-relaxed">
+              <p className="text-xs text-[#5E5C58] leading-relaxed">
                 Questions about your account or feedback on practice reports? Reach out directly through our contact page.
               </p>
               <button

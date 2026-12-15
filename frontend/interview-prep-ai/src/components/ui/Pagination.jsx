@@ -15,7 +15,7 @@ const Pagination = ({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#D8D6D0]">
-      <p className="text-xs text-[#73716D]">
+      <p className="text-xs text-[#5E5C58]">
         Showing <span className="font-semibold text-[#1C1C1C]">{startItem}</span>–
         <span className="font-semibold text-[#1C1C1C]">{endItem}</span> of{" "}
         <span className="font-semibold text-[#1C1C1C]">{totalItems}</span>

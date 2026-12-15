@@ -9,7 +9,7 @@ const ScoreIndicator = ({
 
   if (!hasValidNumericScore) {
     return (
-      <span className="inline-flex items-center text-xs font-medium text-[#73716D]">
+      <span className="inline-flex items-center text-xs font-medium text-[#5E5C58]">
         {kind === "preliminary" ? "No score yet" : "Pending assessment"}
       </span>
     );
@@ -29,7 +29,7 @@ const ScoreIndicator = ({
       >
         {clamped}/100
       </span>
-      <span className="text-[11px] font-medium text-[#73716D]">
+      <span className="text-[11px] font-medium text-[#5E5C58]">
         {isFinal ? "Final Assessment" : "Preliminary"}
       </span>
     </div>

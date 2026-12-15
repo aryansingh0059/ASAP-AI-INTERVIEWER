@@ -121,7 +121,7 @@ const QuestionCard = ({
                                     </span>
                                 )}
                                 {difficulty && (
-                                    <span className='text-[10px] font-semibold bg-[#F5F4F0] text-[#73716D] border border-[#D8D6D0] px-2 py-0.5 rounded-full'>
+                                    <span className='text-[10px] font-semibold bg-[#F5F4F0] text-[#5E5C58] border border-[#D8D6D0] px-2 py-0.5 rounded-full'>
                                         {difficulty}
                                     </span>
                                 )}
@@ -191,7 +191,7 @@ const QuestionCard = ({
                         onClick={toggleExpand}
                         aria-label={isExpanded ? 'Collapse answer' : 'Expand answer'}
                         aria-expanded={isExpanded}
-                        className='text-[#73716D] hover:text-[#1C1C1C] cursor-pointer p-1 rounded-lg hover:bg-[#EBEAE6] transition-colors'
+                        className='text-[#5E5C58] hover:text-[#1C1C1C] cursor-pointer p-1 rounded-lg hover:bg-[#EBEAE6] transition-colors'
                     >
                         <LuChevronDown
                             size={18}
@@ -297,7 +297,7 @@ const QuestionCard = ({
                                                 setNoteDraft(note || "");
                                                 setShowNoteEditor(false);
                                             }}
-                                            className='text-xs font-medium text-[#73716D] hover:text-[#1C1C1C] px-3 py-1.5 cursor-pointer'
+                                            className='text-xs font-medium text-[#5E5C58] hover:text-[#1C1C1C] px-3 py-1.5 cursor-pointer'
                                         >
                                             Cancel
                                         </button>
@@ -319,7 +319,7 @@ const QuestionCard = ({
                                     <button
                                         type='button'
                                         onClick={() => setShowNoteEditor(true)}
-                                        className='text-[11px] font-semibold text-[#73716D] hover:text-[#1C1C1C] shrink-0 cursor-pointer'
+                                        className='text-[11px] font-semibold text-[#5E5C58] hover:text-[#1C1C1C] shrink-0 cursor-pointer'
                                     >
                                         Edit
                                     </button>

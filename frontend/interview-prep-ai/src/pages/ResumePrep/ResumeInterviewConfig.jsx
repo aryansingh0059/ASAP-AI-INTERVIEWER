@@ -490,7 +490,7 @@ const ResumeInterviewConfig = () => {
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div>
                   <h2 className="text-base font-bold text-[#1C1C1C]">Step 1: Choose Interview Context</h2>
-                  <p className="text-xs text-[#73716D] mt-0.5">
+                  <p className="text-xs text-[#5E5C58] mt-0.5">
                     Select an analyzed resume or upload a new PDF.
                   </p>
                 </div>
@@ -510,7 +510,7 @@ const ResumeInterviewConfig = () => {
                     <span className="text-xs font-semibold text-[#1C1C1C]">
                       Upload PDF Resume (max 5 MB)
                     </span>
-                    <span className="text-[11px] text-[#73716D] inline-flex items-center gap-1">
+                    <span className="text-[11px] text-[#5E5C58] inline-flex items-center gap-1">
                       <LuShieldCheck aria-hidden="true" /> Private
                     </span>
                   </div>
@@ -520,7 +520,7 @@ const ResumeInterviewConfig = () => {
                     aria-label="Upload PDF resume file"
                     accept="application/pdf,.pdf"
                     onChange={handleInlineFileChange}
-                    className="block w-full text-xs text-[#73716D] file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#111111] file:text-[#FDFCF9] hover:file:bg-[#363636] cursor-pointer"
+                    className="block w-full text-xs text-[#5E5C58] file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#111111] file:text-[#FDFCF9] hover:file:bg-[#363636] cursor-pointer"
                   />
                   {uploadFile && (
                     <p className="text-xs text-gray-700">
@@ -601,7 +601,7 @@ const ResumeInterviewConfig = () => {
                             <p className="text-sm font-semibold text-[#1C1C1C] truncate">
                               {resume.fileMetadata?.originalName || "Resume.pdf"}
                             </p>
-                            <p className="text-[11px] text-[#73716D] mt-0.5">
+                            <p className="text-[11px] text-[#5E5C58] mt-0.5">
                               {resume.structuredAnalysis?.experienceLevel || "Experience Not Specified"} ·{" "}
                               {projectCount} project{projectCount === 1 ? "" : "s"}
                             </p>
@@ -650,7 +650,7 @@ const ResumeInterviewConfig = () => {
                 <h2 className="text-base font-bold text-[#1C1C1C]">
                   2. Configure Interview Session
                 </h2>
-                <p className="text-xs text-[#73716D] mt-0.5">
+                <p className="text-xs text-[#5E5C58] mt-0.5">
                   Customize depth, focus areas, language, and optional job description matching.
                 </p>
               </div>
@@ -705,7 +705,7 @@ const ResumeInterviewConfig = () => {
                         className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           difficulty === level
                             ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                            : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {level}
@@ -728,7 +728,7 @@ const ResumeInterviewConfig = () => {
                         className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           Number(questionCount) === cnt
                             ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                            : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {cnt}
@@ -753,7 +753,7 @@ const ResumeInterviewConfig = () => {
                       className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                         interviewType === type
                           ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                          : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                          : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                       }`}
                     >
                       {type}
@@ -768,7 +768,7 @@ const ResumeInterviewConfig = () => {
                   <label className="block text-xs font-semibold text-[#363636] mb-1">
                     Preferred Duration (Study Preference)
                   </label>
-                  <p className="text-[11px] text-[#73716D] mb-1.5 flex items-center gap-1">
+                  <p className="text-[11px] text-[#5E5C58] mb-1.5 flex items-center gap-1">
                     <LuClock className="text-[11px]" /> Saved as self-paced target (no live countdown)
                   </p>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -781,7 +781,7 @@ const ResumeInterviewConfig = () => {
                         className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           Number(preferredDurationMinutes) === mins
                             ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                            : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                            : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                         }`}
                       >
                         {mins}m
@@ -791,10 +791,12 @@ const ResumeInterviewConfig = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#363636] mb-1.5">
+                  <label htmlFor="resume-config-language" className="block text-xs font-semibold text-[#363636] mb-1.5">
                     Interview Language
                   </label>
                   <select
+                    id="resume-config-language"
+                    aria-label="Interview Language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] border border-[#D8D6D0] rounded-xl neu-raised focus:border-[#1C1C1C]"
@@ -832,7 +834,7 @@ const ResumeInterviewConfig = () => {
                 />
                 {selectedResume?.structuredAnalysis?.suggestedFocusTopics?.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    <span className="text-[11px] text-[#73716D]">Suggestions:</span>
+                    <span className="text-[11px] text-[#5E5C58]">Suggestions:</span>
                     {selectedResume.structuredAnalysis.suggestedFocusTopics
                       .slice(0, 6)
                       .map((topic, idx) => (
@@ -855,7 +857,7 @@ const ResumeInterviewConfig = () => {
                   <label className="text-xs font-semibold text-[#363636]">
                     Optional Job Description (JD Matching)
                   </label>
-                  <span className="text-[11px] text-[#73716D]">
+                  <span className="text-[11px] text-[#5E5C58]">
                     {jobDescription.length} / 6000
                   </span>
                 </div>
@@ -911,7 +913,7 @@ const ResumeInterviewConfig = () => {
               {/* Step 3: Configuration Summary & Launch */}
               <div className="rounded-xl neu-inset border border-[#D8D6D0] p-4 space-y-2 text-xs">
                 <p className="font-bold text-[#1C1C1C]">Step 3: Review &amp; Start Summary</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[#73716D]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[#5E5C58]">
                   <span>Role: <strong className="text-[#1C1C1C]">{targetRole || "Not set"}</strong></span>
                   <span>Difficulty: <strong className="text-[#1C1C1C]">{difficulty}</strong></span>
                   <span>Type: <strong className="text-[#1C1C1C]">{interviewType}</strong></span>
@@ -920,8 +922,8 @@ const ResumeInterviewConfig = () => {
               </div>
 
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#D8D6D0]">
-                <p className="text-xs text-[#73716D] flex items-center gap-1.5">
-                  <LuLayers className="text-xs text-[#73716D]" aria-hidden="true" />
+                <p className="text-xs text-[#5E5C58] flex items-center gap-1.5">
+                  <LuLayers className="text-xs text-[#5E5C58]" aria-hidden="true" />
                   Resume questions remain strictly private to your account.
                 </p>
                 <button

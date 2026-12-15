@@ -46,13 +46,13 @@ const ConfirmDialog = ({
             disabled={loading}
             onClick={onClose}
             aria-label="Close confirmation dialog"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#73716D] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] cursor-pointer"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5E5C58] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] cursor-pointer"
           >
             <LuX className="text-base" />
           </button>
         </div>
 
-        <p className="text-sm text-[#73716D] leading-relaxed">{message}</p>
+        <p className="text-sm text-[#5E5C58] leading-relaxed">{message}</p>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <button

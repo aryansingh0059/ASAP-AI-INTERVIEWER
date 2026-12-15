@@ -13,11 +13,11 @@ const StatCard = ({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-[#73716D] truncate">{label}</p>
+          <p className="text-xs font-semibold text-[#5E5C58] truncate">{label}</p>
           <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#1C1C1C] font-editorial">
             {value}
           </p>
-          {hint && <p className="mt-1 text-xs text-[#73716D] truncate">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-[#5E5C58] truncate">{hint}</p>}
         </div>
         {icon && (
           <div

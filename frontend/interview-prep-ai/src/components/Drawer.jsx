@@ -36,7 +36,7 @@ const Drawer = ({ isOpen, onClose, title, children }) => {
             type="button"
             onClick={onClose}
             aria-label="Close explanation drawer"
-            className="text-[#73716D] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] rounded-xl w-8 h-8 inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
+            className="text-[#5E5C58] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] rounded-xl w-8 h-8 inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
           >
             <LuX className="text-lg" aria-hidden="true" />
           </button>

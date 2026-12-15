@@ -59,7 +59,7 @@ const Login = ({setCurrentPage}) => {
   return (
     <div className='w-full p-6 sm:p-8 flex flex-col justify-center bg-[#FDFCF9]'>
       <h3 className='text-lg font-bold text-[#1C1C1C] font-editorial'>Welcome Back</h3>
-      <p className='text-xs text-[#73716D] mt-1 mb-6'>
+      <p className='text-xs text-[#5E5C58] mt-1 mb-6'>
         Please enter your details to log in
       </p>
 

@@ -42,7 +42,15 @@ const PerformanceAnalytics = () => {
     setLoadError("");
     try {
       const res = await axiosInstance.get(API_PATHS.REPORT.ANALYTICS);
-      setAnalytics(res.data || null);
+      const data = res.data || null;
+      const groups = data?.assessments?.rubricGroups || [];
+      setAnalytics(data);
+      setSelectedRubricVersion((prev) =>
+        groups.some((g) => g.rubricVersion === prev)
+          ? prev
+          : groups[0]?.rubricVersion || ""
+      );
+      setRoleFilter("all");
     } catch (err) {
       setLoadError(
         err?.response?.data?.message ||
@@ -61,16 +69,6 @@ const PerformanceAnalytics = () => {
     () => analytics?.assessments?.rubricGroups || [],
     [analytics]
   );
-
-  useEffect(() => {
-    if (
-      rubricGroups.length > 0 &&
-      !rubricGroups.some((g) => g.rubricVersion === selectedRubricVersion)
-    ) {
-      setSelectedRubricVersion(rubricGroups[0].rubricVersion);
-      setRoleFilter("all");
-    }
-  }, [rubricGroups, selectedRubricVersion]);
 
   const activeGroup =
     rubricGroups.find((g) => g.rubricVersion === selectedRubricVersion) ||
@@ -232,8 +230,8 @@ const PerformanceAnalytics = () => {
                           <LuTrendingUp className="text-[#1C1C1C]" aria-hidden="true" />
                           Assessment Score Trends
                         </h2>
-                        <p className="text-xs text-[#73716D] mt-1 flex items-center gap-1.5">
-                          <LuInfo className="shrink-0 text-[#73716D]" aria-hidden="true" />
+                        <p className="text-xs text-[#5E5C58] mt-1 flex items-center gap-1.5">
+                          <LuInfo className="shrink-0 text-[#5E5C58]" aria-hidden="true" />
                           Grouped strictly by rubric version so incompatible evaluation weights are never combined.
                         </p>
                       </div>
@@ -290,29 +288,29 @@ const PerformanceAnalytics = () => {
                     {activeStats && (
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div className="rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] p-3 neu-inset">
-                          <p className="text-[11px] font-medium text-[#73716D]">Sample Size</p>
+                          <p className="text-[11px] font-medium text-[#5E5C58]">Sample Size</p>
                           <p className="text-lg font-bold font-editorial text-[#1C1C1C]">
                             {activeStats.count}
                           </p>
                         </div>
                         <div className="rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] p-3 neu-inset">
-                          <p className="text-[11px] font-medium text-[#73716D]">Average Score</p>
+                          <p className="text-[11px] font-medium text-[#5E5C58]">Average Score</p>
                           <p className="text-lg font-bold font-editorial text-[#1C1C1C]">
                             {activeStats.averageScore}/100
                           </p>
                         </div>
                         <div className="rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] p-3 neu-inset">
-                          <p className="text-[11px] font-medium text-[#73716D]">Latest Score</p>
+                          <p className="text-[11px] font-medium text-[#5E5C58]">Latest Score</p>
                           <p className="text-lg font-bold font-editorial text-[#1C1C1C]">
                             {activeStats.latestScore}/100
                           </p>
                         </div>
                         <div className="rounded-xl bg-[#EBEAE6] border border-[#D8D6D0] p-3 neu-inset">
-                          <p className="text-[11px] font-medium text-[#73716D]">Score Change</p>
+                          <p className="text-[11px] font-medium text-[#5E5C58]">Score Change</p>
                           <p
                             className={`text-lg font-bold font-editorial ${
                               activeStats.deltaFromFirst === null
-                                ? "text-[#73716D]"
+                                ? "text-[#5E5C58]"
                                 : activeStats.deltaFromFirst > 0
                                 ? "text-emerald-700"
                                 : activeStats.deltaFromFirst < 0
@@ -343,14 +341,14 @@ const PerformanceAnalytics = () => {
                       <h2 className="text-base font-bold text-[#1C1C1C]">
                         Topic Performance
                       </h2>
-                      <p className="text-xs text-[#73716D] mt-0.5">
+                      <p className="text-xs text-[#5E5C58] mt-0.5">
                         Weighted mean across finalized assessment turns
                       </p>
                     </div>
                     {topicPerformance.length > 0 ? (
                       <TopicBarChart topics={topicPerformance.slice(0, 8)} />
                     ) : (
-                      <p className="text-xs text-[#73716D]">
+                      <p className="text-xs text-[#5E5C58]">
                         Topic metrics appear once answered turns are scored in completed reports.
                       </p>
                     )}
@@ -379,7 +377,7 @@ const PerformanceAnalytics = () => {
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-xs text-[#73716D]">
+                        <p className="text-xs text-[#5E5C58]">
                           No topics have reached 75+ average across finalized reports yet.
                         </p>
                       )}
@@ -404,7 +402,7 @@ const PerformanceAnalytics = () => {
                           ))}
                         </ul>
                       ) : (
-                        <p className="text-xs text-[#73716D]">
+                        <p className="text-xs text-[#5E5C58]">
                           All scored topics currently average 75 or higher.
                         </p>
                       )}
@@ -435,7 +433,7 @@ const PerformanceAnalytics = () => {
                       >
                         <div>
                           <p className="font-bold text-[#1C1C1C]">{item.targetRole}</p>
-                          <p className="text-[#73716D] mt-0.5">
+                          <p className="text-[#5E5C58] mt-0.5">
                             {item.interviewType} · Rubric {item.rubricVersion} ·{" "}
                             {moment(item.completedAt).format("MMM D, YYYY")}
                           </p>

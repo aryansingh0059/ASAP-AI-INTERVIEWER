@@ -102,7 +102,7 @@ const ContactUs = () => {
               <img src={LOGO} alt='ASAP AI Interviewer' className='w-5 h-5' />
             </span>
             <span className='text-lg font-bold text-[#1C1C1C] tracking-tight font-editorial'>
-              ASAP <span className='text-[#73716D] font-medium'>AI Interviewer</span>
+              ASAP <span className='text-[#5E5C58] font-medium'>AI Interviewer</span>
             </span>
           </button>
 
@@ -121,13 +121,13 @@ const ContactUs = () => {
 
         {/* ── Page header ── */}
         <div className='text-center mb-12 space-y-3'>
-          <p className='text-xs text-[#73716D] font-semibold tracking-widest uppercase'>
+          <p className='text-xs text-[#5E5C58] font-semibold tracking-widest uppercase'>
             Get in Touch
           </p>
           <h1 className='text-3xl sm:text-4xl font-bold text-[#1C1C1C] tracking-tight leading-tight'>
             Let&apos;s Work Together
           </h1>
-          <p className='text-[#73716D] text-sm sm:text-base max-w-md mx-auto leading-relaxed'>
+          <p className='text-[#5E5C58] text-sm sm:text-base max-w-md mx-auto leading-relaxed'>
             Have a question, feedback, or collaboration idea? Drop a message below.
           </p>
         </div>
@@ -165,7 +165,7 @@ const ContactUs = () => {
                     <item.icon className='text-[#FDFCF9] text-sm' aria-hidden='true' />
                   </div>
                   <div className='min-w-0'>
-                    <p className='text-[10px] text-[#73716D] font-semibold uppercase tracking-widest'>{item.label}</p>
+                    <p className='text-[10px] text-[#5E5C58] font-semibold uppercase tracking-widest'>{item.label}</p>
                     <p className='text-xs font-semibold text-[#1C1C1C] truncate'>{item.value}</p>
                   </div>
                 </a>
@@ -180,7 +180,7 @@ const ContactUs = () => {
               {/* Form header */}
               <div className='bg-[#F5F4F0] border-b border-[#D8D6D0] px-6 sm:px-7 py-5'>
                 <h2 className='text-base font-bold text-[#1C1C1C] font-editorial'>Send a Message</h2>
-                <p className='text-xs text-[#73716D] mt-0.5'>
+                <p className='text-xs text-[#5E5C58] mt-0.5'>
                   I typically respond within 24 hours.
                 </p>
               </div>
@@ -214,14 +214,14 @@ const ContactUs = () => {
                         Your Name <span className='text-[#1C1C1C]'>*</span>
                       </label>
                       <div className='input-box !mb-0 !mt-0'>
-                        <LuUser className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
+                        <LuUser className='text-[#5E5C58] shrink-0 text-sm' aria-hidden='true' />
                         <input
                           id='contact-name'
                           name='name'
                           value={form.name}
                           onChange={handleChange}
                           placeholder='John Doe'
-                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
+                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#5E5C58]'
                         />
                       </div>
                     </div>
@@ -231,7 +231,7 @@ const ContactUs = () => {
                         Email Address <span className='text-[#1C1C1C]'>*</span>
                       </label>
                       <div className='input-box !mb-0 !mt-0'>
-                        <LuMail className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
+                        <LuMail className='text-[#5E5C58] shrink-0 text-sm' aria-hidden='true' />
                         <input
                           id='contact-email'
                           name='email'
@@ -239,7 +239,7 @@ const ContactUs = () => {
                           value={form.email}
                           onChange={handleChange}
                           placeholder='john@example.com'
-                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
+                          className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#5E5C58]'
                         />
                       </div>
                     </div>
@@ -251,14 +251,14 @@ const ContactUs = () => {
                       Subject
                     </label>
                     <div className='input-box !mb-0 !mt-0'>
-                      <LuMessageSquare className='text-[#73716D] shrink-0 text-sm' aria-hidden='true' />
+                      <LuMessageSquare className='text-[#5E5C58] shrink-0 text-sm' aria-hidden='true' />
                       <input
                         id='contact-subject'
                         name='subject'
                         value={form.subject}
                         onChange={handleChange}
                         placeholder='Collaboration, Feedback, Question…'
-                        className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#73716D]'
+                        className='flex-1 bg-transparent outline-none text-sm text-[#1C1C1C] placeholder:text-[#5E5C58]'
                       />
                     </div>
                   </div>
@@ -275,7 +275,7 @@ const ContactUs = () => {
                       onChange={handleChange}
                       rows={5}
                       placeholder='How can we help?'
-                      className='w-full text-sm text-[#1C1C1C] neu-inset rounded-xl px-4 py-3 border border-[#D8D6D0] outline-none focus:border-[#1C1C1C] focus:bg-[#FDFCF9] transition-all resize-none placeholder:text-[#73716D] custom-scrollbar'
+                      className='w-full text-sm text-[#1C1C1C] neu-inset rounded-xl px-4 py-3 border border-[#D8D6D0] outline-none focus:border-[#1C1C1C] focus:bg-[#FDFCF9] transition-all resize-none placeholder:text-[#5E5C58] custom-scrollbar'
                     />
                   </div>
 
@@ -305,7 +305,7 @@ const ContactUs = () => {
                     )}
                   </button>
 
-                  <p className='text-[11px] text-[#73716D] text-center'>
+                  <p className='text-[11px] text-[#5E5C58] text-center'>
                     Your message is sent directly via EmailJS.
                   </p>
                 </form>
@@ -317,7 +317,7 @@ const ContactUs = () => {
 
       {/* ── Footer ── */}
       <div className='text-xs bg-[#F5F4F0] text-center p-6 border-t border-[#D8D6D0] mt-10'>
-        <span className='text-[#73716D]'>ASAP AI Interviewer · Practice Smarter</span>
+        <span className='text-[#5E5C58]'>ASAP AI Interviewer · Practice Smarter</span>
       </div>
     </div>
   );

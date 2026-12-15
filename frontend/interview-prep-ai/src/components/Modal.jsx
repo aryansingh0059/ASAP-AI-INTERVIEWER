@@ -37,7 +37,7 @@ const Modal = ({ children, isOpen, onClose, title, hideHeader }) => {
         <button
           type="button"
           aria-label="Close dialog"
-          className="text-[#73716D] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] rounded-xl text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5 cursor-pointer transition-colors"
+          className="text-[#5E5C58] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] rounded-xl text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5 cursor-pointer transition-colors"
           onClick={onClose}
         >
           <LuX className="text-base" aria-hidden="true" />

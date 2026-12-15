@@ -273,7 +273,7 @@ const InterviewHistory = () => {
         <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
             <LuSearch
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#73716D] text-sm"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5E5C58] text-sm"
               aria-hidden="true"
             />
             <input
@@ -282,7 +282,7 @@ const InterviewHistory = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search role or type..."
-              className="w-full h-10 pl-9 pr-3 rounded-xl border border-[#D8D6D0] neu-inset text-xs text-[#1C1C1C] placeholder:text-[#73716D] focus:bg-[#FDFCF9] focus:border-[#1C1C1C]"
+              className="w-full h-10 pl-9 pr-3 rounded-xl border border-[#D8D6D0] neu-inset text-xs text-[#1C1C1C] placeholder:text-[#5E5C58] focus:bg-[#FDFCF9] focus:border-[#1C1C1C]"
             />
           </div>
 
@@ -394,15 +394,15 @@ const InterviewHistory = () => {
                       <tr key={item.id} className="hover:bg-[#F5F4F0]/80 transition-colors">
                         <td className="py-4 px-5">
                           <p className="font-bold text-[#1C1C1C]">{item.targetRole}</p>
-                          <p className="text-[#73716D] mt-0.5">
+                          <p className="text-[#5E5C58] mt-0.5">
                             {item.interviewType} · {item.difficulty}
                           </p>
                         </td>
-                        <td className="py-4 px-4 text-[#73716D]">
+                        <td className="py-4 px-4 text-[#5E5C58]">
                           <p className="font-medium text-[#1C1C1C]">
                             {moment(item.createdAt).format("MMM D, YYYY")}
                           </p>
-                          <p className="text-[11px] text-[#73716D] mt-0.5">
+                          <p className="text-[11px] text-[#5E5C58] mt-0.5">
                             {formatActualDuration(item)}
                           </p>
                         </td>
@@ -472,7 +472,7 @@ const InterviewHistory = () => {
                         <p className="text-sm font-bold text-[#1C1C1C]">
                           {item.targetRole}
                         </p>
-                        <p className="text-xs text-[#73716D] mt-0.5">
+                        <p className="text-xs text-[#5E5C58] mt-0.5">
                           {item.interviewType} · {item.difficulty} ·{" "}
                           {moment(item.createdAt).format("MMM D, YYYY")}
                         </p>
@@ -480,7 +480,7 @@ const InterviewHistory = () => {
                       <StatusBadge status={item.status} />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#73716D]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E5C58]">
                       <span>{formatActualDuration(item)}</span>
                       <span>·</span>
                       <span>{item.answeredCount} answered</span>

@@ -183,7 +183,7 @@ const DomainPractice = () => {
                       }`}
                     >
                       <p className="font-bold text-[#1C1C1C] truncate">{preset.label}</p>
-                      <p className="text-[11px] text-[#73716D] mt-0.5 truncate">
+                      <p className="text-[11px] text-[#5E5C58] mt-0.5 truncate">
                         {preset.topicsToFocus}
                       </p>
                     </button>
@@ -255,7 +255,7 @@ const DomainPractice = () => {
 
             {/* Step 3 */}
             <div className="border-t border-[#D8D6D0] pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="text-xs text-[#73716D] space-y-0.5">
+              <div className="text-xs text-[#5E5C58] space-y-0.5">
                 <p className="font-semibold text-[#1C1C1C]">
                   Ready to generate 10 role-tailored interview questions
                 </p>
@@ -292,7 +292,7 @@ const DomainPractice = () => {
                 </span>
                 <div>
                   <h3 className="text-sm font-bold text-[#1C1C1C]">What You Get</h3>
-                  <p className="text-xs text-[#73716D]">Domain &amp; Stack Study Workspace</p>
+                  <p className="text-xs text-[#5E5C58]">Domain &amp; Stack Study Workspace</p>
                 </div>
               </div>
 
@@ -316,7 +316,7 @@ const DomainPractice = () => {
               <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-[#1C1C1C] flex items-center gap-2">
-                    <LuLayers className="text-[#73716D]" aria-hidden="true" />
+                    <LuLayers className="text-[#5E5C58]" aria-hidden="true" />
                     Recent Domain Sessions
                   </h3>
                   <button
@@ -337,10 +337,10 @@ const DomainPractice = () => {
                       className="w-full text-left p-3 rounded-xl border border-[#D8D6D0] neu-raised hover:bg-[#EBEAE6] transition-colors cursor-pointer"
                     >
                       <p className="text-xs font-bold text-[#1C1C1C] truncate">{s.role}</p>
-                      <p className="text-[11px] text-[#73716D] mt-0.5 truncate">
+                      <p className="text-[11px] text-[#5E5C58] mt-0.5 truncate">
                         {s.topicsToFocus}
                       </p>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#73716D] mt-1">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5E5C58] mt-1">
                         <LuBookOpen className="text-[11px]" aria-hidden="true" />
                         {s.questions?.length || 0} questions
                       </span>

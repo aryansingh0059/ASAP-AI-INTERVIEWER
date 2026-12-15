@@ -87,7 +87,7 @@ const Dashboard = () => {
         {/* 1 & 2. Welcome Banner + Featured Start AI Mock Interview Action */}
         <section className="rounded-2xl bg-[#1C1C1C] text-[#FDFCF9] p-6 sm:p-8 border border-[#363636] shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#C8BEB0] bg-[#363636] border border-[#73716D]/40 px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#C8BEB0] bg-[#363636] border border-[#5E5C58]/40 px-3 py-1 rounded-full">
               <LuSparkles className="text-xs" aria-hidden="true" /> AI Interview Preparation Studio
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
@@ -111,7 +111,7 @@ const Dashboard = () => {
             <button
               type="button"
               onClick={() => setOpenCreateModal(true)}
-              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#363636] border border-[#73716D]/40 text-[#FDFCF9] text-xs font-semibold hover:bg-[#363636]/80 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#363636] border border-[#5E5C58]/40 text-[#FDFCF9] text-xs font-semibold hover:bg-[#363636]/80 transition-colors cursor-pointer"
             >
               <LuPlus className="text-sm" aria-hidden="true" />
               <span>Quick Domain Session</span>
@@ -176,7 +176,7 @@ const Dashboard = () => {
               <h2 className="text-lg font-bold text-[#1C1C1C]">
                 Choose How You Want to Prepare
               </h2>
-              <p className="text-xs text-[#73716D] mt-0.5">
+              <p className="text-xs text-[#5E5C58] mt-0.5">
                 Three focused modes designed for self-paced study, resume tailoring, and timed mock evaluation.
               </p>
             </div>
@@ -246,7 +246,7 @@ const Dashboard = () => {
                 <h2 className="text-base font-bold text-[#1C1C1C]">
                   Recent Practice Activity
                 </h2>
-                <p className="text-xs text-[#73716D] mt-0.5">
+                <p className="text-xs text-[#5E5C58] mt-0.5">
                   Latest self-paced domain and resume Q&amp;A sessions
                 </p>
               </div>
@@ -290,7 +290,7 @@ const Dashboard = () => {
                         </p>
                         <StatusBadge status={session.generationStatus || "completed"} />
                       </div>
-                      <p className="text-xs text-[#73716D] mt-0.5 truncate">
+                      <p className="text-xs text-[#5E5C58] mt-0.5 truncate">
                         {session.mode === "resume" ? "Resume Practice" : "Domain Practice"} ·{" "}
                         {session.topicsToFocus}
                       </p>
@@ -299,7 +299,7 @@ const Dashboard = () => {
                       <span className="text-xs font-semibold text-[#1C1C1C] block">
                         {session.questions?.length || 0} Q&amp;As
                       </span>
-                      <span className="text-[11px] text-[#73716D]">
+                      <span className="text-[11px] text-[#5E5C58]">
                         {moment(session.updatedAt).format("MMM D")}
                       </span>
                     </div>
@@ -316,7 +316,7 @@ const Dashboard = () => {
                 <h2 className="text-base font-bold text-[#1C1C1C]">
                   Recent Completed Assessments
                 </h2>
-                <p className="text-xs text-[#73716D] mt-0.5">
+                <p className="text-xs text-[#5E5C58] mt-0.5">
                   Finalized interactive interview evaluation reports
                 </p>
               </div>
@@ -324,7 +324,7 @@ const Dashboard = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/interviews")}
-                  className="text-xs font-semibold text-[#73716D] hover:text-[#1C1C1C] cursor-pointer"
+                  className="text-xs font-semibold text-[#5E5C58] hover:text-[#1C1C1C] cursor-pointer"
                 >
                   History
                 </button>
@@ -366,7 +366,7 @@ const Dashboard = () => {
                       <p className="text-sm font-bold text-[#1C1C1C] truncate">
                         {item.targetRole}
                       </p>
-                      <p className="text-xs text-[#73716D] mt-0.5">
+                      <p className="text-xs text-[#5E5C58] mt-0.5">
                         {item.interviewType} · {moment(item.completedAt).format("MMM D, YYYY")}
                       </p>
                     </div>

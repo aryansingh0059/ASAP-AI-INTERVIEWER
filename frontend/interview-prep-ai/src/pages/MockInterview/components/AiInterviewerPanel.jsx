@@ -103,7 +103,7 @@ const InterviewerOrb = ({ uiState }) => {
             ? "radial-gradient(circle at 35% 32%, #4A4A48 0%, #1C1C1C 68%, #111111 100%)"
             : isSpeaking
             ? "radial-gradient(circle at 32% 30%, #363636 0%, #1C1C1C 65%, #111111 100%)"
-            : "radial-gradient(circle at 35% 30%, #FDFCF9 0%, #C8BEB0 58%, #73716D 100%)",
+            : "radial-gradient(circle at 35% 30%, #FDFCF9 0%, #C8BEB0 58%, #5E5C58 100%)",
           boxShadow:
             "inset 2px 2px 5px rgba(255,255,255,0.45), 2px 3px 6px rgba(0,0,0,0.16)",
         }}
@@ -152,7 +152,7 @@ const AiInterviewerPanel = ({
                 {question?.topic}
               </span>
             </div>
-            <p className="text-[11px] text-[#73716D] font-medium">
+            <p className="text-[11px] text-[#5E5C58] font-medium">
               AI Interviewer · Conversational Prompt
             </p>
           </div>
@@ -208,13 +208,13 @@ const AiInterviewerPanel = ({
               </button>
             </>
           ) : (
-            <span className="text-[11px] text-[#73716D]">
+            <span className="text-[11px] text-[#5E5C58]">
               Speech playback unavailable in this browser (read question above).
             </span>
           )}
         </div>
 
-        <span className="text-[11px] text-[#73716D] inline-flex items-center gap-1">
+        <span className="text-[11px] text-[#5E5C58] inline-flex items-center gap-1">
           <LuShieldCheck aria-hidden="true" /> Live Assessment (Answers Hidden)
         </span>
       </div>

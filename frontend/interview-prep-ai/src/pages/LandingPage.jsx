@@ -159,7 +159,7 @@ const DemoVideoFrame = ({ src, ariaLabel, captionTitle, captionDetail }) => {
           )}
         </button>
       </div>
-      <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#73716D]">
+      <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E5C58]">
         <span className="font-medium text-[#363636]">{captionTitle}</span>
         <span>{captionDetail}</span>
       </div>
@@ -189,24 +189,26 @@ const LandingPage = () => {
       : INTERVIEW_ROLES.filter((r) => r.category === selectedRoleCategory);
 
   return (
-    <div className="min-h-screen bg-[#F5F4F0] text-[#1C1C1C]">
+    <div className="min-h-screen bg-[#F5F4F0] text-[#1C1C1C] overflow-x-clip">
       {/* Header */}
       <header className="border-b border-[#D8D6D0] bg-[#F5F4F0]/95 backdrop-blur-sm sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer shrink-0"
             onClick={() => navigate("/")}
           >
-            <span className="w-9 h-9 rounded-xl neu-raised border border-[#D8D6D0] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl neu-raised border border-[#D8D6D0] flex items-center justify-center shrink-0">
               <img src={LOGO} alt="ASAP AI Interviewer Logo" className="w-5 h-5" />
             </span>
-            <span className="text-lg font-bold tracking-tight text-[#1C1C1C] font-editorial">
-              ASAP <span className="text-[#73716D] font-medium">AI Interviewer</span>
+            <span className="text-base sm:text-lg font-bold tracking-tight text-[#1C1C1C] font-editorial whitespace-nowrap">
+              ASAP{" "}
+              <span className="text-[#5E5C58] font-medium hidden sm:inline">AI Interviewer</span>
+              <span className="text-[#5E5C58] font-medium sm:hidden">AI</span>
             </span>
           </button>
 
-          <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#73716D]">
+          <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#5E5C58]">
             <a href="#how-it-works" className="hover:text-[#1C1C1C] transition-colors">
               How It Works
             </a>
@@ -229,7 +231,7 @@ const LandingPage = () => {
             <button
               type="button"
               onClick={() => navigate("/contact")}
-              className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-[#73716D] hover:text-[#1C1C1C] transition-colors cursor-pointer"
+              className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5C58] hover:text-[#1C1C1C] transition-colors cursor-pointer"
             >
               <LuMail className="text-sm" aria-hidden="true" />
               <span>Contact</span>
@@ -241,7 +243,7 @@ const LandingPage = () => {
               <button
                 type="button"
                 onClick={() => setOpenAuthModal(true)}
-                className="h-10 px-5 rounded-xl bg-[#111111] text-[#FDFCF9] text-xs font-semibold hover:bg-[#363636] transition-colors cursor-pointer"
+                className="h-9 sm:h-10 px-3.5 sm:px-5 rounded-xl bg-[#111111] text-[#FDFCF9] text-xs font-semibold hover:bg-[#363636] transition-colors cursor-pointer whitespace-nowrap"
               >
                 Login / Sign Up
               </button>
@@ -260,12 +262,12 @@ const LandingPage = () => {
 
             <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-[#1C1C1C] leading-[1.06] font-editorial">
               Rehearse real interviews.{" "}
-              <span className="text-[#73716D] font-medium">
+              <span className="text-[#5E5C58] font-medium">
                 Improve with every answer.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#73716D] leading-relaxed max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-[#5E5C58] leading-relaxed max-w-2xl mx-auto">
               Practice role-specific domain questions, anchor sessions directly in your uploaded resume, and complete timed voice or text mock interviews with transparent rubric feedback.
             </p>
 
@@ -303,7 +305,7 @@ const LandingPage = () => {
         <section id="how-it-works" className="py-16 border-t border-[#D8D6D0] space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-xl space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#73716D]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#5E5C58]">
                 How It Works
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight font-editorial">
@@ -335,7 +337,7 @@ const LandingPage = () => {
                     <h3 className="text-sm font-bold text-[#1C1C1C] font-editorial">
                       {step.title}
                     </h3>
-                    <p className="text-xs text-[#73716D] leading-relaxed">
+                    <p className="text-xs text-[#5E5C58] leading-relaxed">
                       {step.body}
                     </p>
                   </div>
@@ -358,7 +360,7 @@ const LandingPage = () => {
         {/* Three Practice Modes Overview */}
         <section id="practice-modes" className="py-16 border-t border-[#D8D6D0] space-y-8">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#73716D]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#5E5C58]">
               Three Independent Modes
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight font-editorial">
@@ -379,7 +381,7 @@ const LandingPage = () => {
                       <span className="w-10 h-10 rounded-xl neu-inset border border-[#D8D6D0] text-[#1C1C1C] flex items-center justify-center">
                         <Icon className="text-lg" aria-hidden="true" />
                       </span>
-                      <span className="text-xs font-semibold text-[#73716D] font-editorial">
+                      <span className="text-xs font-semibold text-[#5E5C58] font-editorial">
                         {item.num}
                       </span>
                     </div>
@@ -388,7 +390,7 @@ const LandingPage = () => {
                       <h3 className="text-base font-bold text-[#1C1C1C] font-editorial">
                         {item.title}
                       </h3>
-                      <p className="text-sm text-[#73716D] leading-relaxed">{item.body}</p>
+                      <p className="text-sm text-[#5E5C58] leading-relaxed">{item.body}</p>
                     </div>
 
                     <ul className="space-y-1.5 pt-1">
@@ -422,7 +424,7 @@ const LandingPage = () => {
         <section id="roles" className="py-16 border-t border-[#D8D6D0] space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="max-w-xl space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#73716D]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#5E5C58]">
                 Roles &amp; Practice Tracks
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight font-editorial">
@@ -463,14 +465,14 @@ const LandingPage = () => {
                       <LuLayers className="text-[11px]" aria-hidden="true" />
                       {role.category}
                     </span>
-                    <span className="text-[11px] text-[#73716D] font-medium">
+                    <span className="text-[11px] text-[#5E5C58] font-medium">
                       {role.rounds}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-[#1C1C1C] font-editorial">
                     {role.title}
                   </h3>
-                  <p className="text-xs text-[#73716D] leading-relaxed">{role.focus}</p>
+                  <p className="text-xs text-[#5E5C58] leading-relaxed">{role.focus}</p>
                 </div>
 
                 <button
@@ -489,7 +491,7 @@ const LandingPage = () => {
         {/* Platform Capabilities Grid */}
         <section className="py-16 border-t border-[#D8D6D0] space-y-8">
           <div className="max-w-xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#73716D]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#5E5C58]">
               Platform Architecture
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight font-editorial">
@@ -509,7 +511,7 @@ const LandingPage = () => {
                 <h3 className="text-base font-bold text-[#1C1C1C] font-editorial">
                   {feature.title}
                 </h3>
-                <p className="text-sm text-[#73716D] leading-relaxed">
+                <p className="text-sm text-[#5E5C58] leading-relaxed">
                   {feature.description}
                 </p>
               </div>
@@ -545,7 +547,7 @@ const LandingPage = () => {
 
       {/* Footer */}
       <footer className="bg-[#F5F4F0] border-t border-[#D8D6D0] px-5 sm:px-8 py-8">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#73716D]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5E5C58]">
           <div className="flex items-center gap-2.5">
             <img src={LOGO} alt="" aria-hidden="true" className="w-4 h-4" />
             <span className="font-semibold text-[#1C1C1C]">ASAP AI Interviewer</span>

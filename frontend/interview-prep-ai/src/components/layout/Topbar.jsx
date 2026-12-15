@@ -91,26 +91,30 @@ const Topbar = ({
             type="button"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label="Open account menu"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="flex items-center gap-2.5 h-10 pl-1.5 pr-2.5 rounded-xl border border-[#D8D6D0] neu-raised hover:bg-[#EBEAE6] transition-colors cursor-pointer"
           >
             {user?.profileImageUrl && !imgBroken ? (
               <img
                 src={user.profileImageUrl}
-                alt={user.name || "Account"}
+                alt=""
+                aria-hidden="true"
                 onError={() => setImgBroken(true)}
                 className="w-7 h-7 rounded-lg object-cover border border-[#D8D6D0]"
               />
             ) : (
-              <span className="w-7 h-7 rounded-lg bg-[#111111] text-[#FDFCF9] flex items-center justify-center text-xs font-bold">
+              <span
+                aria-hidden="true"
+                className="w-7 h-7 rounded-lg bg-[#111111] text-[#FDFCF9] flex items-center justify-center text-xs font-bold"
+              >
                 {(user?.name || "U").charAt(0).toUpperCase()}
               </span>
             )}
             <span className="hidden sm:inline text-xs font-semibold text-[#1C1C1C] max-w-[120px] truncate">
               {user?.name || "Account"}
             </span>
-            <LuChevronDown className="text-xs text-[#73716D]" aria-hidden="true" />
+            <span className="sr-only">Open account menu</span>
+            <LuChevronDown className="text-xs text-[#5E5C58]" aria-hidden="true" />
           </button>
 
           {menuOpen && (
@@ -123,7 +127,7 @@ const Topbar = ({
                   {user?.name || "Candidate"}
                 </p>
                 {user?.email && (
-                  <p className="text-[11px] text-[#73716D] truncate">{user.email}</p>
+                  <p className="text-[11px] text-[#5E5C58] truncate">{user.email}</p>
                 )}
               </div>
 
@@ -136,7 +140,7 @@ const Topbar = ({
                 }}
                 className="w-full px-4 py-2 text-left text-xs font-semibold text-[#363636] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] flex items-center gap-2.5 cursor-pointer"
               >
-                <LuUser className="text-sm text-[#73716D]" aria-hidden="true" />
+                <LuUser className="text-sm text-[#5E5C58]" aria-hidden="true" />
                 <span>Account Profile</span>
               </button>
 
@@ -149,7 +153,7 @@ const Topbar = ({
                 }}
                 className="w-full px-4 py-2 text-left text-xs font-semibold text-[#363636] hover:bg-[#EBEAE6] hover:text-[#1C1C1C] flex items-center gap-2.5 cursor-pointer"
               >
-                <LuMail className="text-sm text-[#73716D]" aria-hidden="true" />
+                <LuMail className="text-sm text-[#5E5C58]" aria-hidden="true" />
                 <span>Help &amp; Contact</span>
               </button>
 

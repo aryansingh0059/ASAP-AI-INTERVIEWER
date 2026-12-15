@@ -16,7 +16,7 @@ const DeleteAlertContent = ({
         >
           <LuTriangleAlert className="text-rose-700 text-base" />
         </div>
-        <p className="text-sm text-[#73716D] leading-relaxed pt-1">{content}</p>
+        <p className="text-sm text-[#5E5C58] leading-relaxed pt-1">{content}</p>
       </div>
       <div className="flex items-center justify-end gap-2.5">
         {onCancel && (

@@ -498,7 +498,7 @@ const ResumeManagement = () => {
                 <h2 className="text-base font-bold text-[#1C1C1C] mb-1 flex items-center gap-2 font-editorial">
                   <LuUpload className="text-sm text-[#363636]" aria-hidden="true" /> Upload PDF Resume
                 </h2>
-                <p className="text-xs text-[#73716D] mb-4">
+                <p className="text-xs text-[#5E5C58] mb-4">
                   Contact details are redacted before AI analysis. Files remain private to your account.
                 </p>
 
@@ -515,7 +515,6 @@ const ResumeManagement = () => {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-label="Upload PDF resume dropzone"
                     onClick={() => !isUploading && fileInputRef.current?.click()}
                     onKeyDown={(e) => {
                       if ((e.key === "Enter" || e.key === " ") && !isUploading) {
@@ -540,7 +539,7 @@ const ResumeManagement = () => {
                         <p className="text-xs font-bold text-[#1C1C1C] truncate">
                           {selectedFile.name}
                         </p>
-                        <p className="text-[11px] text-[#73716D] mt-0.5">
+                        <p className="text-[11px] text-[#5E5C58] mt-0.5">
                           {formatBytes(selectedFile.size)} · Ready to analyze
                         </p>
                       </div>
@@ -549,7 +548,7 @@ const ResumeManagement = () => {
                         <p className="text-xs font-semibold text-[#1C1C1C]">
                           Click to browse or drop PDF here
                         </p>
-                        <p className="text-[11px] text-[#73716D] mt-0.5">
+                        <p className="text-[11px] text-[#5E5C58] mt-0.5">
                           PDF only · Up to 5 MB
                         </p>
                       </div>
@@ -562,7 +561,7 @@ const ResumeManagement = () => {
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     placeholder="Target role hint (optional, e.g. Backend Engineer)"
-                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#73716D] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
+                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#5E5C58] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
 
                   <input
@@ -571,7 +570,7 @@ const ResumeManagement = () => {
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value)}
                     placeholder="Experience hint (optional, e.g. 2 years)"
-                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#73716D] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
+                    className="w-full text-xs text-[#1C1C1C] placeholder:text-[#5E5C58] neu-inset rounded-xl px-3.5 py-2.5 border border-[#D8D6D0] focus:border-[#1C1C1C] focus:bg-[#FDFCF9]"
                   />
 
                   {uploadError && (
@@ -605,7 +604,7 @@ const ResumeManagement = () => {
               <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-sm font-bold text-[#1C1C1C]">Saved Resumes</h2>
-                  <span className="text-[11px] text-[#73716D] font-medium">
+                  <span className="text-[11px] text-[#5E5C58] font-medium">
                     {resumes.length} total
                   </span>
                 </div>
@@ -648,14 +647,14 @@ const ResumeManagement = () => {
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
                               <StatusBadge status={item.processingStatus || "completed"} />
-                              <span className="text-[11px] text-[#73716D]">
+                              <span className="text-[11px] text-[#5E5C58]">
                                 {formatBytes(item.fileMetadata?.sizeBytes)}
                                 {item.fileMetadata?.pageCount
                                   ? ` · ${item.fileMetadata.pageCount}p`
                                   : ""}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[#73716D] mt-1">
+                            <p className="text-[11px] text-[#5E5C58] mt-1">
                               {item.createdAt
                                 ? moment(item.createdAt).format("MMM D, YYYY")
                                 : ""}
@@ -667,7 +666,7 @@ const ResumeManagement = () => {
                             aria-label={`Delete ${item.fileMetadata?.originalName || "resume"}`}
                             title="Delete resume"
                             onClick={() => setDeleteTarget(item)}
-                            className="p-1.5 text-[#73716D] hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                            className="p-1.5 text-[#5E5C58] hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
                           >
                             <LuTrash2 className="text-sm" aria-hidden="true" />
                           </button>

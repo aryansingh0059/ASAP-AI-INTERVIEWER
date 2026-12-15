@@ -108,7 +108,7 @@ const SummaryCard = ({
             <h3 className="text-sm font-bold text-[#1C1C1C] leading-snug truncate font-editorial">
               {role || "Untitled Role"}
             </h3>
-            <p className="text-xs text-[#73716D] mt-0.5 line-clamp-1">
+            <p className="text-xs text-[#5E5C58] mt-0.5 line-clamp-1">
               {topicsToFocus || "General topics"}
             </p>
           </div>
@@ -154,14 +154,14 @@ const SummaryCard = ({
               Generating personalized questions in the background. Open session to track live progress.
             </div>
           ) : (
-            <p className="text-xs text-[#73716D] line-clamp-2 leading-relaxed">
+            <p className="text-xs text-[#5E5C58] line-clamp-2 leading-relaxed">
               {description || "Tailored technical questions and suggested answers ready for practice."}
             </p>
           )}
         </div>
 
         <div className="pt-3 border-t border-[#D8D6D0] flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#73716D]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5E5C58]">
             <LuCalendar className="text-xs" aria-hidden="true" />
             {lastUpdated || "Recently updated"}
           </span>

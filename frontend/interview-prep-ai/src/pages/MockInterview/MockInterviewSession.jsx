@@ -336,7 +336,7 @@ const MockInterviewSession = ({
                 machine.haltAllVoiceIO();
                 navigate("/interviews");
               }}
-              className="inline-flex items-center gap-1.5 text-xs text-[#73716D] hover:text-[#1C1C1C] mb-1.5 cursor-pointer font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-[#5E5C58] hover:text-[#1C1C1C] mb-1.5 cursor-pointer font-medium transition-colors"
             >
               <LuArrowLeft aria-hidden="true" /> Interview History
             </button>
@@ -364,7 +364,7 @@ const MockInterviewSession = ({
                   type="button"
                   onClick={() => machine.switchInteractionMode("voice")}
                   className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors ${
-                    isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#73716D] hover:text-[#1C1C1C]"
+                    isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#5E5C58] hover:text-[#1C1C1C]"
                   }`}
                 >
                   <LuMic className="text-xs" /> Voice
@@ -373,7 +373,7 @@ const MockInterviewSession = ({
                   type="button"
                   onClick={() => machine.switchInteractionMode("text")}
                   className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors ${
-                    !isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#73716D] hover:text-[#1C1C1C]"
+                    !isVoiceMode ? "bg-[#111111] text-[#FDFCF9]" : "text-[#5E5C58] hover:text-[#1C1C1C]"
                   }`}
                 >
                   <LuKeyboard className="text-xs" /> Text Mode
@@ -492,7 +492,7 @@ const MockInterviewSession = ({
                   {/* Live Interim Transcript Preview (Never Auto-Submitted) */}
                   {machine.stt.isListening && (
                     <div className="bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl px-4 py-3 text-xs neu-inset">
-                      <span className="font-bold uppercase tracking-wider text-[#73716D] block mb-1">
+                      <span className="font-bold uppercase tracking-wider text-[#5E5C58] block mb-1">
                         Live Speech Preview (Confirm below before submitting)
                       </span>
                       <p className="text-[#363636] italic min-h-[20px]">
@@ -501,7 +501,7 @@ const MockInterviewSession = ({
                     </div>
                   )}
 
-                  <p className="text-[11px] text-[#73716D] leading-relaxed">
+                  <p className="text-[11px] text-[#5E5C58] leading-relaxed">
                     {machine.stt.privacyNotice}
                   </p>
                 </div>
@@ -521,7 +521,7 @@ const MockInterviewSession = ({
                       ? "Confirmed & Editable Answer Transcript"
                       : "Your Written Response"}
                   </label>
-                  <span className="text-[11px] text-[#73716D]">
+                  <span className="text-[11px] text-[#5E5C58]">
                     {machine.answerDraft.length} / 8000
                   </span>
                 </div>
@@ -609,7 +609,7 @@ const MockInterviewSession = ({
                   className="w-full flex items-center justify-between pb-3 border-b border-[#D8D6D0] cursor-pointer text-left"
                 >
                   <span className="text-sm font-bold text-[#1C1C1C] flex items-center gap-1.5">
-                    <LuHistory className="text-base text-[#73716D]" aria-hidden="true" />
+                    <LuHistory className="text-base text-[#5E5C58]" aria-hidden="true" />
                     <span>Question History ({turns.length})</span>
                   </span>
                   <span className="text-xs font-semibold text-[#1C1C1C] underline underline-offset-2">
@@ -620,7 +620,7 @@ const MockInterviewSession = ({
                 {showHistoryPanel && (
                   <div className="pt-3">
                     {turns.length === 0 ? (
-                      <p className="text-xs text-[#73716D] py-6 text-center">
+                      <p className="text-xs text-[#5E5C58] py-6 text-center">
                         Submitted and skipped questions appear here (preserved across refreshes).
                       </p>
                     ) : (
@@ -681,7 +681,7 @@ const MockInterviewSession = ({
                 </p>
               </div>
 
-              <div className="bg-[#363636] border border-[#73716D]/40 rounded-2xl px-6 py-4 text-center shrink-0">
+              <div className="bg-[#363636] border border-[#5E5C58]/40 rounded-2xl px-6 py-4 text-center shrink-0">
                 <p className="text-[11px] uppercase tracking-wider text-[#C8BEB0] font-semibold">
                   Overall Score
                 </p>
@@ -724,7 +724,7 @@ const MockInterviewSession = ({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#73716D] mt-0.5">
+                  <p className="text-xs text-[#5E5C58] mt-0.5">
                     Includes weighted criterion scoring, missing concepts, suggested improved answers, export, and print view.
                   </p>
                 </div>
@@ -746,7 +746,7 @@ const MockInterviewSession = ({
                     key={item.key}
                     className="bg-[#FDFCF9] border border-[#D8D6D0] rounded-2xl p-4 neu-raised"
                   >
-                    <p className="text-[11px] font-semibold text-[#73716D] min-h-[30px]">
+                    <p className="text-[11px] font-semibold text-[#5E5C58] min-h-[30px]">
                       {item.label}
                     </p>
                     <p className="text-2xl font-bold font-editorial text-[#1C1C1C] mt-1">{score}</p>
@@ -787,7 +787,7 @@ const MockInterviewSession = ({
                 Turn-by-Turn Transcript &amp; Evidence-Based Feedback
               </h3>
               {turns.length === 0 ? (
-                <p className="text-xs text-[#73716D]">No turns were recorded.</p>
+                <p className="text-xs text-[#5E5C58]">No turns were recorded.</p>
               ) : (
                 <div className="space-y-4">
                   {turns.map((turn, idx) => (
@@ -827,7 +827,7 @@ const MockInterviewSession = ({
                                 {turn.evaluation.evidenceBasedFeedback}
                               </p>
                               {turn.evaluation.gaps?.length > 0 && (
-                                <p className="text-[#73716D]">
+                                <p className="text-[#5E5C58]">
                                   <span className="font-semibold text-[#1C1C1C]">Gaps noted: </span>
                                   {turn.evaluation.gaps.join(" · ")}
                                 </p>

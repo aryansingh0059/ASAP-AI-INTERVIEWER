@@ -16,7 +16,7 @@ const TopicBarChart = ({ topics = [] }) => {
             <div className="flex items-center justify-between gap-3 text-xs">
               <div className="min-w-0 flex items-center gap-2">
                 <span className="font-semibold text-[#1C1C1C] truncate">{tp.topic}</span>
-                <span className="text-[11px] text-[#73716D] shrink-0">
+                <span className="text-[11px] text-[#5E5C58] shrink-0">
                   {tp.answeredCount}/{tp.questionsAsked} answered
                 </span>
               </div>
@@ -32,7 +32,7 @@ const TopicBarChart = ({ topics = [] }) => {
                   style={{
                     width: `${Math.max(4, score)}%`,
                     backgroundColor:
-                      score >= 75 ? "#1C1C1C" : score >= 50 ? "#525252" : "#73716D",
+                      score >= 75 ? "#1C1C1C" : score >= 50 ? "#525252" : "#5E5C58",
                   }}
                 />
               )}

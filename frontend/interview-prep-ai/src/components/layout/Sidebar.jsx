@@ -108,7 +108,7 @@ const SidebarContent = ({
               <span className="block text-sm font-bold tracking-tight text-[#1C1C1C] truncate font-editorial">
                 ASAP AI
               </span>
-              <span className="block text-[11px] font-medium text-[#73716D] truncate">
+              <span className="block text-[11px] font-medium text-[#5E5C58] truncate">
                 Interview Studio
               </span>
             </div>
@@ -132,7 +132,7 @@ const SidebarContent = ({
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#73716D] hover:bg-[#FDFCF9] hover:text-[#1C1C1C] cursor-pointer transition-colors"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#5E5C58] hover:bg-[#FDFCF9] hover:text-[#1C1C1C] cursor-pointer transition-colors"
             >
               <LuChevronLeft className="text-base" />
             </button>
@@ -163,7 +163,7 @@ const SidebarContent = ({
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {(!collapsed || isMobile) && (
-              <p className="px-3 mb-2 text-[10px] font-semibold tracking-widest uppercase text-[#73716D]">
+              <p className="px-3 mb-2 text-[10px] font-semibold tracking-widest uppercase text-[#5E5C58]">
                 {group.label}
               </p>
             )}
@@ -190,7 +190,7 @@ const SidebarContent = ({
                     >
                       <Icon
                         className={`text-base shrink-0 ${
-                          active ? "text-[#C8BEB0]" : "text-[#73716D]"
+                          active ? "text-[#C8BEB0]" : "text-[#5E5C58]"
                         }`}
                         aria-hidden="true"
                       />

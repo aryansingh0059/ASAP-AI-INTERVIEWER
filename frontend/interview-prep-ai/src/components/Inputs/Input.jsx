@@ -20,7 +20,7 @@ const Input = ({ value, onChange, label, placeholder, type = "text", min, requir
           placeholder={placeholder}
           min={min}
           required={required}
-          className="w-full bg-transparent outline-none text-[#1C1C1C] placeholder:text-[#73716D]"
+          className="w-full bg-transparent outline-none text-[#1C1C1C] placeholder:text-[#5E5C58]"
           value={value}
           onChange={(e) => onChange(e)}
         />
@@ -30,7 +30,7 @@ const Input = ({ value, onChange, label, placeholder, type = "text", min, requir
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="text-[#73716D] hover:text-[#1C1C1C] cursor-pointer p-1 rounded-md shrink-0"
+            className="text-[#5E5C58] hover:text-[#1C1C1C] cursor-pointer p-1 rounded-md shrink-0"
           >
             {showPassword ? (
               <FaRegEye size={18} aria-hidden="true" />

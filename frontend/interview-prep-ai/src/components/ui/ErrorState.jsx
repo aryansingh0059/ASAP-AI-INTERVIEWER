@@ -20,7 +20,7 @@ const ErrorState = ({
         <LuTriangleAlert className="text-xl" />
       </div>
       <h3 className="text-base font-bold text-[#1C1C1C] font-editorial">{title}</h3>
-      <p className="text-xs text-[#73716D] mt-1.5 max-w-md leading-relaxed">
+      <p className="text-xs text-[#5E5C58] mt-1.5 max-w-md leading-relaxed">
         {message}
       </p>
       {onRetry && (

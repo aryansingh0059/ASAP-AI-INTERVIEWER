@@ -83,7 +83,7 @@ const AIResponsePreview = ({content}) => {
                         return <tr>{children}</tr>;
                     },
                     th({children}){
-                        return <th className='px-3 py-2 text-left text-xs font-medium text-[#73716D] uppercase tracking-wider'>{children}</th>;
+                        return <th className='px-3 py-2 text-left text-xs font-medium text-[#5E5C58] uppercase tracking-wider'>{children}</th>;
                     },
                     td({children}){
                         return <td className='px-3 py-2 whitespace-nowrap text-sm text-[#1C1C1C]'>{children}</td>;
@@ -115,14 +115,14 @@ function CodeBlock({code, language}){
     return <div className='relative my-6 rounded-xl overflow-hidden bg-[#F5F4F0] border border-[#D8D6D0]'>
         <div className='flex items-center justify-between px-4 py-2 bg-[#EBEAE6] border-b border-[#D8D6D0]'>
             <div className='flex items-center space-x-2'>
-                <LuCode size={16} className='text-[#73716D]'/>
+                <LuCode size={16} className='text-[#5E5C58]'/>
                 <span className='text-xs font-semibold text-[#363636] uppercase tracking-wide'>
                     {language || "Code"}
                 </span>
             </div>
             <button
                 onClick={copyCode}
-                className='text-[#73716D] hover:text-[#1C1C1C] focus:outline-none relative group'
+                className='text-[#5E5C58] hover:text-[#1C1C1C] focus:outline-none relative group'
                 aria-label='Copy code'
             >
                 {copied ? (

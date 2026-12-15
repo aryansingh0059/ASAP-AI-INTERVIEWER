@@ -306,7 +306,7 @@ const AssessmentReport = () => {
             <p className="text-sm font-semibold text-[#1C1C1C]">
               Loading Assessment Report...
             </p>
-            <p className="text-xs text-[#73716D]">
+            <p className="text-xs text-[#5E5C58]">
               Checking report status and rubric evaluation state.
             </p>
           </div>
@@ -320,7 +320,7 @@ const AssessmentReport = () => {
               <h2 className="text-base font-bold font-editorial text-[#1C1C1C]">
                 Could Not Load Assessment Report
               </h2>
-              <p className="text-xs text-[#73716D] mt-1">{errorMsg}</p>
+              <p className="text-xs text-[#5E5C58] mt-1">{errorMsg}</p>
             </div>
             <div className="flex justify-center gap-3">
               <button
@@ -345,7 +345,7 @@ const AssessmentReport = () => {
                 <h1 className="text-xl font-bold font-editorial text-[#1C1C1C] mt-2">
                   Generating Your Detailed Assessment Report
                 </h1>
-                <p className="text-xs text-[#73716D]">
+                <p className="text-xs text-[#5E5C58]">
                   {STAGE_LABELS[reportData?.processingStage] ||
                     "Processing assessment evaluation..."}
                 </p>
@@ -354,7 +354,7 @@ const AssessmentReport = () => {
                 <p className="text-2xl font-bold font-editorial text-[#1C1C1C]">
                   {reportData?.processingProgress ?? 0}%
                 </p>
-                <p className="text-[11px] text-[#73716D] uppercase tracking-wide">
+                <p className="text-[11px] text-[#5E5C58] uppercase tracking-wide">
                   Status: {status}
                 </p>
               </div>
@@ -369,7 +369,7 @@ const AssessmentReport = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#73716D] pt-1">
+            <div className="flex items-center justify-between text-xs text-[#5E5C58] pt-1">
               <span>
                 Rubric: {reportData?.rubricId} ({reportData?.rubricVersion})
               </span>
@@ -393,12 +393,12 @@ const AssessmentReport = () => {
                 <h1 className="text-lg font-bold font-editorial text-[#1C1C1C]">
                   Assessment Report Generation Failed
                 </h1>
-                <p className="text-xs text-[#73716D]">
+                <p className="text-xs text-[#5E5C58]">
                   {reportData?.processingError?.message ||
                     "An unexpected error interrupted evaluation. Your interview transcript is safely preserved."}
                 </p>
                 {reportData?.processingError?.code && (
-                  <p className="text-[11px] font-mono text-[#73716D]">
+                  <p className="text-[11px] font-mono text-[#5E5C58]">
                     Error code: {reportData.processingError.code}
                   </p>
                 )}
@@ -430,7 +430,7 @@ const AssessmentReport = () => {
             <div className="bg-[#1C1C1C] text-[#FDFCF9] rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[#363636] shadow-sm">
               <div className="space-y-3 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 bg-[#363636] text-[#FDFCF9] border border-[#73716D]/50 px-3 py-1 rounded-full text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 bg-[#363636] text-[#FDFCF9] border border-[#5E5C58]/50 px-3 py-1 rounded-full text-xs font-semibold">
                     <LuAward className="text-[#C8BEB0]" aria-hidden="true" /> Evidence-Based Assessment
                   </span>
                   <span
@@ -438,7 +438,7 @@ const AssessmentReport = () => {
                   >
                     {completionBadge.label}
                   </span>
-                  <span className="text-[11px] font-mono text-[#C8BEB0] px-2.5 py-1 rounded-full bg-[#363636]/70 border border-[#73716D]/40">
+                  <span className="text-[11px] font-mono text-[#C8BEB0] px-2.5 py-1 rounded-full bg-[#363636]/70 border border-[#5E5C58]/40">
                     {reportData.rubricId} · {reportData.rubricVersion}
                   </span>
                 </div>
@@ -476,7 +476,7 @@ const AssessmentReport = () => {
                 </div>
               </div>
 
-              <div className="bg-[#363636] border border-[#73716D]/40 rounded-2xl px-7 py-5 text-center shrink-0">
+              <div className="bg-[#363636] border border-[#5E5C58]/40 rounded-2xl px-7 py-5 text-center shrink-0">
                 <p className="text-[11px] uppercase tracking-wider text-[#C8BEB0] font-semibold">
                   Deterministic Score
                 </p>
@@ -497,11 +497,11 @@ const AssessmentReport = () => {
                   <h2 className="text-base font-bold font-editorial text-[#1C1C1C]">
                     Weighted Rubric Breakdown
                   </h2>
-                  <p className="text-xs text-[#73716D]">
+                  <p className="text-xs text-[#5E5C58]">
                     Calculated deterministically in backend code from observable answer ratings.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#73716D]">
+                <span className="text-xs font-mono text-[#5E5C58]">
                   Rubric {reportData.rubricVersion}
                 </span>
               </div>
@@ -522,7 +522,7 @@ const AssessmentReport = () => {
                     </div>
                     <p className="text-2xl font-bold font-editorial text-[#1C1C1C]">
                       {criterion.score}
-                      <span className="text-xs text-[#73716D] font-normal font-sans">/100</span>
+                      <span className="text-xs text-[#5E5C58] font-normal font-sans">/100</span>
                     </p>
                     <div className="w-full h-1.5 bg-[#D8D6D0] rounded-full overflow-hidden">
                       <div
@@ -551,7 +551,7 @@ const AssessmentReport = () => {
                         <p className="text-sm font-bold text-[#1C1C1C] truncate">
                           {tc.topic}
                         </p>
-                        <p className="text-xs text-[#73716D] mt-0.5">
+                        <p className="text-xs text-[#5E5C58] mt-0.5">
                           {tc.answeredCount} answered · {tc.skippedCount} skipped
                         </p>
                       </div>
@@ -599,7 +599,7 @@ const AssessmentReport = () => {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[#73716D]">
+                  <p className="text-xs text-[#5E5C58]">
                     No critical missing concepts flagged across answered turns.
                   </p>
                 )}
@@ -632,7 +632,7 @@ const AssessmentReport = () => {
                           {rec.priority || "medium"} priority
                         </span>
                       </div>
-                      <p className="text-xs text-[#73716D]">{rec.reason}</p>
+                      <p className="text-xs text-[#5E5C58]">{rec.reason}</p>
                       <p className="text-xs text-[#1C1C1C] font-medium bg-[#EBEAE6] border border-[#D8D6D0] rounded-lg p-2.5">
                         Practice: {rec.suggestedPractice}
                       </p>
@@ -655,7 +655,7 @@ const AssessmentReport = () => {
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       activeTab === "review"
                         ? "bg-[#FDFCF9] text-[#1C1C1C] shadow-xs"
-                        : "text-[#73716D] hover:text-[#1C1C1C]"
+                        : "text-[#5E5C58] hover:text-[#1C1C1C]"
                     }`}
                   >
                     Detailed Review
@@ -666,7 +666,7 @@ const AssessmentReport = () => {
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       activeTab === "transcript"
                         ? "bg-[#FDFCF9] text-[#1C1C1C] shadow-xs"
-                        : "text-[#73716D] hover:text-[#1C1C1C]"
+                        : "text-[#5E5C58] hover:text-[#1C1C1C]"
                     }`}
                   >
                     Interview Transcript
@@ -703,7 +703,7 @@ const AssessmentReport = () => {
                                 </span>
                               )}
                               {!q.skipped && q.insufficientEvidence && (
-                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#EBEAE6] text-[#73716D] border border-[#D8D6D0] font-medium">
+                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#EBEAE6] text-[#5E5C58] border border-[#D8D6D0] font-medium">
                                   Insufficient Detail
                                 </span>
                               )}
@@ -721,7 +721,7 @@ const AssessmentReport = () => {
                         </div>
 
                         <div className="bg-[#EBEAE6] border border-[#D8D6D0] rounded-xl p-3 space-y-1 neu-inset">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#73716D]">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5E5C58]">
                             Your Answer
                           </p>
                           <p className="text-xs text-[#1C1C1C] whitespace-pre-wrap leading-relaxed">
@@ -732,7 +732,7 @@ const AssessmentReport = () => {
                         </div>
 
                         <div className="space-y-1">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#73716D]">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5E5C58]">
                             Evidence-Based Feedback
                           </p>
                           <p className="text-xs text-[#363636] leading-relaxed">

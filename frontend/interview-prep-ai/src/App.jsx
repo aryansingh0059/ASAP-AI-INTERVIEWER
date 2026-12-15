@@ -27,7 +27,7 @@ const RouteFallback = () => (
   >
     <div className="flex flex-col items-center gap-3">
       <div className="w-8 h-8 rounded-full border-2 border-[#D8D6D0] border-t-[#1C1C1C] animate-spin" />
-      <p className="text-xs font-semibold text-[#73716D]">Loading workspace...</p>
+      <p className="text-xs font-semibold text-[#5E5C58]">Loading workspace...</p>
     </div>
   </div>
 );

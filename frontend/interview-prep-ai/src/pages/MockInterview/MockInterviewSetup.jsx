@@ -192,7 +192,7 @@ const MockInterviewSetup = () => {
                 onClick={() => navigate("/interviews")}
                 className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl border border-[#D8D6D0] neu-raised text-xs font-semibold text-[#1C1C1C] hover:bg-[#EBEAE6] cursor-pointer"
               >
-                <LuHistory className="text-sm text-[#73716D]" aria-hidden="true" />
+                <LuHistory className="text-sm text-[#5E5C58]" aria-hidden="true" />
                 <span>Interview History</span>
               </button>
               <button
@@ -212,7 +212,7 @@ const MockInterviewSetup = () => {
         <form onSubmit={handleStart} className="lg:col-span-8 neu-elevated border border-[#D8D6D0] rounded-2xl p-6 sm:p-8 space-y-5">
           <div>
             <h2 className="text-base font-bold text-[#1C1C1C] font-editorial">Step 1 &amp; 2: Interview Context &amp; Preferences</h2>
-            <p className="text-xs text-[#73716D] mt-0.5">
+            <p className="text-xs text-[#5E5C58] mt-0.5">
               Suggested answers stay hidden during the active interview so you get authentic assessment feedback.
             </p>
           </div>
@@ -235,10 +235,12 @@ const MockInterviewSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#363636] mb-1.5">
+              <label htmlFor="mock-setup-resume" className="block text-xs font-semibold text-[#363636] mb-1.5">
                 Optional Analyzed Resume
               </label>
               <select
+                id="mock-setup-resume"
+                aria-label="Optional Analyzed Resume"
                 value={selectedResumeId}
                 onChange={(e) => handleSelectResume(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] border border-[#D8D6D0] rounded-xl neu-raised focus:border-[#1C1C1C]"
@@ -254,7 +256,7 @@ const MockInterviewSetup = () => {
           </div>
 
           {selectedResume && (
-            <div className="neu-inset border border-[#D8D6D0] rounded-xl p-3.5 text-xs text-[#73716D] flex items-start gap-2">
+            <div className="neu-inset border border-[#D8D6D0] rounded-xl p-3.5 text-xs text-[#5E5C58] flex items-start gap-2">
               <LuShieldCheck className="text-[#1C1C1C] shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-[#1C1C1C]">Grounded Context Active: </span>
@@ -279,7 +281,7 @@ const MockInterviewSetup = () => {
                     className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       difficulty === level
                         ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                        : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                        : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                     }`}
                   >
                     {level}
@@ -302,7 +304,7 @@ const MockInterviewSetup = () => {
                     className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                       Number(durationMinutes) === mins
                         ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                        : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                        : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                     }`}
                   >
                     {mins}m
@@ -326,7 +328,7 @@ const MockInterviewSetup = () => {
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                     interviewType === type
                       ? "neu-inset border-[#1C1C1C] text-[#1C1C1C]"
-                      : "neu-raised border-[#D8D6D0] text-[#73716D] hover:bg-[#EBEAE6]"
+                      : "neu-raised border-[#D8D6D0] text-[#5E5C58] hover:bg-[#EBEAE6]"
                   }`}
                 >
                   {type}
@@ -350,10 +352,12 @@ const MockInterviewSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#363636] mb-1.5">
+              <label htmlFor="mock-setup-language" className="block text-xs font-semibold text-[#363636] mb-1.5">
                 Language
               </label>
               <select
+                id="mock-setup-language"
+                aria-label="Interview Language"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm text-[#1C1C1C] border border-[#D8D6D0] rounded-xl neu-raised focus:border-[#1C1C1C]"
@@ -400,7 +404,7 @@ const MockInterviewSetup = () => {
                     </span>
                   )}
                 </div>
-                <p className={`text-[11px] mt-1 ${interactionMode === "voice" ? "text-[#C8BEB0]" : "text-[#73716D]"}`}>
+                <p className={`text-[11px] mt-1 ${interactionMode === "voice" ? "text-[#C8BEB0]" : "text-[#5E5C58]"}`}>
                   AI speaks questions, listens via mic (with permission), and lets you confirm transcripts.
                 </p>
               </button>
@@ -416,13 +420,13 @@ const MockInterviewSetup = () => {
                 }`}
               >
                 <div className="text-xs font-bold">Text-Only Interview</div>
-                <p className={`text-[11px] mt-1 ${interactionMode === "text" ? "text-[#C8BEB0]" : "text-[#73716D]"}`}>
+                <p className={`text-[11px] mt-1 ${interactionMode === "text" ? "text-[#C8BEB0]" : "text-[#5E5C58]"}`}>
                   Read questions and type responses directly without activating microphone capture.
                 </p>
               </button>
             </div>
             {interactionMode === "voice" && (
-              <p className="text-[11px] text-[#73716D] mt-2">
+              <p className="text-[11px] text-[#5E5C58] mt-2">
                 Privacy notice: Browser Speech Recognition may stream microphone audio to your browser vendor&apos;s remote speech service. ASAP AI Interviewer does not record or store raw audio.
               </p>
             )}
@@ -435,7 +439,7 @@ const MockInterviewSetup = () => {
           )}
 
           <div className="pt-2 border-t border-[#D8D6D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-[11px] text-[#73716D] inline-flex items-center gap-1.5">
+            <span className="text-[11px] text-[#5E5C58] inline-flex items-center gap-1.5">
               <LuClock className="text-xs" />
               Server timer begins immediately when question 1 loads.
             </span>
@@ -505,7 +509,7 @@ const MockInterviewSetup = () => {
 
           <div className="neu-elevated border border-[#D8D6D0] rounded-2xl p-6 space-y-3">
             <h3 className="text-sm font-bold text-[#1C1C1C]">What Happens Next</h3>
-            <ul className="space-y-2 text-xs text-[#73716D]">
+            <ul className="space-y-2 text-xs text-[#5E5C58]">
               <li className="flex items-start gap-2">
                 <LuCheck className="text-[#1C1C1C] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>Questions adapt with follow-ups based on your answers.</span>

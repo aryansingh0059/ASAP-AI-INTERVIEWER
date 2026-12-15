@@ -178,7 +178,7 @@ const PracticeSessions = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:flex-initial">
               <LuSearch
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#73716D] text-sm"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5E5C58] text-sm"
                 aria-hidden="true"
               />
               <input
@@ -187,7 +187,7 @@ const PracticeSessions = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search role or topic..."
-                className="w-full sm:w-56 h-10 pl-9 pr-3 rounded-xl border border-[#D8D6D0] neu-inset text-xs text-[#1C1C1C] placeholder:text-[#73716D] focus:bg-[#FDFCF9] focus:border-[#1C1C1C]"
+                className="w-full sm:w-56 h-10 pl-9 pr-3 rounded-xl border border-[#D8D6D0] neu-inset text-xs text-[#1C1C1C] placeholder:text-[#5E5C58] focus:bg-[#FDFCF9] focus:border-[#1C1C1C]"
               />
             </div>
 

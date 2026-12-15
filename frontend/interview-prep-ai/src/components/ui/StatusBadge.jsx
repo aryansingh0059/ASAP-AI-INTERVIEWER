@@ -60,7 +60,7 @@ const STATUS_MAP = {
   },
   unavailable: {
     label: "Assessment Unavailable",
-    tone: "bg-[#EBEAE6] text-[#73716D] border-[#D8D6D0]",
+    tone: "bg-[#EBEAE6] text-[#5E5C58] border-[#D8D6D0]",
     icon: "minus",
   },
 };

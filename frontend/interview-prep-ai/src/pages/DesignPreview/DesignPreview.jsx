@@ -17,7 +17,7 @@ const PALETTE_SWATCHES = [
   { name: "Elevated Surface", hex: "#FDFCF9", role: "Raised Tactile Cards & Sheets", text: "#1C1C1C" },
   { name: "Border Stone", hex: "#D8D6D0", role: "Hairline Structural Dividers", text: "#1C1C1C" },
   { name: "Warm Accent", hex: "#C8BEB0", role: "Sculptural Highlights & Active Markers", text: "#1C1C1C" },
-  { name: "Secondary Text", hex: "#73716D", role: "Metadata & Descriptive Copy", text: "#FDFCF9" },
+  { name: "Secondary Text", hex: "#5E5C58", role: "Metadata & Descriptive Copy", text: "#FDFCF9" },
   { name: "Charcoal", hex: "#363636", role: "Secondary Controls & Charts", text: "#FDFCF9" },
   { name: "Primary Ink & CTA", hex: "#1C1C1C", role: "Headings & Body Contrast", text: "#FDFCF9" },
   { name: "Obsidian Action", hex: "#111111", role: "Solid Primary Buttons", text: "#FDFCF9" },
@@ -69,7 +69,7 @@ const DesignPreview = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#73716D] hover:text-[#1C1C1C] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5C58] hover:text-[#1C1C1C] transition-colors"
             >
               <LuArrowLeft aria-hidden="true" />
               <span>Return to App</span>
@@ -83,7 +83,7 @@ const DesignPreview = () => {
             </span>
           </div>
 
-          <span className="text-[11px] font-medium px-3 py-1 rounded-full border border-[#D8D6D0] text-[#73716D] bg-[#FDFCF9]">
+          <span className="text-[11px] font-medium px-3 py-1 rounded-full border border-[#D8D6D0] text-[#5E5C58] bg-[#FDFCF9]">
             Warm Monochromatic Soft UI
           </span>
         </div>
@@ -93,7 +93,7 @@ const DesignPreview = () => {
         {/* 1. Editorial Landing Hero & Preserved Video Composition */}
         <section className="space-y-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[#73716D]">
+            <p className="text-xs font-semibold tracking-widest uppercase text-[#5E5C58]">
               Editorial Hero Composition
             </p>
             <h1
@@ -101,11 +101,11 @@ const DesignPreview = () => {
               style={{ fontFamily: '"Space Grotesk", "Manrope", sans-serif' }}
             >
               Prepare with precision.{" "}
-              <span className="text-[#73716D] font-medium">
+              <span className="text-[#5E5C58] font-medium">
                 Interview with calm clarity.
               </span>
             </h1>
-            <p className="text-base text-[#73716D] leading-relaxed max-w-2xl">
+            <p className="text-base text-[#5E5C58] leading-relaxed max-w-2xl">
               Domain Q&amp;A, resume-grounded preparation, and timed conversational interviews scored transparently against versioned rubrics—crafted in a calm, distraction-free studio.
             </p>
 
@@ -148,7 +148,7 @@ const DesignPreview = () => {
                 aria-label="ASAP AI Interviewer product demonstration video preview"
               />
             </div>
-            <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#73716D]">
+            <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E5C58]">
               <span>Product Walkthrough Frame · Natural aspect ratio preserved, zero decorative clutter</span>
               <span className="font-medium text-[#363636]">Ready for updated demo video asset</span>
             </div>
@@ -164,7 +164,7 @@ const DesignPreview = () => {
             >
               1. Warm Neutral Color System
             </h2>
-            <p className="text-sm text-[#73716D] mt-1">
+            <p className="text-sm text-[#5E5C58] mt-1">
               Zero generic AI purples, indigos, or glowing gradients. Material depth replaces decorative color.
             </p>
           </div>
@@ -189,7 +189,7 @@ const DesignPreview = () => {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#1C1C1C]">{swatch.name}</p>
-                  <p className="text-[11px] text-[#73716D] leading-snug mt-0.5">
+                  <p className="text-[11px] text-[#5E5C58] leading-snug mt-0.5">
                     {swatch.role}
                   </p>
                 </div>
@@ -207,7 +207,7 @@ const DesignPreview = () => {
             >
               2. Sculptural AI Interviewer Identity
             </h2>
-            <p className="text-sm text-[#73716D] mt-1">
+            <p className="text-sm text-[#5E5C58] mt-1">
               Click a live session state below to preview tactile monochromatic transitions without neon glows.
             </p>
           </div>
@@ -239,7 +239,7 @@ const DesignPreview = () => {
                       : orbState === "listening"
                       ? "border-[#363636] scale-95"
                       : orbState === "thinking" || orbState === "evaluating"
-                      ? "border-[#73716D] scale-100"
+                      ? "border-[#5E5C58] scale-100"
                       : "border-[#D8D6D0]"
                   }`}
                   style={
@@ -275,7 +275,7 @@ const DesignPreview = () => {
                 </div>
               </div>
 
-              <p className="text-xs text-[#73716D] text-center mt-4 max-w-xs">
+              <p className="text-xs text-[#5E5C58] text-center mt-4 max-w-xs">
                 {ORB_STATES.find((s) => s.key === orbState)?.desc}
               </p>
             </div>
@@ -302,7 +302,7 @@ const DesignPreview = () => {
                           : {
                               ...neuRaised,
                               borderColor: "#D8D6D0",
-                              color: "#73716D",
+                              color: "#5E5C58",
                             }
                       }
                     >
@@ -313,7 +313,7 @@ const DesignPreview = () => {
               </div>
 
               <div className="rounded-2xl p-5 border border-[#D8D6D0] bg-[#F5F4F0] space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#73716D]">
+                <div className="flex items-center justify-between text-xs text-[#5E5C58]">
                   <span className="font-semibold text-[#1C1C1C]">
                     Question 02 · Distributed Caching
                   </span>
@@ -336,7 +336,7 @@ const DesignPreview = () => {
             >
               3. Tactile Soft UI Controls &amp; Surfaces
             </h2>
-            <p className="text-sm text-[#73716D] mt-1">
+            <p className="text-sm text-[#5E5C58] mt-1">
               Softly recessed text fields paired with clear hairline boundaries and crisp pressed states.
             </p>
           </div>
@@ -385,7 +385,7 @@ const DesignPreview = () => {
                         style={
                           selected
                             ? { ...neuInset, borderColor: "#1C1C1C", color: "#1C1C1C" }
-                            : { ...neuRaised, borderColor: "#D8D6D0", color: "#73716D" }
+                            : { ...neuRaised, borderColor: "#D8D6D0", color: "#5E5C58" }
                         }
                       >
                         {lvl}
@@ -417,7 +417,7 @@ const DesignPreview = () => {
                         style={
                           sampleMode === tab.id
                             ? { backgroundColor: "#111111", color: "#FDFCF9" }
-                            : { color: "#73716D" }
+                            : { color: "#5E5C58" }
                         }
                       >
                         {tab.label}
@@ -437,7 +437,7 @@ const DesignPreview = () => {
                     ? "Resume-Based Practice"
                     : "Domain & Stack Practice"}
                 </h3>
-                <p className="text-xs text-[#73716D] leading-relaxed">
+                <p className="text-xs text-[#5E5C58] leading-relaxed">
                   {sampleMode === "mock"
                     ? "Timed voice and text questioning with adaptive follow-ups and transparent rubric scoring."
                     : sampleMode === "resume"
@@ -476,7 +476,7 @@ const DesignPreview = () => {
             >
               4. Monochromatic Analytics &amp; Assessment Report
             </h2>
-            <p className="text-sm text-[#73716D] mt-1">
+            <p className="text-sm text-[#5E5C58] mt-1">
               Line style variations, clear markers, and grayscale bars communicate meaning without rainbow palettes.
             </p>
           </div>
@@ -491,7 +491,7 @@ const DesignPreview = () => {
                   <h3 className="text-sm font-bold text-[#1C1C1C]">
                     Score Progression (Technical Rubric v1)
                   </h3>
-                  <p className="text-xs text-[#73716D]">
+                  <p className="text-xs text-[#5E5C58]">
                     Solid charcoal line = Overall · Dashed stone line = Answered Avg
                   </p>
                 </div>
@@ -506,7 +506,7 @@ const DesignPreview = () => {
                   return (
                     <g key={tick}>
                       <line x1="36" y1={y} x2="540" y2={y} stroke="#D8D6D0" strokeDasharray="3 3" />
-                      <text x="28" y={y + 4} textAnchor="end" fontSize="10" fill="#73716D">
+                      <text x="28" y={y + 4} textAnchor="end" fontSize="10" fill="#5E5C58">
                         {tick}
                       </text>
                     </g>
@@ -516,7 +516,7 @@ const DesignPreview = () => {
                 <path
                   d="M 60 88 L 175 72 L 290 66 L 405 52 L 515 41"
                   fill="none"
-                  stroke="#73716D"
+                  stroke="#5E5C58"
                   strokeWidth="2"
                   strokeDasharray="5 4"
                 />
@@ -559,7 +559,7 @@ const DesignPreview = () => {
                   { label: "Technical Accuracy (35%)", score: 86, fill: "#1C1C1C" },
                   { label: "Conceptual Understanding (25%)", score: 82, fill: "#363636" },
                   { label: "Answer Relevance (15%)", score: 88, fill: "#525252" },
-                  { label: "Problem-Solving (15%)", score: 78, fill: "#73716D" },
+                  { label: "Problem-Solving (15%)", score: 78, fill: "#5E5C58" },
                   { label: "Communication (10%)", score: 85, fill: "#8C8982" },
                 ].map((c) => (
                   <div key={c.label} className="space-y-1">
