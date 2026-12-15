@@ -1,0 +1,27 @@
+{
+  "name": "asap-ai-interviewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root QA, testing, and orchestration workspace for ASAP AI Interviewer",
+  "scripts": {
+    "test:unit": "npm --prefix backend run test:unit",
+    "test:integration": "npm --prefix backend run test:integration",
+    "test:regression": "npm --prefix backend run test:regression && npm --prefix frontend/interview-prep-ai run test:regression",
+    "test:frontend": "npm --prefix frontend/interview-prep-ai test",
+    "test:e2e": "node scripts/run-playwright.mjs e2e/journeys.spec.mjs",
+    "test:e2e:real": "node scripts/run-playwright-real.mjs e2e/realStackSmoke.spec.mjs",
+    "test:visual": "node scripts/run-playwright.mjs e2e/visual.spec.mjs",
+    "test:a11y": "node scripts/run-playwright.mjs e2e/accessibility.spec.mjs",
+    "test:coverage": "node scripts/run-coverage.mjs",
+    "test:security": "node scripts/security-audit.mjs",
+    "test:performance": "node perf/run-local-bench.mjs",
+    "test:docker": "node scripts/verify-docker-stack.mjs",
+    "test:live-ai": "npm --prefix backend run test:live-ai",
+    "test:ci": "node scripts/run-ci.mjs",
+    "test:ci:strict": "node scripts/run-ci.mjs --strict"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
+  }
+}
