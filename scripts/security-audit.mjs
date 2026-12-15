@@ -16,12 +16,19 @@ const SECRET_PATTERNS = [
   { name: "Redis URL Credentials", regex: /rediss?:\/\/:[^\s"'`]+@/gi },
 ];
 
+const ENFORCE_AUDIT_POLICY =
+  process.argv.includes("--ci-policy") ||
+  String(process.env.CI_ENFORCE_AUDIT_POLICY || "").toLowerCase() === "true";
+const allowlistPath = path.join(rootDir, "jenkins", "security-allowlist.json");
+
 const results = {
   timestamp: new Date().toISOString(),
+  enforceAuditPolicy: ENFORCE_AUDIT_POLICY,
   bundleSecretScan: { checkedFiles: 0, findings: [] },
   gitEnvTracking: { trackedEnvFiles: [] },
   ignoreRulesCheck: { missingRules: [] },
   npmAudit: { backend: null, frontend: null },
+  auditPolicy: null,
   passed: true,
 };
 
@@ -76,8 +83,27 @@ for (const reqRule of [".env", "reports/", "coverage/"]) {
   }
 }
 
+const extractHighCriticalAdvisories = (parsed, targetName) => {
+  const advisories = [];
+  for (const [pkg, info] of Object.entries(parsed?.vulnerabilities || {})) {
+    for (const via of info?.via || []) {
+      if (via && typeof via === "object" && (via.severity === "high" || via.severity === "critical")) {
+        const ghsaMatch = String(via.url || "").match(/GHSA-[0-9a-z-]+/i);
+        advisories.push({
+          target: targetName,
+          package: via.name || pkg,
+          severity: via.severity,
+          id: ghsaMatch ? ghsaMatch[0] : String(via.source || via.title || pkg),
+          title: via.title || "",
+        });
+      }
+    }
+  }
+  return advisories;
+};
+
 // 4. Dependency vulnerability audit (HTTPS registry required on Windows)
-const runNpmAudit = (cwd) => {
+const runNpmAudit = (cwd, targetName) => {
   try {
     const raw = execFileSync(
       process.platform === "win32" ? "npm.cmd" : "npm",
@@ -88,6 +114,7 @@ const runNpmAudit = (cwd) => {
     return {
       status: "ok",
       vulnerabilities: parsed.metadata?.vulnerabilities || {},
+      highCriticalAdvisories: extractHighCriticalAdvisories(parsed, targetName),
     };
   } catch (err) {
     const stdout = String(err.stdout || "");
@@ -97,6 +124,7 @@ const runNpmAudit = (cwd) => {
         return {
           status: "vulnerabilities_found",
           vulnerabilities: parsed.metadata.vulnerabilities,
+          highCriticalAdvisories: extractHighCriticalAdvisories(parsed, targetName),
         };
       }
     } catch {
@@ -105,12 +133,50 @@ const runNpmAudit = (cwd) => {
     return {
       status: "unavailable",
       note: "npm audit could not reach registry (sandboxed offline or network restricted)",
+      highCriticalAdvisories: [],
     };
   }
 };
 
-results.npmAudit.backend = runNpmAudit(backendDir);
-results.npmAudit.frontend = runNpmAudit(frontendDir);
+results.npmAudit.backend = runNpmAudit(backendDir, "backend");
+results.npmAudit.frontend = runNpmAudit(frontendDir, "frontend");
+
+if (ENFORCE_AUDIT_POLICY) {
+  const allowlist = fs.existsSync(allowlistPath)
+    ? JSON.parse(fs.readFileSync(allowlistPath, "utf8"))
+    : { expiresAt: "1970-01-01", approvedAdvisories: {} };
+  const expired = Date.now() > new Date(`${allowlist.expiresAt}T23:59:59Z`).getTime();
+  const approvedMap = allowlist.approvedAdvisories || {};
+  const allHighCrit = [
+    ...(results.npmAudit.backend.highCriticalAdvisories || []),
+    ...(results.npmAudit.frontend.highCriticalAdvisories || []),
+  ];
+  const unapproved = [];
+  const matchedExceptions = [];
+  for (const adv of allHighCrit) {
+    if (approvedMap[adv.id]) {
+      matchedExceptions.push({ id: adv.id, target: adv.target, package: adv.package, severity: adv.severity });
+    } else {
+      unapproved.push(adv);
+    }
+  }
+  const unavailableTargets = ["backend", "frontend"].filter(
+    (k) => results.npmAudit[k]?.status === "unavailable"
+  );
+  const policyPassed = !expired && unapproved.length === 0 && unavailableTargets.length === 0;
+  results.auditPolicy = {
+    allowlistExpiresAt: allowlist.expiresAt,
+    expired,
+    unavailableTargets,
+    matchedExceptionsCount: matchedExceptions.length,
+    matchedExceptions,
+    unapprovedHighOrCritical: unapproved,
+    policyPassed,
+  };
+  if (!policyPassed) {
+    results.passed = false;
+  }
+}
 
 fs.mkdirSync(path.dirname(reportOut), { recursive: true });
 fs.writeFileSync(reportOut, JSON.stringify(results, null, 2));
