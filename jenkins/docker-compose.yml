@@ -1,0 +1,60 @@
+# Reproducible Jenkins Controller + Dedicated Docker-Capable Agent Stack
+#
+# Usage (Agent ONLY while keeping manually created asap-jenkins controller running):
+#   docker compose -f jenkins/docker-compose.yml --env-file jenkins/.env up -d --no-deps --build jenkins-agent
+#
+# Do NOT start a second controller on port 8080 if asap-jenkins is already running outside Compose.
+# See jenkins/README.md for adopting the existing asap-jenkins controller safely.
+
+services:
+  jenkins-controller:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: asap-jenkins
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks:
+      - jenkins-network
+    # Intentionally NO Docker socket mount on the controller.
+
+  jenkins-agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    image: asap/jenkins-agent:1.1
+    container_name: asap-jenkins-agent
+    restart: unless-stopped
+    user: "1000:1000"
+    group_add:
+      - "${DOCKER_GID:-0}"
+    environment:
+      JENKINS_URL: ${JENKINS_INTERNAL_URL:-http://asap-jenkins:8080}
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_AGENT_NAME: ${JENKINS_AGENT_NAME:-asap-ci-agent}
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:?Set JENKINS_AGENT_SECRET in jenkins/.env}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      TRIVY_CACHE_DIR: /home/jenkins/.cache/trivy
+      DOCKERHUB_NAMESPACE: ${DOCKERHUB_NAMESPACE:-aryan172005}
+    volumes:
+      - jenkins_agent_workspace:/home/jenkins/agent
+      - jenkins_cache:/home/jenkins/.cache
+      # Security warning: rw socket access confers Docker Engine admin control.
+      # Restrict pipelines on this agent to trusted main-branch repository code only.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - jenkins-network
+
+volumes:
+  jenkins_home:
+    external: true
+  jenkins_agent_workspace:
+    external: true
+  jenkins_cache:
+
+networks:
+  jenkins-network:
+    external: true
