@@ -35,6 +35,7 @@ export const useVoiceInterviewMachine = ({
   onEndInterview,
   transcriptionProvider = null,
   echoGuardMs = 250,
+  ttsStartupTimeoutMs = 2500,
 } = {}) => {
   const [modeOverride, setModeOverride] = useState(null);
   const interactionMode =
@@ -51,6 +52,7 @@ export const useVoiceInterviewMachine = ({
 
   const tts = useSpeechSynthesis({
     language: interview?.language || "English",
+    startupTimeoutMs: ttsStartupTimeoutMs,
   });
 
   const submittingRef = useRef(false);

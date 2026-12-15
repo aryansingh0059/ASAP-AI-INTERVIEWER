@@ -9,6 +9,7 @@ import { resolveSpeechLocale } from "../services/voice/transcriptionProvider";
 export const useSpeechSynthesis = ({
   language = "English",
   initialRate = 1.0,
+  startupTimeoutMs = 2500,
 } = {}) => {
   const synth = useMemo(
     () =>
@@ -32,6 +33,14 @@ export const useSpeechSynthesis = ({
   const lastSpokenRef = useRef({ text: "", options: {} });
   const mountedRef = useRef(true);
   const utteranceRef = useRef(null);
+  const startupTimerRef = useRef(null);
+
+  const clearStartupTimer = useCallback(() => {
+    if (startupTimerRef.current !== null) {
+      clearTimeout(startupTimerRef.current);
+      startupTimerRef.current = null;
+    }
+  }, []);
 
   const targetLocale = useMemo(() => resolveSpeechLocale(language), [language]);
 
@@ -71,6 +80,7 @@ export const useSpeechSynthesis = ({
   }, [isSupported, synth, targetLocale, selectedVoiceURI]);
 
   const stop = useCallback(() => {
+    clearStartupTimer();
     if (synth) {
       try {
         synth.cancel();
@@ -82,7 +92,7 @@ export const useSpeechSynthesis = ({
     if (mountedRef.current) {
       setIsSpeaking(false);
     }
-  }, [synth]);
+  }, [synth, clearStartupTimer]);
 
   const speak = useCallback(
     (text, { onStart, onEnd, onError } = {}) => {
@@ -118,12 +128,14 @@ export const useSpeechSynthesis = ({
         }
 
         utterance.onstart = () => {
+          clearStartupTimer();
           if (!mountedRef.current) return;
           setIsSpeaking(true);
           if (typeof onStart === "function") onStart();
         };
 
         utterance.onend = () => {
+          clearStartupTimer();
           utteranceRef.current = null;
           if (!mountedRef.current) return;
           setIsSpeaking(false);
@@ -131,6 +143,7 @@ export const useSpeechSynthesis = ({
         };
 
         utterance.onerror = (event) => {
+          clearStartupTimer();
           utteranceRef.current = null;
           if (!mountedRef.current) return;
           setIsSpeaking(false);
@@ -149,6 +162,29 @@ export const useSpeechSynthesis = ({
         };
 
         utteranceRef.current = utterance;
+        clearStartupTimer();
+        if (startupTimeoutMs > 0) {
+          startupTimerRef.current = setTimeout(() => {
+            startupTimerRef.current = null;
+            if (!mountedRef.current || utteranceRef.current !== utterance) return;
+            // Only recover when browser speechSynthesis silently dropped/stalled without speaking
+            if (!synth.speaking) {
+              try {
+                synth.cancel();
+              } catch {
+                // ignore
+              }
+              utteranceRef.current = null;
+              setIsSpeaking(false);
+              const errObj = {
+                code: "TTS_SILENT_TIMEOUT",
+                message: "Audio playback did not start in this browser. Read the question on screen.",
+              };
+              setError(errObj);
+              if (typeof onError === "function") onError(errObj);
+            }
+          }, startupTimeoutMs);
+        }
         synth.speak(utterance);
         return true;
       } catch {
@@ -162,7 +198,7 @@ export const useSpeechSynthesis = ({
         return false;
       }
     },
-    [isSupported, synth, UtteranceCtor, targetLocale, rate, voices, selectedVoiceURI]
+    [isSupported, synth, UtteranceCtor, targetLocale, rate, voices, selectedVoiceURI, clearStartupTimer, startupTimeoutMs]
   );
 
   const replay = useCallback(() => {
@@ -174,6 +210,7 @@ export const useSpeechSynthesis = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      clearStartupTimer();
       if (synth) {
         try {
           synth.cancel();
@@ -182,7 +219,7 @@ export const useSpeechSynthesis = ({
         }
       }
     };
-  }, [synth]);
+  }, [synth, clearStartupTimer]);
 
   return {
     isSupported,
