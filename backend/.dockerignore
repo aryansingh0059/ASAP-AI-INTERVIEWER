@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules
+npm-debug.log*
+uploads
+tests
+test-cloudinary.js
+coverage
+*.log
+.git
+.gitignore
+Dockerfile
+.dockerignore

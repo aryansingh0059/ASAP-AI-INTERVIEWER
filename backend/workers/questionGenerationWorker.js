@@ -19,6 +19,7 @@ const {
 } = require("../config/redis");
 const { getQuestionQueueName, getQuestionWorkerOptions } = require("../queues/queueConfig");
 const { getResumeQuestionService } = require("../services/resume/resumeQuestionService");
+const { startWorkerHeartbeat, stopWorkerHeartbeat } = require("../utils/workerHeartbeat");
 
 const logWorkerEvent = (level, payload) => {
   const line = JSON.stringify({
@@ -144,6 +145,7 @@ const startQuestionGenerationWorker = async () => {
   }
 
   const worker = createQuestionGenerationWorker({ connection });
+  startWorkerHeartbeat();
   logWorkerEvent("info", {
     event: "worker_started",
     queueName: getQuestionQueueName(),
@@ -151,6 +153,7 @@ const startQuestionGenerationWorker = async () => {
 
   const shutdown = async (signal) => {
     logWorkerEvent("info", { event: "worker_shutting_down", signal });
+    stopWorkerHeartbeat();
     try {
       await worker.close();
       await connection.quit();

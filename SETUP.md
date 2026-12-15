@@ -130,7 +130,7 @@ npm install
 
 ## 5. Running the Application Locally
 
-Ensure `NODE_ENV=development` is set in `backend/.env`. (`backend/server.js` intentionally skips `app.listen()` when `NODE_ENV=production` so Vercel serverless can export `app` directly.)
+Ensure `PORT=8000` is configured in `backend/.env` (when `VERCEL=1`, Express exports `app` directly without binding a port; otherwise `node server.js` binds `PORT` cleanly in both `development` and `production`).
 
 ### Terminal 0 — Start Local Redis *(Cache + Dedicated `noeviction` Queue Redis)*
 ```bash
@@ -205,6 +205,7 @@ Open the URL printed by Vite (typically `http://localhost:5173`) in your browser
 ## 8. Security & Production Deployment Notes
 
 - Never commit `.env` files — `.gitignore` rules in the root, `backend/`, and `frontend/interview-prep-ai/` exclude `.env` and `.env.*` while keeping `.env.example` tracked.
+- For **Docker Compose full-stack execution**, see [docs/DOCKER_DEPLOYMENT.md](docs/DOCKER_DEPLOYMENT.md).
 - For **Vercel** deployments:
-  - Set `NODE_ENV=production` and `FRONTEND_URL=https://your-frontend-domain.com` in your backend project environment variables.
+  - Set `VERCEL=1`, `NODE_ENV=production`, and `FRONTEND_URL=https://your-frontend-domain.com` in your backend project environment variables.
   - Set `VITE_API_URL=https://your-backend-domain.com` (and EmailJS/contact variables if used) in your frontend project environment variables.

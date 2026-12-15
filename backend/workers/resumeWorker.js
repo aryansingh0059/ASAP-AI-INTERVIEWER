@@ -19,6 +19,7 @@ const {
 } = require("../config/redis");
 const { getResumeQueueName, getResumeWorkerOptions } = require("../queues/queueConfig");
 const { getResumeProcessingService } = require("../services/resume/resumeProcessingService");
+const { startWorkerHeartbeat, stopWorkerHeartbeat } = require("../utils/workerHeartbeat");
 
 const logWorkerEvent = (level, payload) => {
   const line = JSON.stringify({
@@ -131,6 +132,7 @@ const startResumeWorker = async () => {
   });
 
   const worker = createResumeWorker({ connection: workerConnection });
+  startWorkerHeartbeat();
 
   logWorkerEvent("info", {
     event: "worker_started",
@@ -140,6 +142,7 @@ const startResumeWorker = async () => {
 
   const shutdown = async (signal) => {
     logWorkerEvent("info", { event: "worker_shutting_down", signal });
+    stopWorkerHeartbeat();
     try {
       await worker.close();
       await closeRedisConnections();

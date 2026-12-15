@@ -4,10 +4,12 @@ services:
     container_name: asap-ai-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
-    ports:
-      - "127.0.0.1:6379:6379"
+    expose:
+      - "6379"
     volumes:
       - redis_data:/data
+    networks:
+      - asap-internal
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -30,10 +32,12 @@ services:
         "--maxmemory-policy",
         "noeviction",
       ]
-    ports:
-      - "127.0.0.1:6380:6379"
+    expose:
+      - "6379"
     volumes:
       - redis_queue_data:/data
+    networks:
+      - asap-internal
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -41,8 +45,182 @@ services:
       retries: 5
       start_period: 5s
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_NAMESPACE:-asap}/asap-ai-backend:${IMAGE_TAG:-local}
+    container_name: asap-ai-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: ${BACKEND_PORT:-8000}
+      REDIS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      QUEUE_REDIS_URL: redis://redis-queue:6379
+      QUEUE_REPORTS_ENABLED: ${QUEUE_REPORTS_ENABLED:-true}
+      QUEUE_QUESTIONS_ENABLED: ${QUEUE_QUESTIONS_ENABLED:-true}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+    networks:
+      - asap-internal
+      - asap-edge
+    stop_grace_period: 15s
+
+  resume-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_NAMESPACE:-asap}/asap-ai-backend:${IMAGE_TAG:-local}
+    container_name: asap-ai-resume-worker
+    restart: unless-stopped
+    command: ["node", "workers/resumeWorker.js"]
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      REDIS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      QUEUE_REDIS_URL: redis://redis-queue:6379
+    depends_on:
+      redis-queue:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - asap-internal
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const fs=require('fs');const age=Date.now()-fs.statSync('/tmp/worker-heartbeat').mtimeMs;process.exit(age<45000?0:1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  question-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_NAMESPACE:-asap}/asap-ai-backend:${IMAGE_TAG:-local}
+    container_name: asap-ai-question-worker
+    restart: unless-stopped
+    command: ["node", "workers/questionGenerationWorker.js"]
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      REDIS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      QUEUE_REDIS_URL: redis://redis-queue:6379
+    depends_on:
+      redis-queue:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - asap-internal
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const fs=require('fs');const age=Date.now()-fs.statSync('/tmp/worker-heartbeat').mtimeMs;process.exit(age<45000?0:1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  report-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_NAMESPACE:-asap}/asap-ai-backend:${IMAGE_TAG:-local}
+    container_name: asap-ai-report-worker
+    restart: unless-stopped
+    command: ["node", "workers/reportWorker.js"]
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      REDIS_ENABLED: "true"
+      REDIS_URL: redis://redis:6379
+      QUEUE_REDIS_URL: redis://redis-queue:6379
+    depends_on:
+      redis-queue:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - asap-internal
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const fs=require('fs');const age=Date.now()-fs.statSync('/tmp/worker-heartbeat').mtimeMs;process.exit(age<45000?0:1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend/interview-prep-ai
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_EMAILJS_SERVICE_ID: ${VITE_EMAILJS_SERVICE_ID:-}
+        VITE_EMAILJS_TEMPLATE_ID: ${VITE_EMAILJS_TEMPLATE_ID:-}
+        VITE_EMAILJS_PUBLIC_KEY: ${VITE_EMAILJS_PUBLIC_KEY:-}
+        VITE_CONTACT_EMAIL: ${VITE_CONTACT_EMAIL:-}
+        VITE_CONTACT_GITHUB_URL: ${VITE_CONTACT_GITHUB_URL:-}
+        VITE_CONTACT_GITHUB_USERNAME: ${VITE_CONTACT_GITHUB_USERNAME:-}
+        VITE_CONTACT_LINKEDIN_URL: ${VITE_CONTACT_LINKEDIN_URL:-}
+        VITE_CONTACT_PROJECT_URL: ${VITE_CONTACT_PROJECT_URL:-}
+    image: ${DOCKERHUB_NAMESPACE:-asap}/asap-ai-frontend:${IMAGE_TAG:-local}
+    container_name: asap-ai-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - asap-edge
+    stop_grace_period: 10s
+
+networks:
+  asap-edge:
+    driver: bridge
+  asap-internal:
+    driver: bridge
+
 volumes:
   redis_data:
     driver: local
   redis_queue_data:
+    driver: local
+  backend_uploads:
     driver: local

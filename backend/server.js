@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const { checkRedisHealth, closeRedisConnections } = require("./config/redis");
 const { closeResumeQueue } = require("./queues/resumeQueue");
@@ -52,6 +53,37 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
+// Container / orchestrator health endpoint (verifies MongoDB connectivity + Redis readiness)
+app.get("/health", async (_req, res) => {
+  try {
+    await connectDB();
+    const mongoReady = mongoose.connection.readyState === 1;
+    const redis = await checkRedisHealth();
+
+    if (!mongoReady) {
+      return res.status(503).json({
+        status: "unhealthy",
+        mongodb: "disconnected",
+        redis,
+        uptimeSeconds: Math.round(process.uptime()),
+      });
+    }
+
+    return res.status(200).json({
+      status: "ok",
+      mongodb: "connected",
+      redis,
+      uptimeSeconds: Math.round(process.uptime()),
+    });
+  } catch (err) {
+    return res.status(503).json({
+      status: "unhealthy",
+      error: err.message,
+      uptimeSeconds: Math.round(process.uptime()),
+    });
+  }
+});
+
 // Ensure DB is connected before processing any request
 app.use(async (req, res, next) => {
   try {
@@ -87,17 +119,22 @@ app.get("/", async (req, res) => {
   });
 });
 
-// ── Start server (local only — Vercel handles this automatically) ─────────────
-if (process.env.NODE_ENV !== "production") {
-  const PORT = process.env.PORT || 8000;
+// ── Start server (containers, Render, local dev — skip only inside Vercel serverless or imports) ──
+if (require.main === module && process.env.VERCEL !== "1") {
+  const PORT = Number(process.env.PORT) || 8000;
   const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
   const gracefulShutdown = async (signal) => {
-    console.log(`Received ${signal}. Closing server, queue producer, and Redis connections...`);
-    await closeResumeQueue();
-    await closeQuestionGenerationQueue();
-    await closeReportQueue();
-    await closeRedisConnections();
+    console.log(`Received ${signal}. Closing server, queue producer, Redis, and MongoDB connections...`);
+    try {
+      await closeResumeQueue();
+      await closeQuestionGenerationQueue();
+      await closeReportQueue();
+      await closeRedisConnections();
+      await mongoose.disconnect();
+    } catch (err) {
+      console.error("Error during graceful shutdown:", err?.message || err);
+    }
     server.close(() => process.exit(0));
   };
 
