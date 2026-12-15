@@ -47,6 +47,23 @@ Thumbs.db
 # ── Vite ─────────────────────────────────────────────────────────────────────
 frontend/interview-prep-ai/.vite/
 
+# ── Test & Coverage Artifacts ─────────────────────────────────────────────────
+reports/
+coverage/
+playwright-report/
+playwright/.auth/
+test-results/
+blob-report/
+.vitest/
+*.tmp
+tmp/
+
+# ── Database Dumps & Backups ──────────────────────────────────────────────────
+dump/
+*.dump
+*.bson
+backups/
+
 INTERVIEW_PREP_TRENDIIO.md
 
 INTERVIEW_PREP.md
