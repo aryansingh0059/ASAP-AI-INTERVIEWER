@@ -172,9 +172,20 @@ test("Jenkinsfile Stage 10 publish guard verifies main refs, remote origin/main 
   assert.match(jf, /name:\s*'PUBLISH_IMAGES'[\s\S]*?defaultValue:\s*false/);
   assert.match(jf, /credentialsId:\s*'dockerhub-credentials'/);
 
-  const guardMatch = jf.match(/node - <<'VERIFY_MAIN_EOF'\r?\n([\s\S]*?)\r?\nVERIFY_MAIN_EOF/);
-  assert.ok(guardMatch && guardMatch[1], "Expected Stage 10 VERIFY_MAIN_EOF guard block in Jenkinsfile");
-  const guardScript = guardMatch[1];
+  const guardScriptPath = path.resolve(
+    __dirname,
+    "../../../scripts/verify-publish-target.cjs"
+  );
+
+  assert.ok(
+    fs.existsSync(guardScriptPath),
+    "Expected standalone publishing guard script"
+  );
+
+  assert.ok(
+    jf.includes("node scripts/verify-publish-target.cjs"),
+    "Expected Jenkinsfile to invoke the publishing guard"
+  );
 
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), "asap-jf-guard-"));
   const workDir = path.join(baseDir, "work");
@@ -243,7 +254,7 @@ test("Jenkinsfile Stage 10 publish guard verifies main refs, remote origin/main 
       delete cleanEnv.SCM_GIT_URL;
       delete cleanEnv.GIT_SHA;
 
-      return spawnSync(process.execPath, ["-r", preloadJs, "-e", guardScript], {
+      return spawnSync(process.execPath, ["-r", preloadJs, guardScriptPath], {
         cwd: workDir,
         encoding: "utf8",
         env: {
