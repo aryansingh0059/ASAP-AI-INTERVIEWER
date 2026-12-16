@@ -132,7 +132,9 @@ const startResumeWorker = async () => {
   });
 
   const worker = createResumeWorker({ connection: workerConnection });
-  startWorkerHeartbeat();
+  await worker.waitUntilReady();
+
+startWorkerHeartbeat();
 
   logWorkerEvent("info", {
     event: "worker_started",

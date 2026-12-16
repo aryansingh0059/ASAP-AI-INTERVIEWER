@@ -135,7 +135,9 @@ const startReportWorker = async () => {
   }
 
   const worker = createReportWorker({ connection });
-  startWorkerHeartbeat();
+  await worker.waitUntilReady();
+
+startWorkerHeartbeat();
   logWorkerEvent("info", {
     event: "worker_started",
     queueName: getReportQueueName(),

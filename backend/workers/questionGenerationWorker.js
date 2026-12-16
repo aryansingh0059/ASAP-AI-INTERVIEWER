@@ -145,7 +145,9 @@ const startQuestionGenerationWorker = async () => {
   }
 
   const worker = createQuestionGenerationWorker({ connection });
-  startWorkerHeartbeat();
+  await worker.waitUntilReady();
+
+startWorkerHeartbeat();
   logWorkerEvent("info", {
     event: "worker_started",
     queueName: getQuestionQueueName(),
