@@ -4,7 +4,7 @@
  * Optional LangChain retrieval module for large resume documents:
  *  - Text chunking via `@langchain/textsplitters` (RecursiveCharacterTextSplitter)
  *  - Embeddings via `@langchain/google-genai` (GoogleGenerativeAIEmbeddings)
- *  - User-scoped MongoDB Atlas Vector Search via `@langchain/mongodb`
+ *  - User-scoped MongoDB Atlas `$vectorSearch` aggregation via Mongoose's native MongoDB driver collection
  *
  * Disabled by default (`RESUME_VECTOR_RETRIEVAL_ENABLED=false`) so ordinary short
  * resumes work cleanly with direct sanitized context and zero vector infrastructure.
@@ -15,7 +15,6 @@
 const mongoose = require("mongoose");
 const { RecursiveCharacterTextSplitter } = require("@langchain/textsplitters");
 const { GoogleGenerativeAIEmbeddings } = require("@langchain/google-genai");
-const { MongoDBAtlasVectorSearch } = require("@langchain/mongodb");
 const ResumeChunk = require("../../models/ResumeChunk");
 
 const DEFAULT_EMBEDDING_MODEL = "text-embedding-004";
@@ -59,13 +58,66 @@ const createDefaultEmbeddings = (env = process.env) => {
   });
 };
 
-const createDefaultVectorStore = ({ collection, embeddings, env = process.env }) =>
-  new MongoDBAtlasVectorSearch(embeddings, {
-    collection,
-    indexName: String(env.ATLAS_VECTOR_INDEX_NAME || DEFAULT_ATLAS_INDEX_NAME).trim(),
-    textKey: "text",
-    embeddingKey: "embedding",
-  });
+/**
+ * Ensures vector coordinates serialize as BSON doubles (`float`) for Atlas `$vectorSearch`.
+ */
+const fixArrayPrecision = (array = []) =>
+  array.map((value) => (Number.isInteger(value) ? value + 1e-15 : value));
+
+const createDefaultVectorStore = ({ collection, embeddings, env = process.env }) => {
+  const indexName = String(env.ATLAS_VECTOR_INDEX_NAME || DEFAULT_ATLAS_INDEX_NAME).trim();
+  const textKey = "text";
+  const embeddingKey = "embedding";
+
+  return {
+    async similaritySearch(query, k = 4, filter = undefined) {
+      const limit = Number.isFinite(Number(k)) && Number(k) > 0 ? Math.floor(Number(k)) : 4;
+      const queryEmbedding = await embeddings.embedQuery(String(query || ""));
+      if (!Array.isArray(queryEmbedding) || queryEmbedding.length === 0) {
+        return [];
+      }
+
+      const preFilter =
+        filter?.preFilter || filter?.postFilterPipeline || filter?.includeEmbeddings
+          ? filter.preFilter
+          : filter;
+      const postFilterPipeline = Array.isArray(filter?.postFilterPipeline)
+        ? filter.postFilterPipeline
+        : [];
+      const removeEmbeddingsPipeline = !filter?.includeEmbeddings
+        ? [{ $project: { [embeddingKey]: 0 } }]
+        : [];
+
+      const pipeline = [
+        {
+          $vectorSearch: {
+            queryVector: fixArrayPrecision(queryEmbedding),
+            index: indexName,
+            path: embeddingKey,
+            limit,
+            numCandidates: 10 * limit,
+            ...(preFilter ? { filter: preFilter } : {}),
+          },
+        },
+        { $set: { score: { $meta: "vectorSearchScore" } } },
+        ...removeEmbeddingsPipeline,
+        ...postFilterPipeline,
+      ];
+
+      const results = await collection.aggregate(pipeline).toArray();
+      return results.map((result) => {
+        const { score, [textKey]: pageContent, ...metadata } = result;
+        return {
+          pageContent,
+          metadata: {
+            ...metadata,
+            score,
+          },
+        };
+      });
+    },
+  };
+};
 
 const createResumeVectorService = ({
   ResumeChunkModel = ResumeChunk,
