@@ -214,7 +214,7 @@ const createMockInterviewService = ({
           inFlightSince: new Date(nowFn()),
         },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!lockedDoc) {

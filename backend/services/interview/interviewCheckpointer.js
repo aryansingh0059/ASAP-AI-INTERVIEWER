@@ -33,18 +33,9 @@ const getMongoCheckpointer = async ({
     return cachedSaver;
   }
 
-  // Mongoose 8 ships mongodb ~6.17 which lacks MongoClient.appendMetadata added in mongodb 6.21
-  const saverClient =
-    typeof client.appendMetadata === "function"
-      ? client
-      : {
-          db: (...args) => client.db(...args),
-          appendMetadata: () => {},
-        };
-
   const dbName = mongooseInstance.connection?.db?.databaseName;
   const saver = new MongoDBSaverCtor({
-    client: saverClient,
+    client,
     dbName,
     checkpointCollectionName: "langgraph_checkpoints",
     checkpointWritesCollectionName: "langgraph_checkpoint_writes",
