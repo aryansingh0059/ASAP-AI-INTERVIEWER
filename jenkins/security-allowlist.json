@@ -1,9 +1,46 @@
 {
-  "policyVersion": "3.0.0",
+  "policyVersion": "3.1.0",
   "reviewedAt": "2026-12-16",
   "expiresAt": "2027-03-31",
-  "userApprovedForPublish": false,
-  "notes": "Post-MongoDB migration clean baseline. All fixable MongoDB driver advisories (GHSA-qmhq-mh7j-xr7c, GHSA-77w5-j825-v4qm, GHSA-c5cf-gf4q-92vj / CVE-2026-126837, CVE-2026-119179) eliminated via mongoose@9.13.6 (mongodb@7.9.1), @langchain/langgraph-checkpoint-mongodb@2.0.0 (mongodb@7.10.0), and native Atlas $vectorSearch aggregation. Zero fixable High/Critical vulnerabilities remain across lockfiles and images. Unfixed Debian 13.8 OS High CVEs (47 findings across 12 unique CVEs, 0 Critical) remain surfaced via trivy-policy-check unfixedExcludedByGate. userApprovedForPublish remains false until explicit owner authorization before Docker Hub publishing.",
+  "authorizedRevision": "1b63f8658f578feb7b38668e8bca4f1f296517e7",
+  "authorizedBuild": "ASAP-CICD #7",
+  "userApprovedForPublish": true,
+  "notes": "Owner release authorization granted after Jenkins ASAP-CICD Build #7 (commit 1b63f86) verified 0 backend npm audit vulnerabilities, 0 Trivy FS High/Critical findings, 0 frontend image High/Critical findings, 0 fixable backend image High/Critical findings, 0 unfixed Critical findings, and 0 secrets. approvedAdvisories and approvedTrivyCves remain empty ({}) so any newly introduced High/Critical dependency advisory, fixable CVE, unfixed Critical CVE, secret leak, or expired allowlist (past 2027-03-31) still fails CI and blocks publication. PUBLISH_IMAGES remains false by default in Jenkinsfile.",
   "approvedAdvisories": {},
-  "approvedTrivyCves": {}
+  "approvedTrivyCves": {},
+  "reviewedResidualRisks": {
+    "unfixedDebian13HighOS": {
+      "image": "aryan172005/asap-ai-backend (node:24-trixie-slim / Debian 13.8)",
+      "instanceCount": 47,
+      "uniqueCveCount": 12,
+      "criticalCount": 0,
+      "cves": [
+        "CVE-2026-76642",
+        "CVE-2026-78408",
+        "CVE-2026-78409",
+        "CVE-2026-78410",
+        "CVE-2026-91094",
+        "CVE-2026-54369",
+        "CVE-2026-119373",
+        "CVE-2026-119374",
+        "CVE-2026-119379",
+        "CVE-2026-16742",
+        "CVE-2025-69720",
+        "CVE-2026-9538"
+      ],
+      "practicalExposure": "Low runtime exposure: util-linux mount/nsenter helpers (36/47 package rows), libsqlite3-0 FTS5/changesets (3), ncurses terminfo (3), systemd-homed/libudev1 (2), dpkg (1), libacl1 (1), and perl-Archive-Tar (1) are not invoked by the Node.js HTTP API or BullMQ workers (MongoDB + Redis only).",
+      "mitigations": "Non-root container execution (UID 1000), npm/corepack/Yarn stripped from runtime image, fresh base-image --pull and apt-get upgrade during builds, continuous Trivy unfixed scanning, and mandatory failure on any unfixed CRITICAL CVE.",
+      "expiresAt": "2027-03-31"
+    },
+    "frontendModeratePrismjs": {
+      "image": "aryan172005/asap-ai-frontend (Vite static bundle + nginxinc/nginx-unprivileged:mainline-alpine3.24)",
+      "npmAuditModerateCount": 3,
+      "highCriticalCount": 0,
+      "advisory": "GHSA-x7hr-w5r2-h6wg",
+      "packagePath": "react-syntax-highlighter@15.6.6 -> refractor@3.6.0 -> prismjs@1.27.0",
+      "practicalExposure": "Low: tokenized React Markdown fenced code blocks only; no raw DOM gadget injection path.",
+      "mitigations": "Tracked as non-blocking moderate dependency; schedule major react-syntax-highlighter v16 upgrade in maintenance branch.",
+      "expiresAt": "2027-03-31"
+    }
+  }
 }
