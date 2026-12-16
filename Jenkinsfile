@@ -184,6 +184,20 @@ pipeline {
             --output reports/trivy-fs-frontend-report.json \
             frontend/interview-prep-ai/package-lock.json
           trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            --format json \
+            --output reports/trivy-fs-unfixed-report.json \
+            backend/package-lock.json
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            --format json \
+            --output reports/trivy-fs-frontend-unfixed-report.json \
+            frontend/interview-prep-ai/package-lock.json
+          trivy fs \
             --scanners secret \
             --skip-dirs .git \
             --skip-dirs node_modules \
@@ -197,7 +211,11 @@ pipeline {
             --format json \
             --output reports/trivy-secrets-report.json \
             .
-          node scripts/trivy-policy-check.mjs reports/trivy-fs-report.json reports/trivy-fs-frontend-report.json reports/trivy-secrets-report.json
+          node scripts/trivy-policy-check.mjs \
+            --scope fs \
+            --out reports/trivy-fs-policy-summary.json \
+            --unfixed reports/trivy-fs-unfixed-report.json,reports/trivy-fs-frontend-unfixed-report.json \
+            reports/trivy-fs-report.json reports/trivy-fs-frontend-report.json reports/trivy-secrets-report.json
         '''
       }
     }
@@ -239,7 +257,29 @@ pipeline {
             --output reports/trivy-frontend-image.json \
             "${FRONTEND_CI_IMAGE}"
 
-          node scripts/trivy-policy-check.mjs reports/trivy-backend-image.json reports/trivy-frontend-image.json
+          trivy image \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            --format json \
+            --output reports/trivy-backend-image-unfixed.json \
+            "${BACKEND_CI_IMAGE}"
+
+          trivy image \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            --format json \
+            --output reports/trivy-frontend-image-unfixed.json \
+            "${FRONTEND_CI_IMAGE}"
+
+          node scripts/trivy-policy-check.mjs \
+            --scope image \
+            --out reports/trivy-image-policy-summary.json \
+            --unfixed reports/trivy-backend-image-unfixed.json,reports/trivy-frontend-image-unfixed.json \
+            reports/trivy-backend-image.json reports/trivy-frontend-image.json
+
+          node scripts/trivy-policy-check.mjs \
+            --combine \
+            --out reports/security-combined-summary.json
 
           node -e "
             const fs = require('fs');
@@ -367,15 +407,16 @@ pipeline {
           node -e "
             const fs = require('fs');
             const sec = JSON.parse(fs.readFileSync('reports/security-report.json', 'utf8'));
-            const trivy = JSON.parse(fs.readFileSync('reports/trivy-policy-summary.json', 'utf8'));
+            const fsPol = JSON.parse(fs.readFileSync('reports/trivy-fs-policy-summary.json', 'utf8'));
+            const imgPol = JSON.parse(fs.readFileSync('reports/trivy-image-policy-summary.json', 'utf8'));
+            const combined = JSON.parse(fs.readFileSync('reports/security-combined-summary.json', 'utf8'));
             const allowlist = JSON.parse(fs.readFileSync('jenkins/security-allowlist.json', 'utf8'));
-            if (!sec.passed || !trivy.policyPassed || (sec.auditPolicy?.unapprovedHighOrCritical?.length || 0) > 0 || (trivy.unapprovedHighCriticalCount || 0) > 0) {
+            if (!sec.passed || !fsPol.policyPassed || !imgPol.policyPassed || (sec.auditPolicy?.unapprovedHighOrCritical?.length || 0) > 0 || (fsPol.unapprovedHighCriticalCount || 0) > 0 || (imgPol.unapprovedHighCriticalCount || 0) > 0 || (fsPol.unfixedExcludedByGate?.unfixedCriticalUnapproved || 0) > 0 || (imgPol.unfixedExcludedByGate?.unfixedCriticalUnapproved || 0) > 0) {
               console.error('Publishing blocked: mandatory security quality gates did not pass cleanly.');
               process.exit(1);
             }
-            const hasExceptions = (sec.auditPolicy?.matchedExceptionsCount || 0) > 0 || (trivy.approvedExceptionsMatched || 0) > 0 || (trivy.totalRawHighCritical || 0) > 0;
-            if (hasExceptions && allowlist.userApprovedForPublish !== true) {
-              console.error('Publishing blocked: active npm/Trivy findings require explicit repository owner approval (userApprovedForPublish must be true in jenkins/security-allowlist.json).');
+            if (!combined.publishAuthorized || allowlist.userApprovedForPublish !== true) {
+              console.error('Publishing blocked: explicit repository owner release authorization required (userApprovedForPublish must be true in jenkins/security-allowlist.json).');
               process.exit(1);
             }
           "
