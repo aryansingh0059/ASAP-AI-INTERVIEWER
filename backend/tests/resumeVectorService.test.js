@@ -196,3 +196,71 @@ test("prepareResumeContext and deleteUserResume fall back safely and remove embe
   assert.equal(String(deletedEmbeddingsCall.resumeId), RESUME_1);
   assert.equal(updatedSessionsArgs.update.$set["resumeSnapshot.resumeDeleted"], true);
 });
+
+test("native Atlas $vectorSearch aggregation preserves query precision, index options, and preFilter without @langchain/mongodb", async () => {
+  let capturedPipeline = null;
+  const ChunkModel = {
+    collection: {
+      collectionName: "resume_chunks",
+      aggregate(pipeline) {
+        capturedPipeline = pipeline;
+        return {
+          async toArray() {
+            return [
+              {
+                _id: "c1",
+                text: "Engineered BullMQ background workers and Redis locks.",
+                user: USER_A,
+                resume: RESUME_1,
+                score: 0.94,
+              },
+              {
+                _id: "c2",
+                text: "Other user text",
+                user: USER_B,
+                resume: RESUME_1,
+                score: 0.99,
+              },
+            ];
+          },
+        };
+      },
+    },
+  };
+
+  const vecSvc = createResumeVectorService({
+    ResumeChunkModel: ChunkModel,
+    env: {
+      RESUME_VECTOR_RETRIEVAL_ENABLED: "true",
+      GEMINI_API_KEY: "fake-key",
+      ATLAS_VECTOR_INDEX_NAME: "custom_resume_idx",
+    },
+    embeddingsFactory: () => ({
+      async embedQuery() {
+        return [1, 0.25, -2];
+      },
+    }),
+  });
+
+  const retrieved = await vecSvc.retrieveUserScopedChunks({
+    userId: USER_A,
+    resumeId: RESUME_1,
+    query: "BullMQ Redis",
+    topK: 3,
+  });
+
+  assert.equal(Array.isArray(capturedPipeline), true);
+  const searchStage = capturedPipeline[0].$vectorSearch;
+  assert.equal(searchStage.index, "custom_resume_idx");
+  assert.equal(searchStage.path, "embedding");
+  assert.equal(searchStage.limit, 3);
+  assert.equal(searchStage.numCandidates, 30);
+  assert.equal(searchStage.queryVector[0], 1 + 1e-15);
+  assert.equal(searchStage.queryVector[1], 0.25);
+  assert.equal(searchStage.queryVector[2], -2 + 1e-15);
+  assert.equal(String(searchStage.filter.user), USER_A);
+  assert.equal(String(searchStage.filter.resume), RESUME_1);
+  assert.deepEqual(capturedPipeline[1], { $set: { score: { $meta: "vectorSearchScore" } } });
+  assert.deepEqual(capturedPipeline[2], { $project: { embedding: 0 } });
+  assert.deepEqual(retrieved, ["Engineered BullMQ background workers and Redis locks."]);
+});

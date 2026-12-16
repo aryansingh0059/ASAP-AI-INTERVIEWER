@@ -8,11 +8,19 @@ const request = require("supertest");
 const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 
-const { installDeterministicAiMocks, startIsolatedMongo } = require("../helpers/testFixtures");
+const {
+  installDeterministicAiMocks,
+  installDeterministicCloudinaryMock,
+  startIsolatedMongo,
+  buildSyntheticPdfBuffer,
+  VALID_1X1_PNG_BUFFER,
+} = require("../helpers/testFixtures");
+const { closeResumeQueue } = require("../../queues/resumeQueue");
 
 let mongo;
 let app;
 let restoreAi;
+let restoreCloudinary;
 
 test.before(async () => {
   mongo = await startIsolatedMongo();
@@ -21,15 +29,21 @@ test.before(async () => {
   process.env.GEMINI_API_KEY = "mock-gemini-key";
   process.env.GROQ_API_KEY = "mock-groq-key";
   process.env.REDIS_ENABLED = "false";
+  process.env.REDIS_URL = "";
+  process.env.QUEUE_REDIS_URL = "";
+  process.env.QUEUE_RESUMES_ENABLED = "false";
   process.env.QUEUE_REPORTS_ENABLED = "false";
   process.env.QUEUE_QUESTIONS_ENABLED = "false";
   process.env.NODE_ENV = "test";
   restoreAi = installDeterministicAiMocks();
+  restoreCloudinary = installDeterministicCloudinaryMock();
   app = require("../../server");
 });
 
 test.after(async () => {
   if (restoreAi) restoreAi();
+  if (restoreCloudinary) restoreCloudinary();
+  await closeResumeQueue().catch(() => {});
   await mongoose.disconnect().catch(() => {});
   if (mongo) await mongo.stop();
 });
@@ -180,4 +194,96 @@ test("Regression: Auth and Session endpoints reject missing/malformed payloads c
       }),
     (err) => err?.code === 11000
   );
+});
+
+test("Regression (Multer 2.x): upload validation handles malformed multipart, oversized files, invalid types, and valid uploads", async () => {
+  const reg = await request(app).post("/api/auth/register").send({
+    name: "Upload Tester",
+    email: `upload.reg.${Date.now()}@example.com`,
+    password: "Password!123",
+  });
+  assert.equal(reg.status, 201);
+  const authHeader = `Bearer ${reg.body.token}`;
+
+  // 1. Malformed multipart request without boundary -> clean 400 (no crash)
+  const malformedImg = await request(app)
+    .post("/api/auth/upload-image")
+    .set("Content-Type", "multipart/form-data")
+    .send("corrupted-multipart-payload");
+  assert.equal(malformedImg.status, 400);
+
+  const malformedPdf = await request(app)
+    .post("/api/resumes/upload")
+    .set("Authorization", authHeader)
+    .set("Content-Type", "multipart/form-data; boundary=broken-boundary")
+    .send("--broken-boundary--broken");
+  assert.equal(malformedPdf.status, 400);
+
+  // 2. Oversized image (> 5 MB) -> 400; oversized PDF (> 5 MB) -> 413
+  const oversizedBuffer = Buffer.alloc(5 * 1024 * 1024 + 128, 0x41);
+  const tooBigImg = await request(app)
+    .post("/api/auth/upload-image")
+    .attach("image", oversizedBuffer, { filename: "huge.png", contentType: "image/png" });
+  assert.equal(tooBigImg.status, 400);
+
+  const tooBigPdf = await request(app)
+    .post("/api/resumes/upload")
+    .set("Authorization", authHeader)
+    .attach("resume", oversizedBuffer, { filename: "huge.pdf", contentType: "application/pdf" });
+  assert.equal(tooBigPdf.status, 413);
+  assert.equal(tooBigPdf.body.code, "FILE_TOO_LARGE");
+
+  // 3. Disallowed MIME type & spoofed magic bytes
+  const badMimeImg = await request(app)
+    .post("/api/auth/upload-image")
+    .attach("image", Buffer.from("plain text"), { filename: "notes.txt", contentType: "text/plain" });
+  assert.equal(badMimeImg.status, 400);
+
+  const spoofedImg = await request(app)
+    .post("/api/auth/upload-image")
+    .attach("image", Buffer.from("NOT_REAL_PNG_MAGIC_BYTES"), { filename: "spoof.png", contentType: "image/png" });
+  assert.equal(spoofedImg.status, 400);
+
+  const badMimePdf = await request(app)
+    .post("/api/resumes/upload")
+    .set("Authorization", authHeader)
+    .attach("resume", VALID_1X1_PNG_BUFFER, { filename: "avatar.png", contentType: "image/png" });
+  assert.equal(badMimePdf.status, 415);
+
+  const spoofedPdf = await request(app)
+    .post("/api/resumes/upload")
+    .set("Authorization", authHeader)
+    .attach("resume", Buffer.from("NOT_A_PDF_MAGIC_HEADER"), { filename: "fake.pdf", contentType: "application/pdf" });
+  assert.equal(spoofedPdf.status, 415);
+  assert.equal(spoofedPdf.body.code, "INVALID_PDF_SIGNATURE");
+
+  // 4. Valid profile image & valid PDF resume uploads pass Multer 2.x parsing cleanly
+  const validImg = await request(app)
+    .post("/api/auth/upload-image")
+    .attach("image", VALID_1X1_PNG_BUFFER, { filename: "avatar.png", contentType: "image/png" });
+  assert.equal(validImg.status, 200);
+  assert.equal(validImg.body.storage, "cloudinary");
+  assert.ok(validImg.body.imageUrl.startsWith("https://res.cloudinary.com/"));
+
+  // Verify Multer 2.x PDF resume middleware directly captures full buffer + metadata
+  const express = require("express");
+  const { handleResumeUpload } = require("../../middlewares/resumeUploadMiddleware");
+  const pdfTestApp = express();
+  pdfTestApp.post("/test-pdf", handleResumeUpload("resume"), (req, res) => {
+    res.status(200).json({
+      originalname: req.file?.originalname,
+      mimetype: req.file?.mimetype,
+      size: req.file?.size,
+      isPdfHeader: req.file?.buffer?.subarray(0, 5).toString("ascii") === "%PDF-",
+    });
+  });
+  const syntheticPdf = buildSyntheticPdfBuffer();
+  const validPdf = await request(pdfTestApp)
+    .post("/test-pdf")
+    .attach("resume", syntheticPdf, { filename: "candidate.pdf", contentType: "application/pdf" });
+  assert.equal(validPdf.status, 200);
+  assert.equal(validPdf.body.originalname, "candidate.pdf");
+  assert.equal(validPdf.body.mimetype, "application/pdf");
+  assert.equal(validPdf.body.size, syntheticPdf.length);
+  assert.equal(validPdf.body.isPdfHeader, true);
 });

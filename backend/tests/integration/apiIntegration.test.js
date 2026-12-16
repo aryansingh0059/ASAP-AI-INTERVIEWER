@@ -340,4 +340,57 @@ test("Full Express HTTP integration across Auth, Ownership, Modes 1-3, Reports, 
     .set("Authorization", `Bearer ${tokenA}`);
   assert.equal(histRes.status, 200);
   assert.equal(histRes.body.interviews.length, 1);
+
+  // 7. Verify real MongoDBSaver 2.0.0 checkpoint persistence, reset resumption & v1.x synthetic format compatibility
+  const { getMongoCheckpointer, resetCheckpointerCache } = require("../../services/interview/interviewCheckpointer");
+  const { Binary } = mongoose.mongo;
+  const threadId = ivStart.body.interview.threadId;
+  assert.ok(threadId, "Mock interview must expose threadId");
+
+  const db = mongoose.connection.db;
+  const savedCheckpoints = await db.collection("langgraph_checkpoints").find({ thread_id: threadId }).toArray();
+  const savedWrites = await db.collection("langgraph_checkpoint_writes").find({ thread_id: threadId }).toArray();
+  assert.ok(savedCheckpoints.length >= 2, "Expected persisted LangGraph checkpoints in langgraph_checkpoints");
+  assert.ok(savedWrites.length >= 1, "Expected persisted LangGraph pending writes in langgraph_checkpoint_writes");
+
+  // Reset cached checkpointer instance to simulate fresh server startup and verify tuple resumption
+  resetCheckpointerCache();
+  const resumedSaver = await getMongoCheckpointer();
+  const resumedTuple = await resumedSaver.getTuple({ configurable: { thread_id: threadId } });
+  assert.ok(resumedTuple?.checkpoint?.id, "Resumed checkpointer must read existing checkpoint tuple");
+  assert.equal(resumedTuple.config.configurable.thread_id, threadId);
+
+  // Verify backward-compatible read of synthetic v1.x checkpoint + write doc (no upserted_at / no task_path)
+  const legacyThreadId = "legacy-v1-compat-thread";
+  const legacyCpId = "1ef00000-0000-6000-8000-000000000001";
+  const [cpType, cpBytes] = await resumedSaver.serde.dumpsTyped({ v: 1, id: legacyCpId, ts: new Date().toISOString(), channel_values: { interviewStatus: "in_progress" }, channel_versions: {}, versions_seen: {}, pending_sends: [] });
+  const [, metaBytes] = await resumedSaver.serde.dumpsTyped({ source: "loop", step: 1, writes: null });
+  const [wType, wBytes] = await resumedSaver.serde.dumpsTyped("compat_value");
+
+  await db.collection("langgraph_checkpoints").insertOne({
+    thread_id: legacyThreadId,
+    checkpoint_ns: "",
+    checkpoint_id: legacyCpId,
+    type: cpType,
+    checkpoint: new Binary(cpBytes),
+    metadata: new Binary(metaBytes),
+    metadata_search: { source: "loop", step: 1 },
+  });
+  await db.collection("langgraph_checkpoint_writes").insertOne({
+    thread_id: legacyThreadId,
+    checkpoint_ns: "",
+    checkpoint_id: legacyCpId,
+    task_id: "legacy-task-1",
+    idx: 0,
+    channel: "legacy_channel",
+    type: wType,
+    value: new Binary(wBytes),
+  });
+
+  const legacyTuple = await resumedSaver.getTuple({ configurable: { thread_id: legacyThreadId } });
+  assert.equal(legacyTuple.checkpoint.id, legacyCpId);
+  assert.equal(legacyTuple.checkpoint.channel_values.interviewStatus, "in_progress");
+  assert.equal(legacyTuple.pendingWrites.length, 1);
+  assert.equal(legacyTuple.pendingWrites[0][0], "legacy-task-1");
+  resetCheckpointerCache();
 });
