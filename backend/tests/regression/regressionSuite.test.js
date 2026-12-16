@@ -148,6 +148,11 @@ test("Regression: Auth and Session endpoints reject missing/malformed payloads c
     .send({ role: "Backend", experience: "2", topicsToFocus: "SQL" });
   assert.equal(badSess.status, 400);
 
+  // Ensure Mongoose partial unique indexes finish building before testing null-key and E11000 constraints
+  const Session = require("../../models/Session");
+  const MockInterview = require("../../models/MockInterview");
+  await Promise.all([Session.init(), MockInterview.init()]);
+
   // Regression: Creating multiple sessions without idempotencyKey must not hit duplicate key on { user, idempotencyKey: null }
   const s1 = await request(app)
     .post("/api/sessions/create")
@@ -173,7 +178,6 @@ test("Regression: Auth and Session endpoints reject missing/malformed payloads c
   assert.equal(m2.status, 201);
 
   // Legitimate uniqueness: duplicate non-null string idempotencyKey for same user still throws E11000
-  const Session = require("../../models/Session");
   await Session.create({
     user: reg.body._id,
     role: "Unique Role",
