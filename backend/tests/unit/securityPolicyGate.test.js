@@ -162,3 +162,164 @@ test("trivy-policy-check fails non-zero when a secret or expired allowlist is de
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Jenkinsfile Stage 10 publish guard verifies main refs, remote origin/main SHA, and rejects feature/PR/conflicting metadata", () => {
+  const jenkinsfilePath = path.resolve(__dirname, "../../../Jenkinsfile");
+  const jf = fs.readFileSync(jenkinsfilePath, "utf8");
+
+  assert.match(jf, /def\s+scmVars\s*=\s*checkout\s+scm/);
+  assert.match(jf, /env\.SCM_GIT_BRANCH\s*=/);
+  assert.match(jf, /name:\s*'PUBLISH_IMAGES'[\s\S]*?defaultValue:\s*false/);
+  assert.match(jf, /credentialsId:\s*'dockerhub-credentials'/);
+
+  const guardMatch = jf.match(/node - <<'VERIFY_MAIN_EOF'\r?\n([\s\S]*?)\r?\nVERIFY_MAIN_EOF/);
+  assert.ok(guardMatch && guardMatch[1], "Expected Stage 10 VERIFY_MAIN_EOF guard block in Jenkinsfile");
+  const guardScript = guardMatch[1];
+
+  const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), "asap-jf-guard-"));
+  const workDir = path.join(baseDir, "work");
+  const binDir = path.join(baseDir, "bin");
+  const EXPECTED_URL = "https://github.com/aryansingh0059/ASAP-AI-INTERVIEWER.git";
+
+  const git = (cwd, args, extraEnv = {}) =>
+    spawnSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, ...extraEnv },
+    });
+  const mustGit = (cwd, args, extraEnv = {}) => {
+    const out = git(cwd, args, extraEnv);
+    assert.equal(out.status, 0, `git ${args.join(" ")} failed: ${out.stderr}`);
+    return out;
+  };
+
+  try {
+    fs.mkdirSync(binDir, { recursive: true });
+    mustGit(baseDir, ["init", "-b", "main", workDir]);
+    mustGit(workDir, ["config", "user.email", "ci@example.com"]);
+    mustGit(workDir, ["config", "user.name", "CI"]);
+
+    fs.writeFileSync(path.join(workDir, "README.md"), "init\n");
+    mustGit(workDir, ["add", "README.md"]);
+    mustGit(workDir, ["commit", "-m", "init"]);
+    const mainSha = mustGit(workDir, ["rev-parse", "HEAD"]).stdout.trim();
+
+    fs.writeFileSync(path.join(workDir, "README.md"), "next\n");
+    mustGit(workDir, ["add", "README.md"]);
+    mustGit(workDir, ["commit", "-m", "next"]);
+    const newerSha = mustGit(workDir, ["rev-parse", "HEAD"]).stdout.trim();
+    mustGit(workDir, ["checkout", mainSha]);
+
+    // Test-only Node preload hook so `execFileSync('git', ...)` resolves remote URL and ls-remote offline
+    const preloadJs = path.join(binDir, "git-preload.cjs");
+    fs.writeFileSync(
+      preloadJs,
+      [
+        'const cp = require("child_process");',
+        "const origExecFileSync = cp.execFileSync;",
+        "cp.execFileSync = function (file, args, opts) {",
+        '  if (file === "git" && Array.isArray(args)) {',
+        '    if (args[0] === "remote" && args[1] === "get-url" && args[2] === "origin") {',
+        '      return (process.env.TEST_ORIGIN_URL || "") + "\\n";',
+        "    }",
+        '    if (args[0] === "ls-remote" && args.includes("refs/heads/main")) {',
+        '      return (process.env.TEST_REMOTE_MAIN_SHA || "") + "\\trefs/heads/main\\n";',
+        "    }",
+        "  }",
+        "  return origExecFileSync.call(this, file, args, opts);",
+        "};",
+      ].join("\n")
+    );
+
+    const runGuard = (extraEnv) => {
+      const cleanEnv = { ...process.env };
+      delete cleanEnv.CHANGE_ID;
+      delete cleanEnv.CHANGE_BRANCH;
+      delete cleanEnv.CHANGE_TARGET;
+      delete cleanEnv.BRANCH_NAME;
+      delete cleanEnv.GIT_BRANCH;
+      delete cleanEnv.SCM_GIT_BRANCH;
+      delete cleanEnv.SCM_GIT_COMMIT;
+      delete cleanEnv.SCM_GIT_URL;
+      delete cleanEnv.GIT_SHA;
+
+      return spawnSync(process.execPath, ["-r", preloadJs, "-e", guardScript], {
+        cwd: workDir,
+        encoding: "utf8",
+        env: {
+          ...cleanEnv,
+          TEST_ORIGIN_URL: EXPECTED_URL,
+          TEST_REMOTE_MAIN_SHA: mainSha,
+          ...extraEnv,
+        },
+      });
+    };
+
+    // 1. All four verified main branch references succeed
+    for (const ref of ["main", "origin/main", "refs/heads/main", "refs/remotes/origin/main"]) {
+      const okRes = runGuard({
+        SCM_GIT_BRANCH: ref,
+        GIT_BRANCH: ref,
+        SCM_GIT_COMMIT: mainSha,
+        GIT_SHA: mainSha,
+        SCM_GIT_URL: EXPECTED_URL,
+      });
+      assert.equal(okRes.status, 0, `Expected ${ref} to pass: ${okRes.stderr}`);
+      assert.match(okRes.stdout, /\[publish-guard\] Verified main publish target:/);
+    }
+
+    // 2. Rejects feature branch
+    const featRes = runGuard({ SCM_GIT_BRANCH: "origin/feature/security-test", GIT_SHA: mainSha });
+    assert.notEqual(featRes.status, 0);
+
+    // 3. Rejects pull request build even with main branch var
+    const prRes = runGuard({ SCM_GIT_BRANCH: "origin/main", CHANGE_ID: "42", GIT_SHA: mainSha });
+    assert.notEqual(prRes.status, 0);
+
+    // 4. Rejects missing branch metadata (no hardcoded fallback)
+    const emptyRes = runGuard({ GIT_SHA: mainSha });
+    assert.notEqual(emptyRes.status, 0);
+
+    // 5. Rejects conflicting branch metadata
+    const conflictBranchRes = runGuard({
+      SCM_GIT_BRANCH: "origin/main",
+      BRANCH_NAME: "feature/spoof",
+      GIT_SHA: mainSha,
+    });
+    assert.notEqual(conflictBranchRes.status, 0);
+
+    // 6. Rejects conflicting commit metadata
+    const conflictShaRes = runGuard({
+      SCM_GIT_BRANCH: "origin/main",
+      SCM_GIT_COMMIT: "0".repeat(40),
+      GIT_SHA: mainSha,
+    });
+    assert.notEqual(conflictShaRes.status, 0);
+
+    // 7. Rejects unexpected repository URL metadata & remote URL
+    const badScmUrlRes = runGuard({
+      SCM_GIT_BRANCH: "origin/main",
+      SCM_GIT_COMMIT: mainSha,
+      SCM_GIT_URL: "https://github.com/evil/fork.git",
+    });
+    assert.notEqual(badScmUrlRes.status, 0);
+
+    const badOriginUrlRes = runGuard({
+      SCM_GIT_BRANCH: "origin/main",
+      SCM_GIT_COMMIT: mainSha,
+      TEST_ORIGIN_URL: "https://github.com/evil/fork.git",
+    });
+    assert.notEqual(badOriginUrlRes.status, 0);
+
+    // 8. Rejects outdated HEAD when remote origin/main advances
+    const staleRes = runGuard({
+      SCM_GIT_BRANCH: "origin/main",
+      SCM_GIT_COMMIT: mainSha,
+      GIT_SHA: mainSha,
+      TEST_REMOTE_MAIN_SHA: newerSha,
+    });
+    assert.notEqual(staleRes.status, 0);
+  } finally {
+    fs.rmSync(baseDir, { recursive: true, force: true });
+  }
+});
