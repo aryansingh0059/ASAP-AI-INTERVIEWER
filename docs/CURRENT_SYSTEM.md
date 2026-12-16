@@ -1,191 +1,1165 @@
-# Current System Analysis (Baseline — Mode 1)
+# Current System Analysis — ASAP AI Interviewer
 
-This document records the exact state of the **ASAP AI Interviewer** codebase as of Phase 0 (before introducing LangChain.js, LangGraph.js, Redis, or BullMQ).
+**Last Updated:** December 17, 2026
+
+**Implementation Milestone:** Phase 9 — Jenkins CI/CD and Docker Hub Publication
+
+**Production Deployment:** Pending
 
 ---
 
-## 1. Repository Structure & Dependencies
+## 1. Executive Summary
+
+ASAP AI Interviewer has evolved from a synchronous MERN interview
+question-generation application into a multi-mode generative AI
+interview preparation platform.
+
+The current system incorporates:
+
+- Domain and technology stack interview preparation.
+- Resume-based personalized preparation.
+- Interactive AI mock interviews.
+- Browser-based voice and text interaction.
+- Structured assessment reports.
+- Performance analytics.
+- Multi-provider AI orchestration.
+- Redis caching and distributed rate limiting.
+- BullMQ asynchronous background processing.
+- Docker containerized infrastructure.
+- Automated testing and security verification.
+- Jenkins CI/CD and Docker Hub image publication.
+
+The application currently operates as a modular Node.js backend
+with independent background workers and external managed services.
+
+The complete application has been containerized and its frontend
+and backend images have been successfully published to Docker Hub.
+
+Public production deployment is the next milestone.
+
+---
+
+## 2. System Evolution
+
+| Capability | Original Baseline | Current Implementation |
+|---|---|---|
+| Interview preparation | Domain-based questions | Three independent preparation modes |
+| AI provider | Gemini | Gemini and Groq |
+| AI integration | Direct SDK calls | Shared LangChain-based AI service |
+| AI reliability | Basic model rotation | Provider fallback, bounded retries and timeouts |
+| AI output | JSON parsing | Structured Zod validation |
+| Resume processing | Not available | PDF extraction and structured analysis |
+| Semantic retrieval | Not available | Optional native Atlas Vector Search |
+| Conversational interviews | Not available | LangGraph stateful interviews |
+| Voice interaction | Not available | Browser STT and TTS |
+| Assessment | Not available | Versioned weighted rubrics |
+| Caching | Not available | Redis |
+| Background jobs | Not available | BullMQ |
+| Rate limiting | Not available | Redis-backed rate limiting |
+| Automated testing | Not available | Multi-layer QA |
+| Containerization | Not available | Seven-service Docker Compose stack |
+| CI/CD | Not available | Jenkins with security quality gates |
+| Container registry | Not available | Published Docker Hub images |
+
+The original baseline analysis is retained in Git history.
+
+---
+
+## 3. Current Technology Stack
+
+### Frontend
+
+| Dependency | Current Technology Family |
+|---|---|
+| React | 19 |
+| React Router | 7 |
+| Vite | 6 |
+| Tailwind CSS | 4 |
+| Axios | HTTP client |
+| React Markdown | AI response rendering |
+| Framer Motion | Interface animation |
+| EmailJS | Optional contact form |
+| Web Speech API | Voice interaction |
+
+### Backend
+
+| Dependency | Current Technology Family |
+|---|---|
+| Node.js | 24 |
+| Express | 5 |
+| Mongoose | 9 |
+| MongoDB Node.js Driver | 7 |
+| LangChain | JavaScript AI orchestration |
+| LangGraph | Stateful interview workflows |
+| MongoDB Checkpointer | 2 |
+| Zod | Request and AI schema validation |
+| Redis / ioredis | Caching and Redis connectivity |
+| BullMQ | Background job processing |
+| Multer | 2 |
+| Cloudinary | 2 |
+| pdf-parse | PDF text extraction |
+| bcryptjs | Password hashing |
+| jsonwebtoken | JWT authentication |
+
+### Testing and Infrastructure
+
+| Category | Technology |
+|---|---|
+| Backend Testing | Node.js Test Runner |
+| HTTP Integration | Supertest |
+| Isolated Database Testing | MongoDB Memory Server |
+| Frontend Testing | Vitest and React Testing Library |
+| Browser Testing | Playwright |
+| Accessibility | axe-core |
+| Containers | Docker |
+| Orchestration | Docker Compose |
+| Frontend Web Server | Nginx |
+| CI/CD | Jenkins |
+| Security Scanning | Trivy and npm audit |
+| Container Registry | Docker Hub |
+
+Exact dependency versions are defined by the package manifests
+and their associated lockfiles.
+
+---
+
+## 4. Repository Organization
 
 ```text
 ASAP-AI-INTERVIEWER/
-├── AGENTS.md                        # Permanent project & workflow rules
-├── LICENSE                          # MIT License (Soham Ghosh & Aryan Singh)
-├── README.md                        # Project overview & setup links
-├── SETUP.md                         # Credential & local setup guide
 ├── backend/
 │   ├── config/
-│   │   ├── cloudinary.js            # Cloudinary v2 SDK + unused Multer CloudinaryStorage
-│   │   └── db.js                    # Serverless-safe global Mongoose cache
 │   ├── controllers/
-│   │   ├── aiController.js          # Question & concept explanation handlers
-│   │   ├── authController.js        # Register, login, profile handlers
-│   │   ├── questionController.js    # Add, pin, note handlers
-│   │   └── sessionController.js     # Create, list, get, delete, stats aggregation
 │   ├── middlewares/
-│   │   ├── authMiddleware.js        # JWT Bearer verification (`protect`)
-│   │   └── uploadMiddleware.js      # Multer `memoryStorage()`
 │   ├── models/
-│   │   ├── Question.js
-│   │   ├── Session.js
-│   │   └── User.js
+│   ├── prompts/
+│   ├── queues/
 │   ├── routes/
-│   │   ├── authRoutes.js            # Auth routes + `/upload-image`
-│   │   ├── questionRoutes.js
-│   │   └── sessionRoutes.js
+│   ├── services/
+│   ├── tests/
 │   ├── utils/
-│   │   ├── geminiClient.js          # Round-robin Gemini model rotation
-│   │   └── prompts.js               # Prompt builders for Q&A and explanations
-│   ├── .env.example
-│   ├── package.json                 # Express 5.1.0, Mongoose 8.16.0, CommonJS
-│   ├── server.js                    # Express entrypoint (`PORT=8000`)
-│   ├── showLookupResult.js          # Standalone `$lookup` demo script
-│   ├── test-cloudinary.js           # Standalone Cloudinary upload test
-│   └── vercel.json                  # `@vercel/node` rewrite config (`maxDuration: 30`)
-└── frontend/interview-prep-ai/
-    ├── index.html
-    ├── eslint.config.js             # ESLint 9 flat config
-    ├── package.json                 # React 19.1.0, Vite 6.3.5, Tailwind CSS 4.1.10
-    ├── vite.config.js               # `@vitejs/plugin-react` + `@tailwindcss/vite`
-    ├── vercel.json                  # SPA catch-all rewrite to `/index.html`
-    └── src/
-        ├── App.jsx                  # BrowserRouter routes
-        ├── main.jsx                 # React StrictMode mount
-        ├── index.css                # Tailwind v4 theme tokens & utility classes
-        ├── context/userContext.jsx  # Auth state & token hydration
-        ├── pages/
-        │   ├── LandingPage.jsx
-        │   ├── ContactUs.jsx
-        │   ├── Auth/{Login,SignUp}.jsx
-        │   ├── Home/{Dashboard,CreateSessionForm}.jsx
-        │   └── InterviewPrep/{InterviewPrep,components/*}.jsx
-        ├── components/              # Cards, Inputs, Layouts, Loaders, Modal, Drawer
-        └── utils/                   # apiPaths, axiosInstance, uploadImage, data, helper
+│   ├── validators/
+│   ├── workers/
+│   ├── Dockerfile
+│   └── server.js
+│
+├── frontend/
+│   └── interview-prep-ai/
+│       ├── src/
+│       ├── public/
+│       ├── nginx/
+│       ├── Dockerfile
+│       └── package.json
+│
+├── e2e/
+├── perf/
+├── scripts/
+├── jenkins/
+├── docs/
+│
+├── docker-compose.yml
+├── docker-compose.test.yml
+├── Jenkinsfile
+├── playwright.config.js
+├── ARCHITECTURE.md
+├── SETUP.md
+└── README.md
 ```
 
-### Dependency & Lockfile Audit
-- **Backend (`backend/package.json`):** `express` (`^5.1.0`), `mongoose` (`^8.16.0`), `@google/generative-ai` (`^0.24.1`), `@google/genai` (`^1.5.1` — **unused** in source), `bcryptjs` (`^3.0.2`), `jsonwebtoken` (`^9.0.2`), `cloudinary` (`^1.41.3`), `multer` (`^1.4.5-lts.1`), `multer-storage-cloudinary` (`^4.0.0` — imported in `config/cloudinary.js` but **unused** by routes), `cors` (`^2.8.5`), `dotenv` (`^16.5.0`), `nodemon` (`^3.1.10` dev).
-- **Frontend (`frontend/interview-prep-ai/package.json`):** `react` (`^19.1.0`), `react-dom` (`^19.1.0`), `react-router-dom` (`^7.6.2`), `axios` (`^1.10.0`), `tailwindcss` (`^4.1.10`), `@tailwindcss/vite` (`^4.1.10`), `@emailjs/browser` (`^4.4.1`), `framer-motion` (`^12.18.1`), `moment` (`^2.30.1`), `react-hot-toast` (`^2.5.2`), `react-icons` (`^5.5.0`), `react-markdown` (`^10.1.0`), `react-syntax-highlighter` (`^15.6.1`), `remark-gfm` (`^4.0.1`).
-- **Testing:** Neither `package.json` defines a `"test"` script or test dependencies.
+The repository contains application code, infrastructure
+configuration, automated quality assurance, and technical
+documentation.
 
 ---
 
-## 2. Backend Analysis
+## 5. Frontend System
 
-### Initialization, Middleware & Database Connection
-- `backend/server.js` loads `dotenv` at line 1, configures dynamic `cors` allowing `http://localhost:<port>`, `http://127.0.0.1:<port>`, `*.vercel.app`, and comma-separated `FRONTEND_URL` entries (`credentials: true`).
-- Registers `express.json({ limit: "10mb" })` and `express.urlencoded({ extended: true, limit: "10mb" })`.
-- Registers a global middleware (`app.use(async (req, res, next) => await connectDB())`) before routes so every request ensures a MongoDB connection via `global.mongooseCache` (`bufferCommands: false` in `backend/config/db.js`).
-- Mounts:
-  - `/api/auth` → `authRoutes`
-  - `/api/sessions` → `sessionRoutes`
-  - `/api/questions` → `questionRoutes`
-  - `app.use("/api/ai/generate-questions", protect, generateInterviewQuestions)`
-  - `app.use("/api/ai/generate-explanation", protect, generateConceptExplanation)`
-  - `/uploads` → static directory (`backend/uploads/`)
-  - `GET /` → health JSON `{ message, env }`
-- Calls `app.listen(PORT || 8000)` **only** when `process.env.NODE_ENV !== "production"` (Vercel exports `app`).
+The frontend is implemented as a React single-page application
+using Vite, Tailwind CSS, and React Router.
 
-### Authentication & Authorization
-- **Password Hashing:** `bcryptjs` (`genSalt(10)` + `hash`) in `authController.js`.
-- **JWT Issuance:** `jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: "7d" })`, throwing if `JWT_SECRET` is unset.
-- **Verification (`protect` in `authMiddleware.js`):** Checks `req.headers.authorization` for `Bearer`, verifies JWT with `process.env.JWT_SECRET`, queries `User.findById(decoded.id).select("-password")`, assigns `req.user`, and calls `next()`.
+### Implemented Routes
 
-### Gemini AI Client & Prompts (`utils/geminiClient.js`, `utils/prompts.js`)
-- Initializes `new GoogleGenerativeAI(process.env.GEMINI_API_KEY)` at module load.
-- Builds `MODELS` from `GEMINI_MODEL_LIST` (comma-separated), falling back to `GEMINI_MODEL` or `"gemini-2.5-flash-lite"`.
-- Maintains process-local `currentModelIndex = 0` for round-robin rotation.
-- On `callGemini(prompt)`:
-  1. Tries `MODELS[currentModelIndex]`.
-  2. Rejects empty/whitespace responses.
-  3. On success: advances `currentModelIndex` to distribute load evenly and returns raw text.
-  4. On any error: detects quota/429 via `isQuotaError(err)`, advances `currentModelIndex`, waits `1000ms` (quota) or `500ms` (other error), and retries across `MODELS.length` attempts before throwing `"Failed to generate questions. Please check your API key and try again."`.
-- `aiController.js` strips leading/trailing Markdown code fences via `cleanJSON(raw)` and parses with `JSON.parse()`.
+| Route | Responsibility |
+|---|---|
+| `/` | Public landing page and authentication entry |
+| `/contact` | Contact page |
+| `/design-preview` | Design system preview |
+| `/dashboard` | Application overview |
+| `/domain-practice` | Domain preparation configuration |
+| `/resume-prep/new` | Resume preparation configuration |
+| `/mock-interview/new` | Mock interview configuration |
+| `/mock-interview/:interviewId` | Active interactive interview |
+| `/interview-prep/:sessionId` | Preparation questions and answers |
+| `/resumes` | Resume management |
+| `/sessions` | Preparation session history |
+| `/interviews` | Interactive interview history |
+| `/interview-report/:interviewId` | Assessment report |
+| `/analytics` | Performance analytics |
+| `/account` | Account and profile management |
 
-### Session, Question, Stats & Cloudinary Flows
-- **Session CRUD (`sessionController.js`):**
-  - `createSession`: Creates `Session` for `req.user._id`, creates `Question` docs via `Promise.all`, stores IDs in `session.questions`, saves, and returns `201`.
-  - `getMySessions`: Queries `Session.find({ user: req.user.id }).sort({ createdAt: -1 }).populate("questions")`.
-  - `getSessionById`: Queries `Session.findById(req.params.id).populate({ path: "questions", options: { sort: { isPinned: -1, createdAt: 1 } } })`.
-  - `deleteSession`: Verifies `session.user.toString() === req.user.id`, deletes child `Question` docs, then deletes the `Session`.
-  - `getSessionStats`: Runs a 5-stage MongoDB aggregation on `Session` (`$match` user → `$lookup` `questions` → `$addFields` counts → `$group` totals + `$addToSet` `rolesPracticed` → `$project`).
-- **Question Operations (`questionController.js`):**
-  - `addQuestionsToSession`: `Question.insertMany(...)` and pushes IDs onto `session.questions`.
-  - `togglePinQuestion`: Flips `question.isPinned` and saves.
-  - `updateQuestionNote`: Updates `question.note = note || ""` and saves.
-- **Cloudinary (`authRoutes.js`):** `/api/auth/upload-image` uses `upload.single("image")` (`multer.memoryStorage()`), converts `req.file.buffer` to a base64 data URI, and calls `cloudinary.uploader.upload(base64Image, { folder: "ai_interviewer_profiles" })`.
+Routes are lazy-loaded using React lazy imports and Suspense.
 
-### Mode 1 Request Lifecycle (Domain Interview Session Creation)
+Frontend authentication state is managed through UserContext.
+
+Protected data operations depend on authenticated backend API
+requests and backend resource ownership enforcement.
+
+### Current UI Architecture
+
+The application separates:
+
+- Public marketing pages.
+- Preparation configuration.
+- Interactive interview workspace.
+- Session and resume management.
+- Assessment reports.
+- Performance analytics.
+- Account management.
+
+The interface uses reusable layouts and shared visual primitives
+to maintain consistency across the application.
+
+The dashboard serves as an overview rather than duplicating
+every feature available through dedicated pages.
+
+### Frontend Features
+
+- Responsive page layouts.
+- Dedicated preparation workflows.
+- Loading and error states.
+- Retry controls for failed operations.
+- Voice and text interview modes.
+- Editable transcripts.
+- Markdown and syntax-highlighted AI content.
+- Accessible labels and navigation.
+- Score and performance visualization.
+
+---
+
+## 6. Backend System
+
+The backend is implemented using Express 5 and CommonJS modules.
+
+Entry point:
+
+```text
+backend/server.js
+```
+
+### Backend Startup
+
+The server:
+
+1. Loads environment configuration.
+2. Initializes Express.
+3. Configures CORS.
+4. Configures JSON and URL-encoded request parsing.
+5. Registers dependency health endpoints.
+6. Ensures MongoDB connectivity before application requests.
+7. Registers REST API routes.
+8. Serves supported local upload assets.
+9. Starts the HTTP server when executed directly.
+10. Registers graceful shutdown handlers.
+
+The backend binds its configured port in both development
+and production when executed as a normal Node.js server.
+
+When running in the Vercel serverless environment, the application
+supports exporting the Express app without starting a separate
+HTTP listener.
+
+Persistent worker execution remains a separate responsibility.
+
+### API Categories
+
+| Namespace | Controller Responsibility |
+|---|---|
+| `/api/auth` | Authentication and profile management |
+| `/api/ai` | Domain AI generation |
+| `/api/sessions` | Preparation sessions and statistics |
+| `/api/questions` | Saved question management |
+| `/api/resumes` | Resume upload and analysis |
+| `/api/resume-sessions` | Resume-based question generation |
+| `/api/interviews` | Interactive mock interviews |
+| `/api/reports` | Assessments and analytics |
+
+Health endpoints:
+
+```text
+GET /
+GET /health
+```
+
+See [API Contracts](API_CONTRACTS.md).
+
+---
+
+## 7. Implemented Service Modules
+
+### AI Services
+
+Location:
+
+```text
+backend/services/ai/
+```
+
+Responsibilities:
+
+- Gemini provider integration.
+- Groq provider integration.
+- Model rotation.
+- Provider routing.
+- Error classification.
+- Structured response validation.
+- Retry and fallback management.
+- Request timeout enforcement.
+- AI generation operations.
+
+The active architecture routes supported AI generation through
+the shared application AI service.
+
+### Cache Services
+
+Location:
+
+```text
+backend/services/cache/
+```
+
+Responsibilities:
+
+- AI response caching.
+- Cache key management.
+- Expiration policies.
+- Cache invalidation.
+- Distributed locks.
+- Active interview caching.
+
+### Resume Services
+
+Location:
+
+```text
+backend/services/resume/
+```
+
+Responsibilities:
+
+- PDF validation.
+- PDF text extraction.
+- Resume sanitization.
+- Structured resume analysis.
+- Resume storage management.
+- Background processing coordination.
+- Personalized question generation.
+- Optional embeddings and semantic retrieval.
+
+### Interview Services
+
+Location:
+
+```text
+backend/services/interview/
+```
+
+Responsibilities:
+
+- Interview workflow creation.
+- LangGraph state orchestration.
+- Interview checkpoint persistence.
+- State restoration.
+- Answer evaluation.
+- Adaptive follow-up generation.
+- Interview ownership checks.
+- Deadline enforcement.
+- Concurrent operation protection.
+- Finalization and report triggering.
+
+### Assessment Services
+
+Location:
+
+```text
+backend/services/assessment/
+```
+
+Responsibilities:
+
+- Versioned scoring rubrics.
+- AI criterion evaluation.
+- Deterministic score calculation.
+- Assessment report creation.
+- Report queue coordination.
+- Report retry and recovery.
+- Performance analytics aggregation.
+
+---
+
+## 8. Functional Workflow Summary
+
+### Domain Preparation
+
+```text
+Role and Technology Selection
+        ↓
+AI Question Generation
+        ↓
+Structured Response Validation
+        ↓
+Save Preparation Session
+        ↓
+Practice Questions and Answers
+        ↓
+Notes, Pins and Concept Explanations
+```
+
+### Resume Preparation
+
+```text
+Resume Upload
+        ↓
+PDF Validation
+        ↓
+BullMQ Resume Processing
+        ↓
+Structured Resume Analysis
+        ↓
+Resume Context Retrieval
+        ↓
+Personalized Question Generation
+        ↓
+Saved Preparation Session
+```
+
+### Interactive Interview
+
+```text
+Configure Interview
+        ↓
+Initialize LangGraph State
+        ↓
+Generate Question
+        ↓
+Candidate Voice or Text Answer
+        ↓
+Evaluate Answer
+        ↓
+Follow-Up or Next Topic
+        ↓
+Finalize Interview
+        ↓
+Assessment Report Processing
+        ↓
+Performance Analytics
+```
+
+The conversational answer path remains synchronous.
+
+Background report generation is handled independently
+after interview finalization.
+
+---
+
+## 9. Database and Checkpoint State
+
+MongoDB remains the persistent source of truth.
+
+### Application Models
+
+```text
+backend/models/
+├── User.js
+├── Session.js
+├── Question.js
+├── Resume.js
+├── ResumeChunk.js
+├── MockInterview.js
+└── AssessmentReport.js
+```
+
+### Model Responsibilities
+
+| Model | Implementation Responsibility |
+|---|---|
+| User | Credentials and profile |
+| Session | Domain and resume preparation sessions |
+| Question | Questions, answers, notes and pins |
+| Resume | Resume processing and structured candidate data |
+| ResumeChunk | Optional embeddings and retrieval context |
+| MockInterview | Interactive interview state and transcript data |
+| AssessmentReport | Structured scores and evaluation reports |
+
+### Database Migration Milestone
+
+The codebase migrated from Mongoose 8 to Mongoose 9
+during the dependency security remediation phase.
+
+The verified migration also updated the MongoDB driver
+dependencies to the version 7 family.
+
+LangGraph's MongoDB checkpoint dependency was upgraded
+to version 2.
+
+The application replaces the previous LangChain MongoDB
+vector-store adapter with native MongoDB `$vectorSearch`
+aggregation.
+
+### LangGraph Persistence
+
+Checkpoint collections:
+
+```text
+langgraph_checkpoints
+langgraph_checkpoint_writes
+```
+
+The MongoDB-backed checkpointer reuses the existing
+Mongoose MongoClient.
+
+### Pending Database Operation
+
+Legacy Atlas sparse indexes were identified for:
+
+```text
+sessions.user_1_idempotencyKey_1
+
+mock_interviews.user_1_createIdempotencyKey_1
+```
+
+The intended application schemas use partial unique indexes
+restricted to string idempotency keys.
+
+The migration script has been dry-run verified and tested
+against isolated MongoDB infrastructure.
+
+Applying the migration to the existing Atlas database
+remains pending explicit approval and backup.
+
+---
+
+## 10. Redis and BullMQ System
+
+### Application Redis
+
+Responsibilities:
+
+- AI response caching.
+- Distributed rate limiting.
+- Active interview caching.
+- Distributed interview locking.
+
+### Dedicated Queue Redis
+
+Responsibilities:
+
+- BullMQ job storage.
+- Queue scheduling.
+- Job status.
+- Worker coordination.
+- Retry handling.
+
+Queue Redis uses the `noeviction` policy.
+
+Both Redis services are internal to the main application
+Docker stack.
+
+### Implemented Workers
+
+| Worker | Entry Point |
+|---|---|
+| Resume Processing | `workers/resumeWorker.js` |
+| Question Generation | `workers/questionGenerationWorker.js` |
+| Assessment Reports | `workers/reportWorker.js` |
+
+All workers are independent Node.js processes that share
+the backend codebase and backend Docker image.
+
+### Worker Failure Handling
+
+The application supports:
+
+- Configurable retry limits.
+- Backoff policies.
+- Stale job reconciliation.
+- Job deduplication.
+- Processing status tracking.
+- Worker heartbeat checks.
+- Graceful shutdown.
+
+Worker recovery has been verified through real Redis and
+BullMQ integration tests.
+
+A job accepted by an online queue can remain pending if
+its required worker is stopped.
+
+This is why the complete local application setup starts
+all three background workers.
+
+---
+
+## 11. Current Docker Infrastructure
+
+The main application stack contains seven services.
+
+| Service | Local Access |
+|---|---|
+| Frontend | `localhost:3000` |
+| Backend | `localhost:8000` |
+| Application Redis | Internal network |
+| Queue Redis | Internal network |
+| Resume Worker | Internal network |
+| Question Worker | Internal network |
+| Report Worker | Internal network |
+
+### Container Topology
 
 ```mermaid
-sequenceDiagram
-    participant U as User (React)
-    participant AX as Axios Interceptor
-    participant API as Express + protect
-    participant AI as aiController + geminiClient
-    participant GM as Google Gemini API
-    participant SC as sessionController
-    participant DB as MongoDB Atlas
+flowchart TD
+    Browser["Browser"] --> Frontend["Frontend Container"]
+    Browser --> API["Backend Container"]
 
-    U->>AX: Submit CreateSessionForm (role, experience, topics, description)
-    AX->>API: POST /api/ai/generate-questions (Authorization: Bearer JWT)
-    API->>DB: Verify User via decoded JWT id
-    API->>AI: generateInterviewQuestions()
-    AI->>GM: generateContent(questionAnswerPrompt) [model rotation]
-    GM-->>AI: JSON array [{question, answer}, ...]
-    AI-->>U: 200 OK JSON array
-    U->>AX: POST /api/sessions/create (metadata + questions[])
-    AX->>API: Forward request with Bearer JWT
-    API->>SC: createSession()
-    SC->>DB: Session.create() + Question.create() + session.save()
-    DB-->>SC: Saved Session + Question IDs
-    SC-->>U: 201 { success: true, session }
-    U->>U: Navigate to /interview-prep/:sessionId
+    API --> Cache["Application Redis"]
+    API --> Queue["Queue Redis"]
+
+    Queue --> R["Resume Worker"]
+    Queue --> Q["Question Worker"]
+    Queue --> A["Report Worker"]
+
+    API --> DB[("External MongoDB Atlas")]
+
+    R --> DB
+    Q --> DB
+    A --> DB
+
+    API --> AI["Gemini and Groq"]
+    R --> AI
+    Q --> AI
+    A --> AI
 ```
 
+### Runtime Images
+
+Backend and workers:
+
+```text
+node:24-trixie-slim
+```
+
+Frontend:
+
+```text
+Node.js multi-stage build
+nginxinc/nginx-unprivileged:mainline-alpine3.24
+```
+
+Infrastructure:
+
+```text
+redis:7-alpine
+```
+
+### Health Checks
+
+| Component | Verification |
+|---|---|
+| Backend | HTTP `/health` |
+| Frontend | HTTP `/healthz` |
+| Redis | PING |
+| Workers | Heartbeat file freshness |
+
+The frontend and backend runtime images use non-root users.
+
+The standard application stack keeps Redis and workers
+without host port publication.
+
+MongoDB is external to the main Compose stack.
+
 ---
 
-## 3. Frontend Analysis
+## 12. Security Improvements
 
-### Routing, Auth Context & Axios
-- **`App.jsx`:** Wraps routes in `<UserProvider>` and `<Router>`: `/` (`LandingPage`), `/dashboard` (`Dashboard`), `/interview-prep/:sessionId` (`InterviewPrep`), `/contact` (`ContactUs`), plus `<Toaster />`.
-- **`UserContext` (`context/userContext.jsx`):** On mount, checks `localStorage.getItem("token")`. If present, fetches `GET /api/auth/profile`; on failure, calls `clearUser()`.
-- **`axiosInstance.js`:** Configured with `baseURL: BASE_URL` (`import.meta.env.VITE_API_URL || "http://localhost:8000"`), `timeout: 80000` (80s), Bearer token request interceptor, and a response interceptor that sets `window.location.href = "/"` on HTTP `401`.
+The original system analysis identified request validation,
+resource ownership, file upload, AI resilience, and
+dependency security issues.
 
-### Pages, Reusable Components & Design System
-- **Pages:** `LandingPage` (hero, features, auth modal), `Login` / `SignUp` (optional avatar upload via `uploadImage.js`), `Dashboard` (video hero `/Ai.mp4`, 4-card stats bar, session cards grid, create/delete modals), `CreateSessionForm` (generates 10 questions then creates session), `InterviewPrep` (session header, animated `QuestionCard` accordion, `Learn More` concept drawer with `SkeletonLoader` + `AIResponsePreview`, `Load More Questions`), and `ContactUs` (EmailJS form + `VITE_CONTACT_*` links).
-- **Reusable Components:** `Navbar`, `DashboardLayout`, `Modal`, `Drawer`, `SummaryCard`, `QuestionCard`, `ProfileInfoCard`, `AIResponsePreview` (`react-markdown`, `remark-gfm`, `SyntaxHighlighter` `oneLight`), `RoleInfoHeader`, `Input`, `ProfilePhotoSelector`, `SkeletonLoader`, `SpinnerLoader`, `DeleteAlertContent`.
-- **Design System (`index.css`):** Tailwind CSS v4 with `--font-display: "Urbanist", sans-serif`, `--color-primary: #0A0D12`, monochrome black/white/gray palette, rounded-2xl cards, ambient animated blobs, `.input-box`, `.btn-primary`, `.btn-small`, `.glass-card`, and `.card-hover`.
+The current application includes the following improvements.
+
+| Original Finding | Current Improvement |
+|---|---|
+| Missing ownership checks | Resource and parent-session ownership validation |
+| Missing authenticated user handling | Explicit deleted or missing user checks |
+| Unrestricted image uploads | File size, MIME type, signature checks and rate limiting |
+| Malformed authentication payloads | Explicit type validation |
+| NoSQL operator injection | String validation and regression coverage |
+| Unvalidated AI output | Zod response validation |
+| Unbounded AI operations | Request timeouts and bounded retries |
+| Single-provider dependency | Gemini and Groq routing |
+| No distributed rate limiting | Redis-backed rate limits |
+| No queue isolation | Separate application and queue Redis |
+| Outdated production dependencies | Targeted dependency migration |
+| No automated security verification | npm audit and Trivy quality gates |
+| Unrestricted registry publication workflow | Explicit authorization and trusted revision guard |
+
+These improvements address specific previously identified
+defects but do not establish that the application is free
+from all possible security vulnerabilities.
+
+### Additional Review Items
+
+Before production deployment, review:
+
+- Production CORS origin restrictions.
+- Authentication and rate-limit failure policies.
+- Legacy controller error response consistency.
+- Private document retention.
+- Production secret management.
+- Required database and Redis network permissions.
 
 ---
 
-## 4. Security, Reliability & Quality Findings (Observed in Code)
+## 13. Dependency Security Remediation
 
-### Critical / High Findings
-1. **IDOR / Missing Ownership Checks:**
-   - `GET /api/sessions/:id` (`sessionController.js:61-78`) does **not** verify `session.user.toString() === req.user.id`.
-   - `POST /api/questions/add` (`questionController.js:7-38`) does **not** verify `session.user.toString() === req.user.id`.
-   - `POST /api/questions/:id/pin` (`questionController.js:44-59`) and `POST /api/questions/:id/note` (`questionController.js:65-81`) do **not** check ownership against the parent `Session`.
-2. **Deleted-User Null Crash in `protect` (`authMiddleware.js:12-13`):** `req.user = await User.findById(decoded.id).select("-password")` calls `next()` without verifying `req.user` exists, risking `TypeError` on `req.user._id` downstream.
-3. **Unrestricted Public Image Upload (`authRoutes.js:14-37`, `uploadMiddleware.js`):** `POST /api/auth/upload-image` has no authentication, no MIME/magic-byte filter, no file size cap, and no rate limit.
-4. **Missing Request Validation & Rate Limiting:** Controllers trust `req.body` directly (e.g., no Zod validation on auth passwords, session fields, or `questions` arrays; `createSession` crashes with 500 if `questions` is missing/non-array). No rate limiting exists on auth, upload, or AI endpoints.
+The project underwent targeted security remediation before
+authorizing Docker Hub publication.
 
-### Medium / Reliability & UX Bugs
-5. **`InterviewPrep.jsx` `ReferenceError` (`InterviewPrep.jsx:123,125`):** `uploadMoreQuestions` `catch` block calls `setError(...)`, which is undefined (state setter is `setErrorMsg`).
-6. **Stale Dashboard Stats on Delete (`Dashboard.jsx:55-64`):** `deleteSession` refreshes `fetchAllSessions()` but does not call `fetchStats()`.
-7. **Unprotected Frontend Routes (`App.jsx`, `DashboardLayout.jsx`):** No `<ProtectedRoute>` redirect; unauthenticated visits to `/dashboard` render an empty frame below `Navbar` and still fire `fetchAllSessions()` / `fetchStats()`.
-8. **Disconnected Notes UI:** `POST /api/questions/:id/note` and `Question.note` exist on backend + `apiPaths.js`, but no UI renders or edits notes.
-9. **LLM Boundary Resilience (`aiController.js`, `geminiClient.js`):** `JSON.parse(cleanJSON(rawText))` lacks Zod schema validation and repair; `callGemini` lacks explicit request timeouts; `currentModelIndex` is non-shared process memory.
-10. **401 Token Cleanup (`axiosInstance.js:36-39`):** Redirects to `/` on `401` without clearing `localStorage.removeItem("token")` immediately.
-11. **Dead/Unused Code & Config:** Unused `@google/genai` dependency (`backend/package.json`), unused `CloudinaryStorage` export (`backend/config/cloudinary.js`), `app.use` instead of `app.post` for `/api/ai/*` (`server.js:55-56`), no centralized Express 404/error middleware, and legacy files in `backend/uploads/`.
+### Implemented Upgrades
+
+| Dependency or Component | Remediation |
+|---|---|
+| Mongoose | Migrated to version 9 |
+| MongoDB Node.js drivers | Migrated to version 7 |
+| LangGraph MongoDB Checkpointer | Migrated to version 2 |
+| Multer | Migrated to version 2 |
+| Cloudinary | Migrated to version 2 |
+| Cloudinary Multer adapter | Removed unused dependency |
+| LangChain MongoDB adapter | Replaced with native vector retrieval |
+| Tailwind build tooling | Updated and moved to development dependencies |
+| Backend image | Updated Debian-based runtime |
+| Frontend image | Updated supported Alpine-based Nginx runtime |
+
+The backend runtime image removes unused package manager
+command-line tools from its final production stage.
+
+### Reviewed Security Baseline
+
+The documented release authorization review reported:
+
+| Metric | Reviewed Outcome |
+|---|---|
+| Backend production npm audit | 0 vulnerabilities |
+| Frontend production npm audit | 3 moderate, 0 high, 0 critical |
+| Trivy filesystem High/Critical | 0 |
+| Fixable High/Critical image findings | 0 |
+| Unfixed Critical image findings | 0 |
+| Detected secrets | 0 |
+| Unfixed Debian High findings | 47 instances across 12 unique CVEs |
+
+The remaining operating-system findings were documented
+rather than reported as resolved.
+
+These figures refer to the reviewed security baseline recorded
+in the existing policy and test documentation. They are not
+a fresh vulnerability scan.
+
+Approved dependency and Trivy exception maps are empty
+following the MongoDB security migration.
+
+The residual risk review and publication authorization are
+recorded in:
+
+```text
+jenkins/security-allowlist.json
+```
+
+The recorded review expires on March 31, 2027, unless
+superseded by a subsequent reviewed policy.
+
+Non-root execution reduces potential impact but does not
+prove that every unfixed vulnerability is unreachable.
+
+Continued dependency and image scanning remains required.
 
 ---
 
-## 5. Phase 0 Baseline Verification Results
+## 14. Automated Quality Assurance
 
-| Check | Command | Result | Notes |
-| :--- | :--- | :--- | :--- |
-| **Backend JS Syntax** | `node --check` on all `.js` files in `backend/` | **PASS** (exit `0`) | All backend files parse cleanly |
-| **Frontend Build** | `npm run build` (`vite build`) | **PASS** (exit `0`, `12.84s`) | `1861` modules transformed; chunk size warning (>500 kB) on main JS bundle |
-| **Frontend Lint** | `npm run lint` (`eslint .`) | **FAIL** (exit `1`) | **11 pre-existing issues** (8 errors, 3 warnings): `InterviewPrep.jsx` (`setError` undefined, unused `motion`, `useEffect` deps), `ContactUs.jsx` (unused `subject`, `Icon`), `AIResponsePreview.jsx` (unused `node`), `RoleInfoHeader.jsx` (unused `description`), `LandingPage.jsx` (unused `i`), `userContext.jsx` (fast-refresh + `useEffect` deps) |
-| **Automated Tests** | — | **Not Present** | Zero unit/integration tests exist in either package |
-| **Browser Verification** | `browser` subagent on `http://localhost:5173` | **UNAVAILABLE** | `BROWSER_CONNECTION_FAILED`: Chrome remote debugging (`DevToolsActivePort`) not active on host |
+The project includes backend, frontend, infrastructure,
+browser, security, and regression test suites.
+
+### Previously Verified Test Results
+
+| Verification | Documented Result |
+|---|---|
+| Backend unit tests | 76 passed |
+| Backend integration tests | 3 passed, 0 skipped |
+| Backend regression tests | 3 passed |
+| Frontend tests | 28 passed across 6 test files |
+| Strict CI suite | 7 of 7 stages passed |
+| Playwright mocked E2E | 3 passed |
+| Real-stack E2E smoke | 1 passed |
+| Accessibility testing | 2 passed |
+| Visual snapshots | 5 passed |
+| Live AI provider smoke tests | 2 passed |
+| Cloudinary live upload smoke | Passed |
+| Redis worker recovery | Passed |
+| Isolated container smoke tests | Passed |
+
+These are previously documented verification snapshots.
+They should not be interpreted as the exact test counts
+from every subsequent Jenkins build.
+
+### Documented Coverage Snapshot
+
+| Metric | Coverage |
+|---|---:|
+| Backend lines | 81.53% |
+| Backend functions | 83.71% |
+| Frontend lines | 60.99% |
+| Frontend branches | 61.75% |
+
+Coverage percentages describe the recorded test run and
+do not imply equivalent functional coverage across all
+application features.
+
+### Test Isolation
+
+The test infrastructure uses:
+
+- MongoDB Memory Server.
+- Dedicated test Redis instances.
+- Deterministic AI mocks.
+- Cloudinary mocks.
+- Isolated browser test servers.
+- Temporary Docker networks.
+- Synthetic verification accounts for opt-in real-stack testing.
+
+Required Redis integrations are enforced in strict CI mode.
+
+See [Test Report](TEST_REPORT.md) for verification evidence
+and known limitations.
+
+---
+
+## 15. Current Jenkins CI/CD System
+
+The local Jenkins environment consists of two primary
+components.
+
+### Jenkins Controller
+
+```text
+Container: asap-jenkins
+Local URL: http://localhost:8080
+```
+
+Responsibilities:
+
+- Pipeline orchestration.
+- GitHub SCM polling.
+- Credential management.
+- Build history.
+- Test report publication.
+- Artifact storage.
+
+### Dedicated Jenkins Agent
+
+```text
+Container: asap-jenkins-agent
+Node: asap-ci-agent
+Label: asap-docker-agent
+Image: asap/jenkins-agent:1.1
+```
+
+Agent capabilities:
+
+- Java 21.
+- Node.js 24.
+- npm.
+- Git.
+- Docker CLI.
+- Docker Compose.
+- Trivy.
+- Playwright Chromium.
+
+The controller does not mount the Docker daemon socket.
+
+The dedicated build agent has Docker access to execute
+trusted build and verification operations.
+
+### SCM Polling
+
+```groovy
+pollSCM('H/5 * * * *')
+```
+
+Jenkins checks the configured GitHub branch on the
+scheduled polling interval.
+
+Automatic image publishing remains disabled by default.
+
+---
+
+## 16. Jenkins Pipeline Verification
+
+Pipeline implementation:
+
+```text
+Jenkinsfile
+```
+
+Publication guard:
+
+```text
+scripts/verify-publish-target.cjs
+```
+
+### Latest Confirmed Publication Milestone
+
+```text
+Job: ASAP-CICD
+Build: #19
+Result: SUCCESS
+Approximate duration: 6 minutes 54 seconds
+```
+
+### Build #19 Stage Results
+
+| Stage | Result |
+|---|---|
+| Checkout Source Code | PASS |
+| Verify Environment | PASS |
+| Install Dependencies and Playwright Smoke | PASS |
+| Start Isolated Test Infrastructure | PASS |
+| Strict CI Gate | PASS |
+| Playwright E2E and Accessibility | PASS |
+| Coverage and Filesystem Security Scan | PASS |
+| Build and Scan Docker Images | PASS |
+| Isolated Container Smoke Tests | PASS |
+| Publish Docker Images | PASS |
+| Post Actions | PASS |
+
+The successful build and Docker Hub repository publication
+were confirmed through the maintainer's Jenkins and Docker
+Hub screenshots.
+
+Detailed numerical test and security results for the build
+should be taken from its archived artifacts.
+
+### Publishing Guard Improvements
+
+The publishing guard was strengthened to validate:
+
+- Repository origin.
+- Main branch metadata.
+- Checked-out commit.
+- Remote main revision.
+- Absence of unsupported pull request publication context.
+
+The guard was extracted from an inline Jenkins shell heredoc
+into a standalone CommonJS script to avoid Groovy escaping
+and compilation issues.
+
+The updated Jenkinsfile passed declarative pipeline syntax
+validation before the successful release milestone.
+
+### Report Artifacts
+
+Jenkins archives:
+
+- JUnit test results.
+- Playwright reports.
+- Coverage summaries.
+- npm audit reports.
+- Trivy scan results.
+- Security policy summaries.
+- Published image metadata and digests.
+
+References:
+
+- [CI/CD Guide](CICD.md)
+- [Jenkins Security Policy](../jenkins/security-allowlist.json)
+
+---
+
+## 17. Docker Hub Publication Status
+
+Both container repositories have been populated through
+the Jenkins publication process.
+
+### Backend and Workers
+
+```text
+aryan172005/asap-ai-backend
+```
+
+Repository:
+
+https://hub.docker.com/r/aryan172005/asap-ai-backend
+
+The backend image is used for:
+
+- Express API.
+- Resume worker.
+- Question generation worker.
+- Assessment report worker.
+
+### Frontend
+
+```text
+aryan172005/asap-ai-frontend
+```
+
+Repository:
+
+https://hub.docker.com/r/aryan172005/asap-ai-frontend
+
+The frontend image contains the compiled React application
+served using Nginx.
+
+The frontend backend URL is supplied at build time.
+
+### Tagging Convention
+
+```text
+ci-<BUILD_NUMBER>-<SHORT_GIT_SHA>
+```
+
+Optional versioned release tags are supported.
+
+The exact published tags and image digests should be verified
+through Docker Hub and Jenkins publication artifacts.
+
+Container image publication is completed.
+
+Public application deployment is not completed by image
+publication alone.
+
+---
+
+## 18. Production Readiness Status
+
+| Area | Current Status |
+|---|---|
+| Application functionality | Implemented |
+| Three interview modes | Implemented |
+| AI provider routing | Implemented and verified |
+| Resume processing | Implemented and verified |
+| Redis integration | Implemented and verified |
+| BullMQ recovery | Implemented and verified |
+| LangGraph checkpoint persistence | Implemented and verified in integration tests |
+| Assessment reports | Implemented and verified |
+| Docker Compose | Implemented and verified |
+| Automated QA | Implemented and verified |
+| Jenkins CI/CD | Completed |
+| Docker Hub publication | Completed |
+| Dependency security remediation | Completed against reviewed baseline |
+| Live Atlas Vector Search | Pending optional production verification |
+| Atlas legacy index migration | Awaiting approval |
+| Physical browser microphone and audio | Manual verification pending |
+| Production environment configuration | Pending |
+| Production worker hosting | Pending |
+| Public frontend deployment | Pending |
+| Public backend deployment | Pending |
+| Production deployment automation | Pending |
+| Production monitoring | Pending |
+
+---
+
+## 19. Known Limitations
+
+### 19.1 Optional Vector Retrieval
+
+Native Atlas Vector Search has been implemented.
+
+Automated tests verify pipeline construction and retrieval
+fallback behavior.
+
+The feature remains disabled by default until a compatible
+live Atlas vector index is configured and verified.
+
+### 19.2 Browser Voice Support
+
+Voice behavior depends on browser speech API availability,
+microphone permissions, installed voices, and speech processing
+implementation.
+
+Text mode provides an alternative.
+
+Headless browser tests cannot establish actual microphone
+and speaker quality under every operating environment.
+
+### 19.3 Background Worker Availability
+
+Asynchronous operations require functioning queue
+infrastructure and available workers.
+
+An active Redis service alone is not sufficient to
+guarantee progress for queued jobs.
+
+### 19.4 Hosting Constraints
+
+Persistent BullMQ workers may require hosting capabilities
+that are not available continuously on some no-cost tiers.
+
+Hosted Redis compatibility and queue durability must be
+checked before finalizing production infrastructure.
+
+The project prioritizes minimizing deployment costs
+without assuming that every service can be hosted
+continuously for free.
+
+### 19.5 Residual Vulnerabilities
+
+The reviewed images contained documented unfixed operating-system
+findings and moderate frontend dependency advisories.
+
+Security risk must be reassessed as dependencies, container
+base images, and vulnerability databases change.
+
+---
+
+## 20. Next Implementation Milestone
+
+Phase 10 focuses on public production deployment.
+
+Planned deployment actions:
+
+1. Review production database backup and migration.
+2. Verify browser microphone and speaker behavior.
+3. Finalize production Redis configuration.
+4. Select suitable persistent worker hosting.
+5. Configure secure production environment variables.
+6. Deploy the backend to Render.
+7. Deploy the frontend to Vercel.
+8. Validate all interview modes in the production environment.
+9. Configure production deployment automation if supported.
+10. Establish rollback, monitoring, and maintenance procedures.
+
+Production deployment remains a separate step from successful
+CI verification and Docker Hub publication.
+
+---
+
+## 21. Related Documentation
+
+- [Architecture Overview](../ARCHITECTURE.md)
+- [Setup Guide](../SETUP.md)
+- [API Contracts](API_CONTRACTS.md)
+- [Assessment Rubrics](ASSESSMENT_RUBRICS.md)
+- [Atlas Vector Search](ATLAS_VECTOR_SEARCH.md)
+- [Docker Deployment](DOCKER_DEPLOYMENT.md)
+- [CI/CD Guide](CICD.md)
+- [Testing Guide](TESTING.md)
+- [Test Report](TEST_REPORT.md)
+- [Implementation Roadmap](IMPLEMENTATION_ROADMAP.md)
+
+---
+
+**Project:** ASAP AI Interviewer
+
+**Maintainer:** Aryan Kumar
+
+**Current Milestone:** Successful Jenkins CI/CD and Docker Hub publication.
+
+**Next Milestone:** Production deployment and operational verification.
