@@ -1,5 +1,5 @@
 # Stage 1: Build static React + Vite bundle using configurable non-secret build args
-FROM node:24-slim AS builder
+FROM node:24-trixie-slim AS builder
 
 WORKDIR /app
 
@@ -30,8 +30,12 @@ ENV VITE_API_URL=$VITE_API_URL \
 
 RUN npm run build
 
-# Stage 2: Minimal non-root Nginx runtime (UID 101)
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+# Stage 2: Minimal non-root Nginx runtime (UID 101) on actively maintained Alpine 3.24
+FROM nginxinc/nginx-unprivileged:mainline-alpine3.24 AS runtime
+
+USER 0
+RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+USER 101
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html

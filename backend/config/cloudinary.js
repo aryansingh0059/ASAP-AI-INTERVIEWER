@@ -1,5 +1,4 @@
 const cloudinary = require("cloudinary").v2;
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
 const resolveCloudinaryCredentials = () => {
   let cloudName = (process.env.CLOUDINARY_CLOUD_NAME || "").trim();
@@ -35,13 +34,4 @@ cloudinary.config({
 
 console.log("Cloudinary Initialized for Cloud:", cloudName || undefined);
 
-// Set up Cloudinary Storage for Multer
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: "ai_interviewer_profiles", // Folder name in Cloudinary
-    allowedFormats: ["jpg", "jpeg", "png", "webp", "gif"],
-  },
-});
-
-module.exports = { cloudinary, storage };
+module.exports = { cloudinary };
